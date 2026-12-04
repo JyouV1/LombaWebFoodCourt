@@ -1,0 +1,94 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\MerchantController;
+use App\Http\Controllers\OwnerController;
+use App\Http\Controllers\SuperadminController;
+
+/*
+|--------------------------------------------------------------------------
+| Public Routes (Customer)
+|--------------------------------------------------------------------------
+*/
+
+// Landing page and customer flow
+Route::get('/', [CustomerController::class, 'index'])->name('home');
+Route::get('/foodcourt/{id}', [CustomerController::class, 'showFoodcourt'])->name('customer.foodcourt');
+Route::get('/foodcourt/{foodcourtId}/merchant/{merchantId}', [CustomerController::class, 'showMerchant'])->name('customer.merchant');
+Route::get('/checkout', [CustomerController::class, 'checkout'])->name('customer.checkout');
+Route::post('/checkout', [CustomerController::class, 'processCheckout'])->name('customer.checkout.process');
+Route::get('/order/{orderNumber}', [CustomerController::class, 'trackOrder'])->name('customer.order.track');
+
+/*
+|--------------------------------------------------------------------------
+| Authentication Routes
+|--------------------------------------------------------------------------
+*/
+
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+/*
+|--------------------------------------------------------------------------
+| Merchant Routes
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth', 'role:merchant'])->prefix('merchant')->name('merchant.')->group(function () {
+    Route::get('/dashboard', [MerchantController::class, 'dashboard'])->name('dashboard');
+    
+    // Orders
+    Route::get('/orders', [MerchantController::class, 'orders'])->name('orders');
+    Route::patch('/orders/{id}/status', [MerchantController::class, 'updateOrderStatus'])->name('orders.update-status');
+    
+    // Menu Management
+    Route::get('/menu', [MerchantController::class, 'menuIndex'])->name('menu.index');
+    Route::get('/menu/create', [MerchantController::class, 'menuCreate'])->name('menu.create');
+    Route::post('/menu', [MerchantController::class, 'menuStore'])->name('menu.store');
+    Route::get('/menu/{id}/edit', [MerchantController::class, 'menuEdit'])->name('menu.edit');
+    Route::put('/menu/{id}', [MerchantController::class, 'menuUpdate'])->name('menu.update');
+    Route::delete('/menu/{id}', [MerchantController::class, 'menuDestroy'])->name('menu.destroy');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Owner Routes
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->group(function () {
+    Route::get('/dashboard', [OwnerController::class, 'dashboard'])->name('dashboard');
+    
+    // Food Court Management
+    Route::get('/foodcourt/edit', [OwnerController::class, 'editFoodcourt'])->name('foodcourt.edit');
+    Route::put('/foodcourt', [OwnerController::class, 'updateFoodcourt'])->name('foodcourt.update');
+    
+    // Merchants Management
+    Route::get('/merchants', [OwnerController::class, 'merchantsIndex'])->name('merchants.index');
+    Route::get('/merchants/create', [OwnerController::class, 'merchantsCreate'])->name('merchants.create');
+    Route::post('/merchants', [OwnerController::class, 'merchantsStore'])->name('merchants.store');
+    Route::get('/merchants/{id}/edit', [OwnerController::class, 'merchantsEdit'])->name('merchants.edit');
+    Route::put('/merchants/{id}', [OwnerController::class, 'merchantsUpdate'])->name('merchants.update');
+    Route::delete('/merchants/{id}', [OwnerController::class, 'merchantsDestroy'])->name('merchants.destroy');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Superadmin Routes
+|--------------------------------------------------------------------------
+*/
+
+Route::middleware(['auth', 'role:superadmin'])->prefix('superadmin')->name('superadmin.')->group(function () {
+    Route::get('/dashboard', [SuperadminController::class, 'dashboard'])->name('dashboard');
+    
+    // Food Courts Management
+    Route::get('/foodcourts', [SuperadminController::class, 'foodcourtsIndex'])->name('foodcourts.index');
+    Route::get('/foodcourts/create', [SuperadminController::class, 'foodcourtsCreate'])->name('foodcourts.create');
+    Route::post('/foodcourts', [SuperadminController::class, 'foodcourtsStore'])->name('foodcourts.store');
+    Route::get('/foodcourts/{id}/edit', [SuperadminController::class, 'foodcourtsEdit'])->name('foodcourts.edit');
+    Route::put('/foodcourts/{id}', [SuperadminController::class, 'foodcourtsUpdate'])->name('foodcourts.update');
+    Route::delete('/foodcourts/{id}', [SuperadminController::class, 'foodcourtsDestroy'])->name('foodcourts.destroy');
+});

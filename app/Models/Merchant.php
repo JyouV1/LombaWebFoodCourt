@@ -1,0 +1,60 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Merchant extends Model
+{
+    protected $fillable = [
+        'foodcourt_id',
+        'name',
+        'description',
+        'logo',
+        'is_active',
+    ];
+
+    protected $casts = [
+        'is_active' => 'boolean',
+    ];
+
+    public function foodcourt()
+    {
+        return $this->belongsTo(Foodcourt::class);
+    }
+
+    public function menuItems()
+    {
+        return $this->hasMany(MenuItem::class);
+    }
+
+    public function orderItems()
+    {
+        return $this->hasMany(OrderItem::class);
+    }
+
+    public function users()
+    {
+        return $this->hasMany(User::class);
+    }
+
+    public function getTodayRevenueAttribute()
+    {
+        return $this->orderItems()
+            ->whereHas('order', function($query) {
+                $query->whereDate('created_at', today())
+                      ->where('payment_status', 'paid');
+            })
+            ->sum('subtotal');
+    }
+
+    public function getTodayOrdersCountAttribute()
+    {
+        return $this->orderItems()
+            ->whereHas('order', function($query) {
+                $query->whereDate('created_at', today());
+            })
+            ->distinct('order_id')
+            ->count('order_id');
+    }
+}
