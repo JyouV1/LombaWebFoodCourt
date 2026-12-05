@@ -2,10 +2,10 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use App\Models\Foodcourt;
-use App\Models\Merchant;
 use App\Models\MenuItem;
+use App\Models\Merchant;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -309,4 +309,3 @@ class DatabaseSeeder extends Seeder
         $this->command->info('Merchant Sate: sate@courtorder.com / password');
     }
 }
-

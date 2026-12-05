@@ -2,10 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\MenuItem;
 use App\Models\OrderItem;
-use App\Models\Order;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
@@ -14,18 +13,18 @@ class MerchantController extends Controller
     public function dashboard()
     {
         $merchant = Auth::user()->merchant;
-        
+
         $todayOrders = OrderItem::where('merchant_id', $merchant->id)
-            ->whereHas('order', function($query) {
+            ->whereHas('order', function ($query) {
                 $query->whereDate('created_at', today());
             })
             ->distinct('order_id')
             ->count('order_id');
 
         $todayRevenue = OrderItem::where('merchant_id', $merchant->id)
-            ->whereHas('order', function($query) {
+            ->whereHas('order', function ($query) {
                 $query->whereDate('created_at', today())
-                      ->where('payment_status', 'paid');
+                    ->where('payment_status', 'paid');
             })
             ->sum('subtotal');
 
@@ -43,7 +42,7 @@ class MerchantController extends Controller
     public function orders()
     {
         $merchant = Auth::user()->merchant;
-        
+
         $orders = OrderItem::where('merchant_id', $merchant->id)
             ->with(['order', 'menuItem'])
             ->orderBy('created_at', 'desc')
@@ -60,7 +59,7 @@ class MerchantController extends Controller
 
         $orderItem = OrderItem::where('merchant_id', Auth::user()->merchant_id)
             ->findOrFail($orderItemId);
-        
+
         $orderItem->update(['status' => $validated['status']]);
 
         return back()->with('success', 'Order status updated successfully!');

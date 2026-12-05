@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Foodcourt;
 use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 
@@ -22,6 +22,7 @@ class SuperadminController extends Controller
     public function foodcourtsIndex()
     {
         $foodcourts = Foodcourt::with('owners')->get();
+
         return view('superadmin.foodcourts.index', compact('foodcourts'));
     }
 
@@ -72,6 +73,7 @@ class SuperadminController extends Controller
     public function foodcourtsEdit($id)
     {
         $foodcourt = Foodcourt::with('owners')->findOrFail($id);
+
         return view('superadmin.foodcourts.edit', compact('foodcourt'));
     }
 

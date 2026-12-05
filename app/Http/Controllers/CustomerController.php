@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Foodcourt;
-use App\Models\Merchant;
 use App\Models\MenuItem;
+use App\Models\Merchant;
 use App\Models\Order;
 use App\Models\OrderItem;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class CustomerController extends Controller
@@ -17,25 +17,26 @@ class CustomerController extends Controller
         $foodcourts = Foodcourt::where('is_active', true)
             ->with('merchants')
             ->get();
+
         return view('customer.index', compact('foodcourts'));
     }
 
     public function showFoodcourt($id)
     {
-        $foodcourt = Foodcourt::with(['merchants' => function($query) {
+        $foodcourt = Foodcourt::with(['merchants' => function ($query) {
             $query->where('is_active', true);
         }])->findOrFail($id);
-        
+
         return view('customer.foodcourt', compact('foodcourt'));
     }
 
     public function showMerchant($foodcourtId, $merchantId)
     {
         $foodcourt = Foodcourt::findOrFail($foodcourtId);
-        $merchant = Merchant::with(['menuItems' => function($query) {
+        $merchant = Merchant::with(['menuItems' => function ($query) {
             $query->where('is_available', true)
-                  ->orderBy('is_bestseller', 'desc')
-                  ->orderBy('order_count', 'desc');
+                ->orderBy('is_bestseller', 'desc')
+                ->orderBy('order_count', 'desc');
         }])->findOrFail($merchantId);
 
         return view('customer.merchant', compact('foodcourt', 'merchant'));
@@ -45,6 +46,7 @@ class CustomerController extends Controller
     {
         $foodcourtId = $request->input('foodcourt_id');
         $foodcourt = Foodcourt::findOrFail($foodcourtId);
+
         return view('customer.checkout', compact('foodcourt'));
     }
 
@@ -59,7 +61,7 @@ class CustomerController extends Controller
         ]);
 
         $cart = json_decode($validated['cart'], true);
-        
+
         if (empty($cart)) {
             return back()->withErrors(['cart' => 'Cart is empty']);
         }
@@ -67,7 +69,7 @@ class CustomerController extends Controller
         DB::beginTransaction();
         try {
             $totalAmount = 0;
-            
+
             // Create order
             $order = Order::create([
                 'foodcourt_id' => $validated['foodcourt_id'],
@@ -110,7 +112,8 @@ class CustomerController extends Controller
                 ->with('success', 'Order placed successfully!');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withErrors(['error' => 'Failed to process order: ' . $e->getMessage()]);
+
+            return back()->withErrors(['error' => 'Failed to process order: '.$e->getMessage()]);
         }
     }
 

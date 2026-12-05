@@ -41,9 +41,9 @@ class Merchant extends Model
     public function getTodayRevenueAttribute()
     {
         return $this->orderItems()
-            ->whereHas('order', function($query) {
+            ->whereHas('order', function ($query) {
                 $query->whereDate('created_at', today())
-                      ->where('payment_status', 'paid');
+                    ->where('payment_status', 'paid');
             })
             ->sum('subtotal');
     }
@@ -51,7 +51,7 @@ class Merchant extends Model
     public function getTodayOrdersCountAttribute()
     {
         return $this->orderItems()
-            ->whereHas('order', function($query) {
+            ->whereHas('order', function ($query) {
                 $query->whereDate('created_at', today());
             })
             ->distinct('order_id')

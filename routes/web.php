@@ -1,11 +1,11 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\MerchantController;
 use App\Http\Controllers\OwnerController;
 use App\Http\Controllers\SuperadminController;
+use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
@@ -39,11 +39,11 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::middleware(['auth', 'role:merchant'])->prefix('merchant')->name('merchant.')->group(function () {
     Route::get('/dashboard', [MerchantController::class, 'dashboard'])->name('dashboard');
-    
+
     // Orders
     Route::get('/orders', [MerchantController::class, 'orders'])->name('orders');
     Route::patch('/orders/{id}/status', [MerchantController::class, 'updateOrderStatus'])->name('orders.update-status');
-    
+
     // Menu Management
     Route::get('/menu', [MerchantController::class, 'menuIndex'])->name('menu.index');
     Route::get('/menu/create', [MerchantController::class, 'menuCreate'])->name('menu.create');
@@ -61,11 +61,11 @@ Route::middleware(['auth', 'role:merchant'])->prefix('merchant')->name('merchant
 
 Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->group(function () {
     Route::get('/dashboard', [OwnerController::class, 'dashboard'])->name('dashboard');
-    
+
     // Food Court Management
     Route::get('/foodcourt/edit', [OwnerController::class, 'editFoodcourt'])->name('foodcourt.edit');
     Route::put('/foodcourt', [OwnerController::class, 'updateFoodcourt'])->name('foodcourt.update');
-    
+
     // Merchants Management
     Route::get('/merchants', [OwnerController::class, 'merchantsIndex'])->name('merchants.index');
     Route::get('/merchants/create', [OwnerController::class, 'merchantsCreate'])->name('merchants.create');
@@ -83,7 +83,7 @@ Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->grou
 
 Route::middleware(['auth', 'role:superadmin'])->prefix('superadmin')->name('superadmin.')->group(function () {
     Route::get('/dashboard', [SuperadminController::class, 'dashboard'])->name('dashboard');
-    
+
     // Food Courts Management
     Route::get('/foodcourts', [SuperadminController::class, 'foodcourtsIndex'])->name('foodcourts.index');
     Route::get('/foodcourts/create', [SuperadminController::class, 'foodcourtsCreate'])->name('foodcourts.create');
