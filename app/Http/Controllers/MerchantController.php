@@ -6,7 +6,9 @@ use App\Models\MenuItem;
 use App\Models\OrderItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rules\Password;
 
 class MerchantController extends Controller
 {
@@ -86,7 +88,7 @@ class MerchantController extends Controller
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'price' => 'required|numeric|min:0',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
             'is_available' => 'boolean',
             'is_bestseller' => 'boolean',
         ]);
@@ -117,7 +119,7 @@ class MerchantController extends Controller
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'price' => 'required|numeric|min:0',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
             'is_available' => 'boolean',
             'is_bestseller' => 'boolean',
         ]);
@@ -151,5 +153,63 @@ class MerchantController extends Controller
 
         return redirect()->route('merchant.menu.index')
             ->with('success', 'Menu item deleted successfully!');
+    }
+
+    public function account()
+    {
+        $merchant = Auth::user()->merchant;
+
+        return view('merchant.account', compact('merchant'));
+    }
+
+    public function updateAccount(Request $request)
+    {
+        $merchant = Auth::user()->merchant;
+        $user = Auth::user();
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|max:255|unique:users,email,'.$user->id,
+            'merchant_name' => 'required|string|max:255',
+            'merchant_description' => 'nullable|string',
+            'merchant_logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+        ]);
+
+        $user->update([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+        ]);
+
+        $merchantData = [
+            'name' => $validated['merchant_name'],
+            'description' => $validated['merchant_description'],
+        ];
+
+        if ($request->hasFile('merchant_logo')) {
+            if ($merchant->logo) {
+                Storage::disk('public')->delete($merchant->logo);
+            }
+            $merchantData['logo'] = $request->file('merchant_logo')->store('merchant-logos', 'public');
+        }
+
+        $merchant->update($merchantData);
+
+        return back()->with('success', 'Profile updated successfully!');
+    }
+
+    public function updatePassword(Request $request)
+    {
+        $user = Auth::user();
+
+        $validated = $request->validate([
+            'current_password' => 'required|current_password',
+            'new_password' => ['required', 'confirmed', Password::min(8)],
+        ]);
+
+        $user->update([
+            'password' => Hash::make($validated['new_password']),
+        ]);
+
+        return back()->with('success', 'Password updated successfully!');
     }
 }

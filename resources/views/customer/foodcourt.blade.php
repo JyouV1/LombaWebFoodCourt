@@ -124,7 +124,10 @@
 <div class="header-bar">
     <div class="container">
         <h1 class="header-title">{{ $foodcourt->name }}</h1>
-        <a href="{{ route('home') }}" class="back-btn">← Back</a>
+        <a href="{{ route('home') }}" class="back-btn">
+            <img src="{{ asset('icons/Back-Button.svg') }}" alt="Back" width="20" height="20" style="margin-right: 8px;">
+            Back
+        </a>
     </div>
 </div>
 
@@ -138,7 +141,7 @@
                 @if($merchant->logo)
                     <img src="{{ asset('storage/' . $merchant->logo) }}" alt="{{ $merchant->name }}">
                 @else
-                    🍽️
+                    <img src="{{ asset('icons/Restaurant.svg') }}" alt="Restaurant" width="80" height="80" style="opacity: 0.5;">
                 @endif
             </div>
             <div class="merchant-info">

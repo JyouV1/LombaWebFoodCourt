@@ -51,6 +51,11 @@ Route::middleware(['auth', 'role:merchant'])->prefix('merchant')->name('merchant
     Route::get('/menu/{id}/edit', [MerchantController::class, 'menuEdit'])->name('menu.edit');
     Route::put('/menu/{id}', [MerchantController::class, 'menuUpdate'])->name('menu.update');
     Route::delete('/menu/{id}', [MerchantController::class, 'menuDestroy'])->name('menu.destroy');
+
+    // Account Settings
+    Route::get('/account', [MerchantController::class, 'account'])->name('account');
+    Route::put('/account', [MerchantController::class, 'updateAccount'])->name('account.update');
+    Route::put('/account/password', [MerchantController::class, 'updatePassword'])->name('account.password');
 });
 
 /*

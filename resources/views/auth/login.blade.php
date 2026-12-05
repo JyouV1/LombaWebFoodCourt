@@ -225,6 +225,35 @@
         border-color: var(--color-error);
     }
 
+    .password-wrapper {
+        position: relative;
+    }
+
+    .password-wrapper input {
+        padding-right: 50px;
+        width: 100%;
+    }
+
+    .password-toggle {
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        color: var(--color-text-muted);
+        border-radius: var(--radius-md);
+        transition: color var(--transition-fast), background var(--transition-fast);
+    }
+
+    .password-toggle:hover {
+        color: var(--color-primary-medium);
+        background: #E0F4F9;
+    }
+
     .login-button {
         background: linear-gradient(135deg, var(--color-primary-medium) 0%, var(--color-primary-light) 100%);
         color: var(--color-text-on-primary);
@@ -418,7 +447,7 @@
                         <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M16.555 3.843l3.602 3.602a2.877 2.877 0 0 1 0 4.069l-2.643 2.643a2.877 2.877 0 0 1 -4.069 0l-.301 -.301l-6.558 6.558a2 2 0 0 1 -1.239 .578l-.175 .008h-1.172a1 1 0 0 1 -.993 -.883l-.007 -.117v-1.172a2 2 0 0 1 .467 -1.284l.119 -.13l.414 -.414h2v-2h2v-2l2.144 -2.144l-.301 -.301a2.877 2.877 0 0 1 0 -4.069l2.643 -2.643a2.877 2.877 0 0 1 4.069 0"/><path d="M15 9h.01"/></svg>
                         Password
                     </label>
-                    <div style="position: relative;">
+                    <div class="password-wrapper">
                         <input 
                             type="password" 
                             id="password" 
@@ -427,7 +456,7 @@
                             required
                             autocomplete="current-password"
                         >
-                        <button type="button" id="togglePassword" aria-label="Tampilkan password" style="position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--color-text-muted); padding: 4px;">
+                        <button type="button" id="togglePassword" class="password-toggle" aria-label="Tampilkan password">
                             <svg id="eyeOpen" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M21 12c-2.4 4-6.6 7-11 7c-4.4 0-8.6-3-11-7c2.4-4 6.6-7 11-7c1.5 0 3 .3 4.3.8"/></svg>
                             <svg id="eyeClosed" style="display: none;" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M10 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M21 12c-2.4 4-6.6 7-11 7c-4.4 0-8.6-3-11-7c2.4-4 6.6-7 11-7c1.5 0 3 .3 4.3.8"/><path d="M3 3l18 18"/></svg>
                         </button>

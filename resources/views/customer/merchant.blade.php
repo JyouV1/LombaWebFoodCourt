@@ -28,6 +28,9 @@
         border-radius: 8px;
         text-decoration: none;
         transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
     }
 
     .back-btn:hover {
@@ -178,8 +181,18 @@
 @section('content')
 <div class="header-bar">
     <div class="container">
-        <h1 class="header-title">{{ $merchant->name }}</h1>
-        <a href="{{ route('customer.foodcourt', $foodcourt->id) }}" class="back-btn">← Back</a>
+        <h1 class="header-title">
+            @if($merchant->logo)
+                <img src="{{ asset('storage/' . $merchant->logo) }}" alt="{{ $merchant->name }}" style="height: 40px; width: 40px; border-radius: 8px; margin-right: 12px; vertical-align: middle;">
+            @else
+                <img src="{{ asset('icons/Restaurant.svg') }}" alt="Restaurant" width="40" height="40" style="margin-right: 12px; vertical-align: middle;">
+            @endif
+            {{ $merchant->name }}
+        </h1>
+        <a href="{{ route('customer.foodcourt', $foodcourt->id) }}" class="back-btn">
+            <img src="{{ asset('icons/Back-Button.svg') }}" alt="Back" width="20" height="20">
+            Back
+        </a>
     </div>
 </div>
 
@@ -189,7 +202,10 @@
     @endif
 
     <div class="menu-section">
-        <h2 class="section-title">🌟 Best Sellers & Menu</h2>
+        <h2 class="section-title">
+            <img src="{{ asset('icons/Menu-List.svg') }}" alt="Menu" width="24" height="24">
+            Best Sellers & Menu
+        </h2>
         
         <div class="menu-grid">
             @forelse($merchant->menuItems as $item)
@@ -202,7 +218,7 @@
                     @if($item->image)
                         <img src="{{ asset('storage/' . $item->image) }}" alt="{{ $item->name }}">
                     @else
-                        🍔
+                        <img src="{{ asset('icons/Restaurant.svg') }}" alt="Menu" width="60" height="60" style="opacity: 0.5;">
                     @endif
                 </div>
                 

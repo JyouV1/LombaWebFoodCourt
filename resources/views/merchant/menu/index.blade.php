@@ -6,19 +6,27 @@
 
 @section('sidebar-nav')
 <a href="{{ route('merchant.dashboard') }}" class="nav-item">
-    <span class="nav-icon">🏠</span>
+    <span class="nav-icon">
+        <img src="{{ asset('icons/Home.svg') }}" alt="Home" width="20" height="20">
+    </span>
     <span>Home</span>
 </a>
 <a href="{{ route('merchant.orders') }}" class="nav-item">
-    <span class="nav-icon">📋</span>
+    <span class="nav-icon">
+        <img src="{{ asset('icons/Order-List.svg') }}" alt="Orders" width="20" height="20">
+    </span>
     <span>Order</span>
 </a>
 <a href="{{ route('merchant.menu.index') }}" class="nav-item active">
-    <span class="nav-icon">📄</span>
+    <span class="nav-icon">
+        <img src="{{ asset('icons/Menu-List.svg') }}" alt="Menu" width="20" height="20">
+    </span>
     <span>Menu</span>
 </a>
-<a href="{{ route('merchant.dashboard') }}" class="nav-item">
-    <span class="nav-icon">👤</span>
+<a href="{{ route('merchant.account') }}" class="nav-item">
+    <span class="nav-icon">
+        <img src="{{ asset('icons/User-Account.svg') }}" alt="Account" width="20" height="20">
+    </span>
     <span>Account</span>
 </a>
 @endsection
