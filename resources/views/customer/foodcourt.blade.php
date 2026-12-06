@@ -5,8 +5,8 @@
 @push('styles')
 <style>
     .header-bar {
-        background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
-        color: var(--color-white);
+        background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-medium) 100%);
+        color: white;
         padding: 1.5rem 0;
     }
 
@@ -17,105 +17,186 @@
     }
 
     .header-title {
-        font-size: 2rem;
-        font-weight: bold;
+        font-size: 1.75rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: white;
     }
 
     .back-btn {
-        background: rgba(255,255,255,0.2);
-        color: var(--color-white);
-        padding: 0.5rem 1.5rem;
-        border-radius: 8px;
+        background: rgba(255,255,255,0.18);
+        color: white;
+        padding: 0.5rem 1.25rem;
+        border-radius: var(--radius-md);
         text-decoration: none;
-        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 500;
+        transition: background var(--transition-fast);
     }
 
     .back-btn:hover {
         background: rgba(255,255,255,0.3);
     }
 
-    .merchants-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-        gap: 2rem;
-        margin: 3rem 0;
+    .restaurant-section {
+        margin: 2rem 0 4rem;
     }
 
+    .section-title {
+        color: var(--color-primary);
+        font-size: 1.25rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    /* ── Restaurant Grid ──────────────────── */
+    .merchants-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
+        gap: 1rem;
+    }
+
+    /* ── Restaurant Card ──────────────────── */
     .merchant-card {
-        background: var(--color-white);
-        border-radius: 16px;
+        background: var(--color-bg-secondary);
+        border: 1px solid var(--color-border-light);
+        border-radius: var(--radius-lg);
+        display: flex;
+        align-items: stretch;
+        gap: 0;
         overflow: hidden;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-        transition: all 0.3s;
+        transition: box-shadow var(--transition-fast), transform var(--transition-fast);
         cursor: pointer;
+        position: relative;
         text-decoration: none;
-        color: var(--color-dark);
+        color: inherit;
     }
 
     .merchant-card:hover {
-        transform: translateY(-8px);
-        box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        box-shadow: var(--shadow-md);
+        transform: translateY(-2px);
     }
 
-    .merchant-logo {
-        width: 100%;
-        height: 200px;
-        background: linear-gradient(135deg, var(--color-tertiary) 0%, var(--color-light) 100%);
+    .merchant-card:focus-visible {
+        outline: 3px solid var(--color-primary-light);
+        outline-offset: 2px;
+    }
+
+    /* left content area */
+    .merchant-card-body {
+        flex: 1;
+        padding: 14px 16px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-width: 0;
+    }
+
+    .merchant-name {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--color-text-primary);
+        margin-bottom: 4px;
+        line-height: 1.3;
+    }
+
+    .merchant-desc {
+        font-size: 12px;
+        color: var(--color-text-muted);
+        line-height: 1.5;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+
+    /* right thumbnail */
+    .merchant-thumb {
+        flex-shrink: 0;
+        width: 135px;
+        min-height: 110px;
+        height: 130px;
+        background: var(--color-bg-primary);
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 4rem;
+        position: relative;
+        overflow: hidden;
     }
 
-    .merchant-logo img {
+    .merchant-thumb img {
         width: 100%;
         height: 100%;
         object-fit: cover;
     }
 
-    .merchant-info {
-        padding: 1.5rem;
+    .merchant-thumb-placeholder {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #E0F4F9 0%, var(--color-secondary) 100%);
     }
 
-    .merchant-name {
-        font-size: 1.5rem;
-        font-weight: bold;
-        margin-bottom: 0.5rem;
-        color: var(--color-primary);
-    }
-
-    .merchant-desc {
-        color: #666;
-        font-size: 0.9rem;
-    }
-
+    /* ── Floating Cart ────────────────────── */
     .cart-float {
         position: fixed;
         bottom: 2rem;
         right: 2rem;
-        background: var(--color-secondary);
-        color: var(--color-white);
-        padding: 1rem 2rem;
-        border-radius: 50px;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        background: var(--color-primary-medium);
+        color: white;
+        padding: 0.875rem 1.75rem;
+        border-radius: var(--radius-full);
+        box-shadow: 0 4px 16px rgba(0,105,137,0.35);
         cursor: pointer;
-        transition: all 0.3s;
+        transition: background var(--transition-fast), transform var(--transition-fast);
         z-index: 1000;
         display: none;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        align-items: center;
+        gap: 8px;
     }
 
     .cart-float:hover {
         background: var(--color-primary);
-        transform: scale(1.05);
+        transform: scale(1.04);
     }
 
     .cart-count {
-        background: var(--color-danger);
-        color: var(--color-white);
-        border-radius: 50%;
-        padding: 0.25rem 0.6rem;
-        font-size: 0.9rem;
-        margin-left: 0.5rem;
+        background: white;
+        color: var(--color-primary-medium);
+        border-radius: var(--radius-full);
+        padding: 1px 8px;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    @media (max-width: 600px) {
+        .merchants-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .merchant-thumb {
+            width: 90px;
+            min-height: 90px;
+        }
+
+        .cart-float {
+            bottom: 1.25rem;
+            right: 1.25rem;
+            padding: 0.75rem 1.25rem;
+        }
     }
 </style>
 @endpush
@@ -125,42 +206,50 @@
     <div class="container">
         <h1 class="header-title">{{ $foodcourt->name }}</h1>
         <a href="{{ route('home') }}" class="back-btn">
-            <img src="{{ asset('icons/Back-Button.svg') }}" alt="Back" width="20" height="20" style="margin-right: 8px;">
-            Back
+            <img src="{{ asset('icons/Back-Button.svg') }}" alt="" width="18" height="18" aria-hidden="true">
+            Kembali
         </a>
     </div>
 </div>
 
 <div class="container">
-    <h2 style="margin-top: 2rem; color: var(--color-primary);">Choose Your Restaurant</h2>
-    
-    <div class="merchants-grid">
-        @forelse($foodcourt->merchants as $merchant)
-        <a href="{{ route('customer.merchant', [$foodcourt->id, $merchant->id]) }}" class="merchant-card">
-            <div class="merchant-logo">
-                @if($merchant->logo)
-                    <img src="{{ asset('storage/' . $merchant->logo) }}" alt="{{ $merchant->name }}">
-                @else
-                    <img src="{{ asset('icons/Restaurant.svg') }}" alt="Restaurant" width="80" height="80" style="opacity: 0.5;">
-                @endif
-            </div>
-            <div class="merchant-info">
-                <div class="merchant-name">{{ $merchant->name }}</div>
-                @if($merchant->description)
-                    <div class="merchant-desc">{{ Str::limit($merchant->description, 80) }}</div>
-                @endif
-            </div>
-        </a>
-        @empty
-        <div class="card">
-            <p>No restaurants available in this food court yet.</p>
+    <div class="restaurant-section">
+        <h2 class="section-title">
+            <img src="{{ asset('icons/Restaurant.svg') }}" alt="" width="22" height="22" aria-hidden="true">
+            Choose Your Restaurant
+        </h2>
+
+        <div class="merchants-grid">
+            @forelse($foodcourt->merchants as $merchant)
+            <a href="{{ route('customer.merchant', [$foodcourt->id, $merchant->id]) }}" class="merchant-card">
+                <div class="merchant-card-body">
+                    <div class="merchant-name">{{ $merchant->name }}</div>
+                    @if($merchant->description)
+                        <div class="merchant-desc">{{ Str::limit($merchant->description, 80) }}</div>
+                    @endif
+                </div>
+
+                <div class="merchant-thumb">
+                    @if($merchant->logo)
+                        <img src="{{ asset('storage/' . $merchant->logo) }}" alt="{{ $merchant->name }}" loading="lazy" width="110" height="110">
+                    @else
+                        <div class="merchant-thumb-placeholder" aria-hidden="true">
+                            <img src="{{ asset('icons/Restaurant.svg') }}" alt="" width="40" height="40" style="opacity:0.4;">
+                        </div>
+                    @endif
+                </div>
+            </a>
+            @empty
+                <p style="color: var(--color-text-muted); padding: 2rem 0;">No restaurants available in this food court yet.</p>
+            @endforelse
         </div>
-        @endforelse
     </div>
 </div>
 
 <div class="cart-float" id="cartFloat" onclick="goToCheckout()">
-    🛒 View Cart <span class="cart-count" id="cartCount">0</span>
+    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+    Lihat Keranjang
+    <span class="cart-count" id="cartCount" aria-live="polite">0</span>
 </div>
 
 @push('scripts')
@@ -171,9 +260,9 @@
         const cart = JSON.parse(localStorage.getItem('cart_' + foodcourtId) || '[]');
         const cartFloat = document.getElementById('cartFloat');
         const cartCount = document.getElementById('cartCount');
-        
+
         if (cart.length > 0) {
-            cartFloat.style.display = 'block';
+            cartFloat.style.display = 'flex';
             cartCount.textContent = cart.reduce((sum, item) => sum + item.quantity, 0);
         } else {
             cartFloat.style.display = 'none';

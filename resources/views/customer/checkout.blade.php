@@ -10,6 +10,9 @@
         padding: 1.5rem 0;
     }
 
+    .header-title {
+        color: #ffffff;
+    }
     .header-bar .container {
         display: flex;
         justify-content: space-between;
@@ -94,6 +97,49 @@
         gap: 0.5rem;
     }
 
+    .cart-item-check {
+        margin-right: 0.75rem;
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+        accent-color: var(--color-primary);
+    }
+
+    .cart-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--color-light);
+        font-size: 0.9rem;
+    }
+
+    .cart-toolbar label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        color: var(--color-primary);
+        font-weight: 600;
+    }
+
+    .delete-selected-btn {
+        margin-left: auto;
+        background: var(--color-danger);
+        color: var(--color-white);
+        border: none;
+        padding: 0.35rem 0.75rem;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 0.85rem;
+    }
+
+    .delete-selected-btn:disabled {
+        background: var(--color-light);
+        color: #999;
+        cursor: not-allowed;
+    }
+
     .qty-btn {
         background: var(--color-tertiary);
         border: none;
@@ -108,17 +154,6 @@
     .qty-btn:hover {
         background: var(--color-secondary);
         color: var(--color-white);
-    }
-
-    .remove-btn {
-        background: var(--color-danger);
-        color: var(--color-white);
-        border: none;
-        padding: 0.25rem 0.75rem;
-        border-radius: 6px;
-        cursor: pointer;
-        font-size: 0.85rem;
-        margin-left: 0.5rem;
     }
 
     .total-section {
@@ -246,6 +281,7 @@
             item.quantity += change;
             if (item.quantity <= 0) {
                 cart = cart.filter(i => i.id !== itemId);
+                selectedIds.delete(String(itemId));
             }
         }
         
@@ -254,7 +290,56 @@
 
     function removeItem(itemId) {
         let cart = getCart().filter(i => i.id !== itemId);
+        selectedIds.delete(String(itemId));
         saveCart(cart);
+    }
+
+    const selectedIds = new Set();
+
+    function toggleSelection(itemId, checked) {
+        if (checked) {
+            selectedIds.add(String(itemId));
+        } else {
+            selectedIds.delete(String(itemId));
+        }
+        syncSelectionUI();
+    }
+
+    function toggleSelectAll(checked) {
+        selectedIds.clear();
+        if (checked) {
+            getCart().forEach(item => selectedIds.add(String(item.id)));
+        }
+        displayCart();
+    }
+
+    function deleteSelected() {
+        const cart = getCart().filter(i => !selectedIds.has(String(i.id)));
+        selectedIds.clear();
+        saveCart(cart);
+    }
+
+    function syncSelectionUI() {
+        document.querySelectorAll('.cart-item-check').forEach(box => {
+            box.checked = selectedIds.has(box.dataset.id);
+        });
+        updateToolbar();
+    }
+
+    function updateToolbar() {
+        const cart = getCart();
+        const allBox = document.getElementById('selectAllItems');
+        const deleteBtn = document.getElementById('deleteSelectedBtn');
+
+        if (!allBox || !deleteBtn) {
+            return;
+        }
+
+        allBox.checked = cart.length > 0 && selectedIds.size === cart.length;
+        deleteBtn.disabled = selectedIds.size === 0;
+        deleteBtn.textContent = selectedIds.size > 0
+            ? `Delete selected (${selectedIds.size})`
+            : 'Delete selected';
     }
 
     function displayCart() {
@@ -264,6 +349,7 @@
         const submitBtn = document.getElementById('submitBtn');
         
         if (cart.length === 0) {
+            selectedIds.clear();
             cartItemsDiv.innerHTML = '<div class="empty-cart">Your cart is empty</div>';
             totalAmountSpan.textContent = 'Rp 0';
             submitBtn.disabled = true;
@@ -272,7 +358,17 @@
         
         submitBtn.disabled = false;
         let total = 0;
-        let html = '';
+        let html = `
+            <div class="cart-toolbar">
+                <label>
+                    <input type="checkbox" id="selectAllItems" onchange="toggleSelectAll(this.checked)">
+                    Select all
+                </label>
+                <button type="button" class="delete-selected-btn" id="deleteSelectedBtn" onclick="deleteSelected()">
+                    Delete selected
+                </button>
+            </div>
+        `;
         
         cart.forEach(item => {
             const subtotal = item.price * item.quantity;
@@ -280,6 +376,9 @@
             
             html += `
                 <div class="cart-item">
+                    <input type="checkbox" class="cart-item-check" data-id="${item.id}"
+                        onchange="toggleSelection(${item.id}, this.checked)"
+                        ${selectedIds.has(String(item.id)) ? 'checked' : ''}>
                     <div class="cart-item-info">
                         <div class="cart-item-name">${item.name}</div>
                         <div class="cart-item-price">Rp ${item.price.toLocaleString('id-ID')}</div>
@@ -288,7 +387,6 @@
                         <button type="button" class="qty-btn" onclick="updateQuantity(${item.id}, -1)">-</button>
                         <span>${item.quantity}</span>
                         <button type="button" class="qty-btn" onclick="updateQuantity(${item.id}, 1)">+</button>
-                        <button type="button" class="remove-btn" onclick="removeItem(${item.id})">🗑</button>
                     </div>
                 </div>
             `;
@@ -296,6 +394,7 @@
         
         cartItemsDiv.innerHTML = html;
         totalAmountSpan.textContent = 'Rp ' + total.toLocaleString('id-ID');
+        updateToolbar();
     }
 
     // Handle form submission

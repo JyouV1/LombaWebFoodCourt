@@ -180,6 +180,7 @@
         flex-shrink: 0;
         width: 110px;
         min-height: 110px;
+        height: 120px;
         background: var(--color-bg-primary);
         display: flex;
         align-items: center;
