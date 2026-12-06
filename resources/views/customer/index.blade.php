@@ -226,7 +226,7 @@
         position: relative;
         display: flex;
         align-items: center;
-        justify-content: center;
+        justify-content: flex-start;
         min-height: 420px;
         background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
         background-size: cover;
@@ -237,15 +237,15 @@
         content: '';
         position: absolute;
         inset: 0;
-        background: linear-gradient(180deg, rgba(0,0,0,0.25) 0%, rgba(0,0,0,0.6) 100%);
+        background: linear-gradient(90deg, rgba(0,0,0,0.65) 0%, rgba(0,0,0,0.35) 55%, rgba(0,0,0,0.1) 100%);
     }
 
     .discover-content {
         position: relative;
         z-index: 2;
-        text-align: center;
-        padding: 60px 40px;
-        max-width: 800px;
+        text-align: left;
+        padding: 60px;
+        max-width: 640px;
         color: white;
     }
 
@@ -455,7 +455,7 @@
             height: 36px;
         }
         .discover-content {
-            padding: 40px 20px;
+            padding: 40px 28px 56px;
         }
     }
 </style>
