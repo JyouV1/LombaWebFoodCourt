@@ -1,22 +1,55 @@
 @extends('layouts.app')
 
-@section('title', 'Checkout - Court Order')
+@section('title', 'Checkout - FoodCourt')
 
 @push('styles')
 <style>
-    .header-bar {
-        background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
-        color: var(--color-white);
-        padding: 1.5rem 0;
+    /* Page Header with Back Button */
+    .page-header-bar {
+        background: var(--primary-dark);
+        color: var(--text-on-primary);
+        padding: 16px 0;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        box-shadow: var(--shadow-md);
     }
 
-    .header-title {
-        color: #ffffff;
-    }
-    .header-bar .container {
+    .page-header-bar .container {
         display: flex;
-        justify-content: space-between;
         align-items: center;
+        justify-content: space-between;
+    }
+
+    .page-header-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--text-on-primary);
+        margin: 0;
+    }
+
+    .back-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-on-primary);
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: var(--radius-md);
+        transition: all var(--transition-fast);
+        white-space: nowrap;
+    }
+
+    .back-btn:hover {
+        background: rgba(255, 255, 255, 0.25);
+        color: var(--text-on-primary);
+    }
+
+    .back-btn:focus-visible {
+        outline: 2px solid var(--accent-cta);
+        outline-offset: 2px;
     }
 
     .checkout-container {
@@ -27,10 +60,10 @@
     }
 
     .form-section {
-        background: var(--color-white);
+        background: var(--surface-white);
         padding: 2rem;
-        border-radius: 12px;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        border-radius: var(--radius-xl);
+        border: 1px solid var(--border-light);
     }
 
     .form-group {
@@ -41,31 +74,34 @@
         display: block;
         margin-bottom: 0.5rem;
         font-weight: 600;
-        color: var(--color-primary);
+        color: var(--primary-dark);
     }
 
     .form-group input {
         width: 100%;
-        padding: 0.75rem;
-        border: 2px solid var(--color-tertiary);
-        border-radius: 8px;
+        padding: 12px 16px;
+        border: 2px solid var(--border-primary);
+        border-radius: var(--radius-md);
         font-size: 1rem;
-        transition: border-color 0.3s;
+        transition: all var(--transition-fast);
+        background: var(--surface-white);
+        color: var(--text-primary);
     }
 
     .form-group input:focus {
         outline: none;
-        border-color: var(--color-secondary);
+        border-color: var(--accent-cta);
+        box-shadow: 0 0 0 3px #E0F4F9;
     }
 
     .cart-summary {
-        background: var(--color-white);
+        background: var(--surface-white);
         padding: 2rem;
-        border-radius: 12px;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        border-radius: var(--radius-xl);
+        border: 1px solid var(--border-light);
         height: fit-content;
         position: sticky;
-        top: 2rem;
+        top: 100px;
     }
 
     .cart-item {
@@ -73,7 +109,7 @@
         justify-content: space-between;
         align-items: center;
         padding: 1rem 0;
-        border-bottom: 1px solid var(--color-light);
+        border-bottom: 1px solid var(--border-light);
     }
 
     .cart-item-info {
@@ -82,12 +118,12 @@
 
     .cart-item-name {
         font-weight: 600;
-        color: var(--color-primary);
+        color: var(--primary-dark);
         margin-bottom: 0.25rem;
     }
 
     .cart-item-price {
-        color: #666;
+        color: var(--text-secondary);
         font-size: 0.9rem;
     }
 
@@ -97,20 +133,12 @@
         gap: 0.5rem;
     }
 
-    .cart-item-check {
-        margin-right: 0.75rem;
-        width: 18px;
-        height: 18px;
-        cursor: pointer;
-        accent-color: var(--color-primary);
-    }
-
     .cart-toolbar {
         display: flex;
         align-items: center;
         gap: 0.75rem;
         padding-bottom: 1rem;
-        border-bottom: 1px solid var(--color-light);
+        border-bottom: 1px solid var(--border-light);
         font-size: 0.9rem;
     }
 
@@ -119,47 +147,50 @@
         align-items: center;
         gap: 0.5rem;
         cursor: pointer;
-        color: var(--color-primary);
+        color: var(--primary-dark);
         font-weight: 600;
     }
 
     .delete-selected-btn {
         margin-left: auto;
-        background: var(--color-danger);
-        color: var(--color-white);
+        background: var(--color-error);
+        color: var(--text-on-accent);
         border: none;
         padding: 0.35rem 0.75rem;
-        border-radius: 6px;
+        border-radius: var(--radius-md);
         cursor: pointer;
         font-size: 0.85rem;
+        font-weight: 600;
     }
 
     .delete-selected-btn:disabled {
-        background: var(--color-light);
-        color: #999;
+        background: var(--border-primary);
+        color: var(--text-muted);
         cursor: not-allowed;
     }
 
     .qty-btn {
-        background: var(--color-tertiary);
-        border: none;
+        background: var(--bg-main);
+        border: 1px solid var(--border-primary);
         width: 30px;
         height: 30px;
-        border-radius: 50%;
+        border-radius: var(--radius-full);
         cursor: pointer;
         font-weight: bold;
-        transition: all 0.3s;
+        color: var(--primary-dark);
+        transition: all var(--transition-fast);
     }
 
     .qty-btn:hover {
-        background: var(--color-secondary);
-        color: var(--color-white);
+        background: var(--primary-medium);
+        color: white;
+        border-color: var(--primary-medium);
     }
 
     .total-section {
         margin-top: 1.5rem;
         padding-top: 1.5rem;
-        border-top: 2px solid var(--color-primary);
+        border-top: 2px solid var(--primary-dark);
     }
 
     .total-row {
@@ -167,21 +198,36 @@
         justify-content: space-between;
         font-size: 1.5rem;
         font-weight: bold;
-        color: var(--color-primary);
+        color: var(--primary-dark);
     }
 
     .checkout-btn {
         width: 100%;
         margin-top: 1.5rem;
-        padding: 1rem;
+        padding: 16px;
         font-size: 1.1rem;
-        font-weight: bold;
+        font-weight: 700;
     }
 
     .empty-cart {
         text-align: center;
         padding: 3rem;
-        color: #666;
+        color: var(--text-muted);
+    }
+
+    .alert {
+        padding: 1rem 1.5rem;
+        border-radius: var(--radius-lg);
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .alert-error {
+        background: #FEF2F2;
+        color: #991B1B;
+        border: 1px solid #FECACA;
     }
 
     @media (max-width: 968px) {
@@ -197,27 +243,32 @@
 @endpush
 
 @section('content')
-<div class="header-bar">
+<!-- Header with Back Button -->
+<header class="page-header-bar" role="banner">
     <div class="container">
-        <h1 class="header-title">Checkout</h1>
-        <a href="{{ route('customer.foodcourt', $foodcourt->id) }}" class="back-btn">← Back</a>
+        <h1 class="page-header-title">Checkout</h1>
+        <a href="{{ route('customer.foodcourt', $foodcourt->id) }}" class="back-btn">
+            <img src="{{ asset('icons/Back-Button.svg') }}" alt="" width="18" height="18" aria-hidden="true">
+            Kembali
+        </a>
     </div>
-</div>
+</header>
 
 <div class="container">
     @if($errors->any())
-        <div class="alert alert-error">
-            <ul style="margin: 0; padding-left: 1.5rem;">
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
+    <div class="alert alert-error">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+        <ul style="margin: 0; padding-left: 1.5rem;">
+            @foreach($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
     @endif
 
     <div class="checkout-container">
         <div class="form-section">
-            <h2 style="color: var(--color-primary); margin-bottom: 1.5rem;">Customer Information</h2>
+            <h2 style="color: var(--primary-dark); margin-bottom: 1.5rem;">Customer Information</h2>
             
             <form id="checkoutForm" method="POST" action="{{ route('customer.checkout.process') }}">
                 @csrf
@@ -246,7 +297,7 @@
         </div>
 
         <div class="cart-summary">
-            <h2 style="color: var(--color-primary); margin-bottom: 1.5rem;">Order Summary</h2>
+            <h2 style="color: var(--primary-dark); margin-bottom: 1.5rem;">Order Summary</h2>
             
             <div id="cartItems"></div>
             

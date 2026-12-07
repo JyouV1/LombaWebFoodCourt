@@ -4,6 +4,7 @@
 
 @push('styles')
 <style>
+    /* Landing page specific styles using design system variables */
     .category-tabs {
         display: flex;
         gap: 8px;
@@ -16,15 +17,23 @@
         padding: 8px 16px;
         font-size: 13px;
         font-weight: 500;
-        color: var(--color-text-muted);
+        color: var(--primary-dark);
+        background: var(--bg-main);
+        border: 1px solid var(--border-primary);
         border-radius: var(--radius-full);
         white-space: nowrap;
         transition: all var(--transition-fast);
     }
 
+    .tab:hover {
+        border-color: var(--primary-medium);
+        background: #E0F4F9;
+    }
+
     .tab.active {
-        background: var(--color-primary-medium);
-        color: var(--color-text-on-primary);
+        background: var(--primary-medium);
+        color: var(--text-on-primary);
+        border-color: var(--primary-medium);
     }
 
     .menu-grid {
@@ -34,10 +43,10 @@
     }
 
     .menu-card {
-        background: var(--color-bg-secondary);
+        background: var(--surface-white);
         border-radius: var(--radius-lg);
         overflow: hidden;
-        border: 1px solid var(--color-border-light);
+        border: 1px solid var(--border-light);
         transition: all var(--transition-fast);
     }
 
@@ -49,7 +58,7 @@
     /* Features Section */
     .features {
         padding: 80px 0;
-        background: var(--color-bg-secondary);
+        background: var(--surface-white);
     }
 
     .section-header {
@@ -60,13 +69,13 @@
     .section-title {
         font-size: 30px;
         font-weight: 700;
-        color: var(--color-text-primary);
+        color: var(--primary-dark);
         margin-bottom: 12px;
     }
 
     .section-subtitle {
         font-size: 17px;
-        color: var(--color-text-secondary);
+        color: var(--text-secondary);
         max-width: 600px;
         margin: 0 auto;
     }
@@ -79,8 +88,8 @@
 
     .feature-card {
         padding: 32px;
-        background: var(--color-bg-primary);
-        border: 1px solid var(--color-border-light);
+        background: var(--bg-main);
+        border: 1px solid var(--border-light);
         border-radius: var(--radius-xl);
         transition: all var(--transition-base);
     }
@@ -98,7 +107,7 @@
         width: 56px;
         height: 56px;
         background: #E0F4F9;
-        color: var(--color-primary-medium);
+        color: var(--primary-medium);
         border-radius: var(--radius-lg);
         margin-bottom: 16px;
     }
@@ -106,14 +115,14 @@
     .feature-title {
         font-size: 17px;
         font-weight: 600;
-        color: var(--color-text-primary);
+        color: var(--primary-dark);
         margin-bottom: 8px;
     }
 
     .feature-description {
         font-size: 13px;
         line-height: 1.6;
-        color: var(--color-text-secondary);
+        color: var(--text-secondary);
     }
 
     /* How It Works */
@@ -147,7 +156,7 @@
         justify-content: center;
         font-size: 20px;
         font-weight: 700;
-        color: var(--color-primary-medium);
+        color: var(--primary-medium);
         background: #E0F4F9;
         border-radius: var(--radius-full);
         margin-bottom: 16px;
@@ -159,8 +168,8 @@
         justify-content: center;
         width: 64px;
         height: 64px;
-        background: var(--color-bg-primary);
-        color: var(--color-primary-medium);
+        background: var(--bg-main);
+        color: var(--primary-medium);
         border-radius: var(--radius-xl);
         border: 2px solid #E0F4F9;
         margin-bottom: 16px;
@@ -169,20 +178,20 @@
     .step-title {
         font-size: 17px;
         font-weight: 600;
-        color: var(--color-text-primary);
+        color: var(--primary-dark);
         margin-bottom: 8px;
     }
 
     .step-description {
         font-size: 13px;
-        color: var(--color-text-secondary);
+        color: var(--text-secondary);
         line-height: 1.6;
     }
 
     .step-line {
         flex: 1;
         height: 2px;
-        background: linear-gradient(90deg, #E0F4F9 0%, var(--color-secondary) 100%);
+        background: #E0F4F9;
         margin-top: 22px;
         position: relative;
     }
@@ -194,8 +203,8 @@
         left: 50%;
         width: 10px;
         height: 10px;
-        background: var(--color-primary-medium);
-        border: 3px solid var(--color-bg-primary);
+        background: var(--primary-medium);
+        border: 3px solid var(--bg-main);
         border-radius: 50%;
         transform: translateX(-50%);
     }
@@ -204,10 +213,7 @@
     .discover-banner {
         position: relative;
         min-height: 420px;
-        margin-top: 10px;
-        margin-bottom: 35px;
-        margin-left: 60px;
-        margin-right: 60px;
+        margin: 10px 60px 35px;
         border-radius: var(--radius-xl);
         overflow: hidden;
         box-shadow: var(--shadow-xl);
@@ -228,7 +234,7 @@
         align-items: center;
         justify-content: flex-start;
         min-height: 420px;
-        background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-light) 100%);
+        background: var(--primary-dark);
         background-size: cover;
         background-position: center;
     }
@@ -237,7 +243,7 @@
         content: '';
         position: absolute;
         inset: 0;
-        background: linear-gradient(90deg, rgba(0,0,0,0.65) 0%, rgba(0,0,0,0.35) 55%, rgba(0,0,0,0.1) 100%);
+        background: var(--bg-overlay-dark);
     }
 
     .discover-content {
@@ -246,7 +252,7 @@
         text-align: left;
         padding: 60px;
         max-width: 640px;
-        color: white;
+        color: var(--text-on-primary);
     }
 
     .discover-title {
@@ -269,16 +275,16 @@
         display: inline-block;
         padding: 16px 32px;
         font-size: 15px;
-        background: white;
-        color: var(--color-primary-medium);
+        background: var(--accent-cta);
+        color: var(--text-on-accent);
         border: none;
         border-radius: var(--radius-full);
-        font-weight: 600;
+        font-weight: 700;
         transition: all var(--transition-fast);
     }
 
     .discover-btn:hover {
-        background: var(--color-bg-tertiary);
+        background: var(--primary-medium);
         transform: translateY(-2px);
         box-shadow: var(--shadow-lg);
     }
@@ -307,7 +313,7 @@
     .discover-dot.active {
         background: white;
         transform: scale(1.3);
-        border-color: var(--color-primary-light);
+        border-color: var(--primary-medium);
         box-shadow: 0 0 10px rgba(255,255,255,0.5);
     }
 
@@ -320,8 +326,8 @@
     }
 
     .foodcourt-card {
-        background: var(--color-bg-secondary);
-        border: 1px solid var(--color-border-light);
+        background: var(--surface-white);
+        border: 1px solid var(--border-light);
         border-radius: var(--radius-xl);
         padding: 24px;
         display: flex;
@@ -352,13 +358,13 @@
     .foodcourt-name {
         font-size: 20px;
         font-weight: 700;
-        color: var(--color-text-primary);
+        color: var(--primary-dark);
         margin-bottom: 8px;
     }
 
     .foodcourt-location {
         font-size: 13px;
-        color: var(--color-text-muted);
+        color: var(--text-muted);
         display: flex;
         align-items: center;
         gap: 6px;
@@ -366,7 +372,7 @@
 
     .foodcourt-desc {
         font-size: 14px;
-        color: var(--color-text-secondary);
+        color: var(--text-secondary);
         line-height: 1.6;
         margin-bottom: 16px;
         flex: 1;
@@ -376,7 +382,7 @@
         display: flex;
         gap: 24px;
         padding-top: 16px;
-        border-top: 1px solid var(--color-border-light);
+        border-top: 1px solid var(--border-light);
     }
 
     .foodcourt-stat {
@@ -387,13 +393,13 @@
     .foodcourt-stat-value {
         font-size: 18px;
         font-weight: 700;
-        color: var(--color-primary-medium);
+        color: var(--primary-medium);
         font-family: 'JetBrains Mono', monospace;
     }
 
     .foodcourt-stat-label {
         font-size: 11px;
-        color: var(--color-text-muted);
+        color: var(--text-muted);
         text-transform: uppercase;
         letter-spacing: 0.5px;
     }
@@ -401,9 +407,6 @@
     @media (max-width: 1024px) {
         .features-grid {
             grid-template-columns: repeat(2, 1fr);
-        }
-        .testimonial-cards {
-            grid-template-columns: 1fr;
         }
         .steps-container {
             flex-direction: column;
@@ -420,10 +423,7 @@
             transform: translateX(-50%);
             width: 2px;
             height: 32px;
-            background: linear-gradient(180deg, #E0F4F9 0%, var(--color-secondary) 100%);
-        }
-        .footer-grid {
-            grid-template-columns: 1fr;
+            background: #E0F4F9;
         }
     }
 
@@ -437,12 +437,6 @@
         .discover-subtitle {
             font-size: 17px;
         }
-        .cta-content {
-            padding: 32px 24px;
-        }
-        .cta-title {
-            font-size: 24px;
-        }
         .discover-banner,
         .discover-track,
         .discover-slide {
@@ -450,12 +444,11 @@
             margin-left: 0;
             margin-right: 0;
         }
-        .discover-arrow {
-            width: 36px;
-            height: 36px;
-        }
         .discover-content {
             padding: 40px 28px 56px;
+        }
+        .menu-grid {
+            grid-template-columns: 1fr;
         }
     }
 </style>
@@ -470,6 +463,101 @@
     <div class="discover-dots" id="discoverDots" style="position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); z-index: 10;"></div>
 </section>
 
+<!-- Category Filter -->
+<div class="container">
+    <div class="category-tabs" id="categoryTabs" role="tablist" aria-label="Kategori menu">
+        <button class="tab active" role="tab" aria-selected="true" data-category="all">Semua</button>
+        <button class="tab" role="tab" aria-selected="false" data-category="makanan">Makanan</button>
+        <button class="tab" role="tab" aria-selected="false" data-category="minuman">Minuman</button>
+        <button class="tab" role="tab" aria-selected="false" data-category="snack">Snack</button>
+        <button class="tab" role="tab" aria-selected="false" data-category="dessert">Dessert</button>
+    </div>
+
+    <div class="menu-grid" id="menuGrid" role="list">
+        {{-- Menu items will be loaded via JS --}}
+    </div>
+</div>
+
+<!-- Features Section -->
+<section class="features" aria-labelledby="features-title">
+    <div class="container">
+        <header class="section-header">
+            <h2 id="features-title" class="section-title">Mengapa Memilih FoodCourt?</h2>
+            <p class="section-subtitle">Platform pemesanan makanan modern yang dirancang untuk kenyamanan Anda</p>
+        </header>
+        
+        <div class="features-grid">
+            <article class="feature-card">
+                <div class="feature-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3c1.918 0 3.52 1.35 3.91 3.151a4 4 0 0 1 2.09 7.723l0 7.126h-12v-7.126a4 4 0 1 1 2.092 -7.723a4 4 0 0 1 3.908 -3.151"/><path d="M6.161 17.009l11.839 -.009"/></svg>
+                </div>
+                <h3 class="feature-title">Beragam Pilihan Menu</h3>
+                <p class="feature-description">Ratusan menu dari berbagai restoran di satu platform. Dari makanan berat hingga minuman segar, semuanya ada di sini.</p>
+            </article>
+            
+            <article class="feature-card">
+                <div class="feature-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16"/><path d="M12 4v16"/></svg>
+                </div>
+                <h3 class="feature-title">Pesan Tanpa Antri</h3>
+                <p class="feature-description">Pesan langsung dari meja Anda via smartphone. Tidak perlu antri di kasir, makanan diantar ke meja Anda.</p>
+            </article>
+            
+            <article class="feature-card">
+                <div class="feature-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 6.5l0 10.5M18 12l-6 6M18 12l-6 -6"/></svg>
+                </div>
+                <h3 class="feature-title">Pembayaran Mudah</h3>
+                <p class="feature-description">Berbagai metode pembayaran tersedia: QRIS, e-wallet, kartu kredit/debit, dan tunai. Transaksi aman dan cepat.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section class="how-it-works" aria-labelledby="how-title">
+    <div class="container">
+        <header class="section-header">
+            <h2 id="how-title" class="section-title">Cara Menggunakan FoodCourt</h2>
+            <p class="section-subtitle">Tiga langkah sederhana untuk menikmati makanan favorit Anda</p>
+        </header>
+        
+        <div class="steps-container">
+            <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 21l18 0"/><path d="M3 7v1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1h-18l2 -4h14l2 4"/><path d="M5 21l0 -10.15"/><path d="M19 21l0 -10.15"/><path d="M9 21v-4a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v4"/></svg>
+                </div>
+                <h3 class="step-title">Pilih Food Court</h3>
+                <p class="step-description">Temukan food court terdekat dan pilih restoran favorit Anda dari daftar yang tersedia.</p>
+            </div>
+            
+            <div class="step-line" aria-hidden="true"></div>
+            
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3c1.918 0 3.52 1.35 3.91 3.151a4 4 0 0 1 2.09 7.723l0 7.126h-12v-7.126a4 4 0 1 1 2.092 -7.723a4 4 0 0 1 3.908 -3.151"/><path d="M6.161 17.009l11.839 -.009"/></svg>
+                </div>
+                <h3 class="step-title">Pesan Menu</h3>
+                <p class="step-description">Jelajahi menu, tambahkan ke keranjang, dan tentukan jumlah porsi. Mudah dan cepat.</p>
+            </div>
+            
+            <div class="step-line" aria-hidden="true"></div>
+            
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><circle cx="12" cy="12" r="3"/><path d="M12 1v2"/><path d="M12 21v2"/><path d="M4.22 4.22l1.42 1.42"/><path d="M18.36 18.36l1.42 1.42"/><path d="M1 12h2"/><path d="M21 12h2"/><path d="M4.22 19.78l1.42 -1.42"/><path d="M18.36 5.64l1.42 -1.42"/></svg>
+                </div>
+                <h3 class="step-title">Nikmati Makanan</h3>
+                <p class="step-description">Makanan akan diantar ke meja Anda. Bayar dengan metode favorit dan nikmati hidangan lezat!</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Food Court List Section -->
 <section id="foodcourt-list" aria-labelledby="foodcourt-list-title">
     <div class="container">
         <header class="section-header">
@@ -504,9 +592,9 @@
                 </div>
             </a>
             @empty
-            <div style="grid-column: 1/-1; text-align: center; padding: 60px 20px; background: var(--color-bg-secondary); border-radius: var(--radius-xl); border: 1px solid var(--color-border-light);">
-                <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin: 0 auto 16px; color: var(--color-secondary);"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 21l18 0"/><path d="M3 7v1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1h-18l2 -4h14l2 4"/><path d="M5 21l0 -10.15"/><path d="M19 21l0 -10.15"/><path d="M9 21v-4a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v4"/></svg>
-                <p style="font-size: 16px; color: var(--color-text-secondary);">Belum ada food court yang tersedia saat ini.</p>
+            <div style="grid-column: 1/-1; text-align: center; padding: 60px 20px; background: var(--surface-white); border-radius: var(--radius-xl); border: 1px solid var(--border-light);">
+                <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin: 0 auto 16px; color: var(--neutral-slate);"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 21l18 0"/><path d="M3 7v1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1h-18l2 -4h14l2 4"/><path d="M5 21l0 -10.15"/><path d="M19 21l0 -10.15"/><path d="M9 21v-4a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v4"/></svg>
+                <p style="font-size: 16px; color: var(--text-secondary);">Belum ada food court yang tersedia saat ini.</p>
             </div>
             @endforelse
         </div>
@@ -523,12 +611,6 @@
                     <span class="logo-text">FoodCourt</span>
                 </a>
                 <p class="footer-tagline">Platform pemesanan makanan online untuk food court modern. Cepat, aman, dan tanpa antri.</p>
-                <div class="social-links">
-                    <a href="#" class="social-link" aria-label="Instagram"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></a>
-                    <a href="#" class="social-link" aria-label="Twitter"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"/></svg></a>
-                    <a href="#" class="social-link" aria-label="Facebook"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
-                    <a href="#" class="social-link" aria-label="LinkedIn"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a>
-                </div>
             </div>
             
             <nav class="footer-nav" aria-label="Navigasi footer">
@@ -578,26 +660,23 @@
 
 @push('scripts')
 <script>
-    // Discover Banner Carousel — slide animasi geser
+    // Discover Banner Carousel
     const foodcourts = @json($foodcourts);
     const track = document.getElementById('discoverTrack');
     const dotsContainer = document.getElementById('discoverDots');
-    const prevBtn = document.getElementById('discoverPrev');
-    const nextBtn = document.getElementById('discoverNext');
 
     const gradients = [
-        'linear-gradient(135deg, #006989 0%, #01A7C2 100%)',
-        'linear-gradient(135deg, #1a4a6b 0%, #006989 100%)',
-        'linear-gradient(135deg, #01A7C2 0%, #A3BAC3 100%)',
-        'linear-gradient(135deg, #004d6e 0%, #01A7C2 60%, #A3BAC3 100%)',
+        'linear-gradient(135deg, var(--primary-dark) 0%, var(--accent-cta) 100%)',
+        'linear-gradient(135deg, #1a4a6b 0%, var(--primary-dark) 100%)',
+        'linear-gradient(135deg, var(--accent-cta) 0%, var(--neutral-slate) 100%)',
+        'linear-gradient(135deg, #004d6e 0%, var(--accent-cta) 60%, var(--neutral-slate) 100%)',
     ];
 
-    // Gunakan foodcourts jika ada, fallback 1 slide default
     const slides = foodcourts.length > 0 ? foodcourts : [{ name: null, description: null, banner_image: null }];
     let currentIndex = 0;
     let autoTimer = null;
 
-    // Bangun slides
+    // Build slides
     slides.forEach((fc, i) => {
         const slide = document.createElement('div');
         slide.className = 'discover-slide';
@@ -621,7 +700,7 @@
         track.appendChild(slide);
     });
 
-    // Bangun dots
+    // Build dots
     slides.forEach((_, i) => {
         const dot = document.createElement('div');
         dot.className = 'discover-dot' + (i === 0 ? ' active' : '');
@@ -630,12 +709,6 @@
         dot.addEventListener('click', () => goTo(i));
         dotsContainer.appendChild(dot);
     });
-
-    // Sembunyikan panah jika hanya 1 slide
-    if (slides.length <= 1) {
-        if (prevBtn) { prevBtn.style.display = 'none'; }
-        if (nextBtn) { nextBtn.style.display = 'none'; }
-    }
 
     function goTo(index) {
         currentIndex = (index + slides.length) % slides.length;
@@ -652,9 +725,6 @@
     function stopAuto() {
         clearInterval(autoTimer);
     }
-
-    if (prevBtn) { prevBtn.addEventListener('click', () => { stopAuto(); goTo(currentIndex - 1); startAuto(); }); }
-    if (nextBtn) { nextBtn.addEventListener('click', () => { stopAuto(); goTo(currentIndex + 1); startAuto(); }); }
 
     // Pause on hover
     track.addEventListener('mouseenter', stopAuto);
@@ -675,40 +745,21 @@
     goTo(0);
     startAuto();
 
-    // Testimonial slider
-    const testimonialDots = document.querySelectorAll('.slider-dots .dot');
-    const testimonialCards = document.querySelectorAll('.testimonial-cards .testimonial-card');
-    
-    if (testimonialDots.length && testimonialCards.length) {
-        let currentSlide = 0;
-        const slideCount = testimonialCards.length;
-        
-        const showSlide = (index) => {
-            currentSlide = (index + slideCount) % slideCount;
-            testimonialCards.forEach((card, i) => {
-                card.style.display = i === currentSlide ? 'block' : 'none';
+    // Category tabs filter
+    const tabs = document.querySelectorAll('.category-tabs .tab');
+    const menuGrid = document.getElementById('menuGrid');
+
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            tabs.forEach(t => {
+                t.classList.remove('active');
+                t.setAttribute('aria-selected', 'false');
             });
-            testimonialDots.forEach((dot, i) => {
-                dot.classList.toggle('active', i === currentSlide);
-            });
-        };
-        
-        testimonialDots.forEach((dot, i) => {
-            dot.addEventListener('click', () => showSlide(i));
+            tab.classList.add('active');
+            tab.setAttribute('aria-selected', 'true');
+            // Filter logic would go here
         });
-        
-        let slideInterval = setInterval(() => showSlide(currentSlide + 1), 5000);
-        
-        const slider = document.querySelector('.testimonials-slider');
-        if (slider) {
-            slider.addEventListener('mouseenter', () => clearInterval(slideInterval));
-            slider.addEventListener('mouseleave', () => {
-                slideInterval = setInterval(() => showSlide(currentSlide + 1), 5000);
-            });
-        }
-        
-        showSlide(0);
-    }
+    });
 </script>
 @endpush
 @endsection
