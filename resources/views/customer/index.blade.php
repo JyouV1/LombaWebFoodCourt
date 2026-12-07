@@ -4,6 +4,23 @@
 
 @push('styles')
 <style>
+    /* Landing page token aliases (these names were never defined in layouts/app) */
+    :root {
+        --primary-dark: var(--color-primary);
+        --primary-medium: var(--color-primary-medium);
+        --surface-white: var(--color-bg-secondary);
+        --bg-main: var(--color-bg-primary);
+        --text-secondary: var(--color-text-secondary);
+        --text-muted: var(--color-text-muted);
+        --text-on-primary: var(--color-text-on-primary);
+        --text-on-accent: var(--color-text-on-primary);
+        --border-primary: var(--color-border);
+        --border-light: var(--color-border-light);
+        --neutral-slate: var(--color-secondary);
+        --accent-cta: var(--color-primary-light);
+        --bg-overlay-dark: linear-gradient(90deg, rgba(0, 32, 45, 0.78) 0%, rgba(0, 32, 45, 0.42) 100%);
+    }
+
     /* Landing page specific styles using design system variables */
     .category-tabs {
         display: flex;
@@ -57,12 +74,13 @@
 
     /* Features Section */
     .features {
-        padding: 80px 0;
+        padding: 80px ;
         background: var(--surface-white);
     }
 
     .section-header {
         text-align: center;
+        margin-top: 40px;
         margin-bottom: 48px;
     }
 
@@ -262,6 +280,7 @@
         text-shadow: 0 4px 20px rgba(0,0,0,0.5);
         letter-spacing: 1px;
         line-height: 1.1;
+        color: #FFFFFF
     }
 
     .discover-subtitle {
@@ -269,22 +288,25 @@
         margin-bottom: 32px;
         opacity: 0.95;
         line-height: 1.5;
+        color: #FFFFFF
     }
 
     .discover-btn {
         display: inline-block;
         padding: 16px 32px;
         font-size: 15px;
-        background: var(--accent-cta);
-        color: var(--text-on-accent);
+        background: #FFFFFF;
+        color: var(--primary-dark);
         border: none;
         border-radius: var(--radius-full);
         font-weight: 700;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
         transition: all var(--transition-fast);
     }
 
     .discover-btn:hover {
-        background: var(--primary-medium);
+        background: var(--primary-dark);
+        color: #FFFFFF;
         transform: translateY(-2px);
         box-shadow: var(--shadow-lg);
     }
@@ -463,20 +485,6 @@
     <div class="discover-dots" id="discoverDots" style="position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); z-index: 10;"></div>
 </section>
 
-<!-- Category Filter -->
-<div class="container">
-    <div class="category-tabs" id="categoryTabs" role="tablist" aria-label="Kategori menu">
-        <button class="tab active" role="tab" aria-selected="true" data-category="all">Semua</button>
-        <button class="tab" role="tab" aria-selected="false" data-category="makanan">Makanan</button>
-        <button class="tab" role="tab" aria-selected="false" data-category="minuman">Minuman</button>
-        <button class="tab" role="tab" aria-selected="false" data-category="snack">Snack</button>
-        <button class="tab" role="tab" aria-selected="false" data-category="dessert">Dessert</button>
-    </div>
-
-    <div class="menu-grid" id="menuGrid" role="list">
-        {{-- Menu items will be loaded via JS --}}
-    </div>
-</div>
 
 <!-- Features Section -->
 <section class="features" aria-labelledby="features-title">
@@ -510,49 +518,6 @@
                 <h3 class="feature-title">Pembayaran Mudah</h3>
                 <p class="feature-description">Berbagai metode pembayaran tersedia: QRIS, e-wallet, kartu kredit/debit, dan tunai. Transaksi aman dan cepat.</p>
             </article>
-        </div>
-    </div>
-</section>
-
-<!-- How It Works -->
-<section class="how-it-works" aria-labelledby="how-title">
-    <div class="container">
-        <header class="section-header">
-            <h2 id="how-title" class="section-title">Cara Menggunakan FoodCourt</h2>
-            <p class="section-subtitle">Tiga langkah sederhana untuk menikmati makanan favorit Anda</p>
-        </header>
-        
-        <div class="steps-container">
-            <div class="step">
-                <div class="step-number">1</div>
-                <div class="step-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 21l18 0"/><path d="M3 7v1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1h-18l2 -4h14l2 4"/><path d="M5 21l0 -10.15"/><path d="M19 21l0 -10.15"/><path d="M9 21v-4a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v4"/></svg>
-                </div>
-                <h3 class="step-title">Pilih Food Court</h3>
-                <p class="step-description">Temukan food court terdekat dan pilih restoran favorit Anda dari daftar yang tersedia.</p>
-            </div>
-            
-            <div class="step-line" aria-hidden="true"></div>
-            
-            <div class="step">
-                <div class="step-number">2</div>
-                <div class="step-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3c1.918 0 3.52 1.35 3.91 3.151a4 4 0 0 1 2.09 7.723l0 7.126h-12v-7.126a4 4 0 1 1 2.092 -7.723a4 4 0 0 1 3.908 -3.151"/><path d="M6.161 17.009l11.839 -.009"/></svg>
-                </div>
-                <h3 class="step-title">Pesan Menu</h3>
-                <p class="step-description">Jelajahi menu, tambahkan ke keranjang, dan tentukan jumlah porsi. Mudah dan cepat.</p>
-            </div>
-            
-            <div class="step-line" aria-hidden="true"></div>
-            
-            <div class="step">
-                <div class="step-number">3</div>
-                <div class="step-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><circle cx="12" cy="12" r="3"/><path d="M12 1v2"/><path d="M12 21v2"/><path d="M4.22 4.22l1.42 1.42"/><path d="M18.36 18.36l1.42 1.42"/><path d="M1 12h2"/><path d="M21 12h2"/><path d="M4.22 19.78l1.42 -1.42"/><path d="M18.36 5.64l1.42 -1.42"/></svg>
-                </div>
-                <h3 class="step-title">Nikmati Makanan</h3>
-                <p class="step-description">Makanan akan diantar ke meja Anda. Bayar dengan metode favorit dan nikmati hidangan lezat!</p>
-            </div>
         </div>
     </div>
 </section>
