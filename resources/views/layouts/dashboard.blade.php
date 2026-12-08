@@ -190,6 +190,21 @@
             stroke: currentColor;
         }
 
+        .nav-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: var(--radius-sm);
+            background: var(--color-primary-medium);
+            flex-shrink: 0;
+        }
+
+        .nav-item.active .nav-icon {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
         .nav-badge {
             margin-left: auto;
             padding: 2px 8px;
@@ -729,6 +744,10 @@
             border-bottom: 1px solid var(--color-border-light);
             flex-wrap: wrap;
             gap: 12px;
+        }
+
+        .card-body {
+            padding: 24px;
         }
 
         .card-title {

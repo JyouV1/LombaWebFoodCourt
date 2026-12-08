@@ -72,16 +72,19 @@
         transform: translateY(-2px);
     }
 
-    /* Features Section */
+    /* Shared section rhythm: same top/bottom padding and header spacing everywhere */
     .features {
-        padding: 80px ;
+        padding: 80px 0;
         background: var(--surface-white);
+    }
+
+    .foodcourt-section {
+        padding: 80px 0;
     }
 
     .section-header {
         text-align: center;
-        margin-top: 40px;
-        margin-bottom: 48px;
+        margin: 0 auto 48px;
     }
 
     .section-title {
@@ -231,7 +234,7 @@
     .discover-banner {
         position: relative;
         min-height: 420px;
-        margin: 10px 60px 35px;
+        margin: 24px -50px;
         border-radius: var(--radius-xl);
         overflow: hidden;
         box-shadow: var(--shadow-xl);
@@ -344,7 +347,6 @@
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
         gap: 24px;
-        margin: 40px 0 60px;
     }
 
     .foodcourt-card {
@@ -426,6 +428,34 @@
         letter-spacing: 0.5px;
     }
 
+    /* Scroll reveal (only armed when JS is present, so content is never stuck hidden) */
+    .js-reveal .reveal {
+        opacity: 0;
+    }
+
+    .js-reveal .reveal.is-visible {
+        animation: reveal-in 600ms ease both;
+        animation-delay: var(--reveal-delay, 0ms);
+    }
+
+    @keyframes reveal-in {
+        from {
+            opacity: 0;
+            translate: 0 24px;
+        }
+        to {
+            opacity: 1;
+            translate: 0 0;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .js-reveal .reveal {
+            opacity: 1;
+            animation: none !important;
+        }
+    }
+
     @media (max-width: 1024px) {
         .features-grid {
             grid-template-columns: repeat(2, 1fr);
@@ -450,6 +480,13 @@
     }
 
     @media (max-width: 768px) {
+        .features,
+        .foodcourt-section {
+            padding: 56px 0;
+        }
+        .section-header {
+            margin-bottom: 32px;
+        }
         .features-grid {
             grid-template-columns: 1fr;
         }
@@ -463,8 +500,9 @@
         .discover-track,
         .discover-slide {
             min-height: 350px;
-            margin-left: 0;
-            margin-right: 0;
+        }
+        .discover-banner {
+            margin: 24px -16px;
         }
         .discover-content {
             padding: 40px 28px 56px;
@@ -478,24 +516,26 @@
 
 @section('content')
 <!-- Discover Banner Section -->
-<section class="discover-banner" aria-labelledby="discover-title" id="discoverBanner">
-    <div class="discover-track" id="discoverTrack">
-        {{-- Slides diisi oleh JS --}}
-    </div>
-    <div class="discover-dots" id="discoverDots" style="position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); z-index: 10;"></div>
-</section>
+<div class="container">
+    <section class="discover-banner" aria-labelledby="discover-title" id="discoverBanner">
+        <div class="discover-track" id="discoverTrack">
+            {{-- Slides diisi oleh JS --}}
+        </div>
+        <div class="discover-dots" id="discoverDots" style="position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); z-index: 10;"></div>
+    </section>
+</div>
 
 
 <!-- Features Section -->
 <section class="features" aria-labelledby="features-title">
     <div class="container">
-        <header class="section-header">
+        <header class="section-header reveal">
             <h2 id="features-title" class="section-title">Mengapa Memilih FoodCourt?</h2>
             <p class="section-subtitle">Platform pemesanan makanan modern yang dirancang untuk kenyamanan Anda</p>
         </header>
         
         <div class="features-grid">
-            <article class="feature-card">
+            <article class="feature-card reveal">
                 <div class="feature-icon">
                     <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3c1.918 0 3.52 1.35 3.91 3.151a4 4 0 0 1 2.09 7.723l0 7.126h-12v-7.126a4 4 0 1 1 2.092 -7.723a4 4 0 0 1 3.908 -3.151"/><path d="M6.161 17.009l11.839 -.009"/></svg>
                 </div>
@@ -503,7 +543,7 @@
                 <p class="feature-description">Ratusan menu dari berbagai restoran di satu platform. Dari makanan berat hingga minuman segar, semuanya ada di sini.</p>
             </article>
             
-            <article class="feature-card">
+            <article class="feature-card reveal">
                 <div class="feature-icon">
                     <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16"/><path d="M12 4v16"/></svg>
                 </div>
@@ -511,7 +551,7 @@
                 <p class="feature-description">Pesan langsung dari meja Anda via smartphone. Tidak perlu antri di kasir, makanan diantar ke meja Anda.</p>
             </article>
             
-            <article class="feature-card">
+            <article class="feature-card reveal">
                 <div class="feature-icon">
                     <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 6.5l0 10.5M18 12l-6 6M18 12l-6 -6"/></svg>
                 </div>
@@ -523,16 +563,16 @@
 </section>
 
 <!-- Food Court List Section -->
-<section id="foodcourt-list" aria-labelledby="foodcourt-list-title">
+<section id="foodcourt-list" class="foodcourt-section" aria-labelledby="foodcourt-list-title">
     <div class="container">
-        <header class="section-header">
+        <header class="section-header reveal">
             <h2 id="foodcourt-list-title" class="section-title">Pilih Food Court</h2>
             <p class="section-subtitle">Temukan food court favorit Anda dan mulai pesan makanan</p>
         </header>
         
         <div class="foodcourt-list">
             @forelse($foodcourts as $foodcourt)
-            <a href="{{ route('customer.foodcourt', $foodcourt->id) }}" class="foodcourt-card">
+            <a href="{{ route('customer.foodcourt', $foodcourt->id) }}" class="foodcourt-card reveal">
                 <div class="foodcourt-header">
                     <div class="foodcourt-info">
                         <div class="foodcourt-name">{{ $foodcourt->name }}</div>
@@ -709,6 +749,31 @@
 
     goTo(0);
     startAuto();
+
+    // Scroll reveal for the feature and food court sections
+    document.documentElement.classList.add('js-reveal');
+    const revealItems = document.querySelectorAll('.reveal');
+    const groupCounts = new Map();
+
+    if ('IntersectionObserver' in window) {
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+                entry.target.classList.add('is-visible');
+                revealObserver.unobserve(entry.target);
+            });
+        }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+
+        revealItems.forEach(el => {
+            const parent = el.parentElement;
+            const index = groupCounts.get(parent) ?? 0;
+            groupCounts.set(parent, index + 1);
+            el.style.setProperty('--reveal-delay', `${Math.min(index, 2) * 100}ms`);
+            revealObserver.observe(el);
+        });
+    } else {
+        revealItems.forEach(el => el.classList.add('is-visible'));
+    }
 
     // Category tabs filter
     const tabs = document.querySelectorAll('.category-tabs .tab');

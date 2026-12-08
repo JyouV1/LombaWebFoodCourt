@@ -63,7 +63,8 @@
         background: var(--surface-white);
         padding: 2rem;
         border-radius: var(--radius-xl);
-        border: 1px solid var(--border-light);
+        border: 1px solid var(--border-primary);
+        box-shadow: var(--shadow-sm);
     }
 
     .form-group {
@@ -98,7 +99,8 @@
         background: var(--surface-white);
         padding: 2rem;
         border-radius: var(--radius-xl);
-        border: 1px solid var(--border-light);
+        border: 1px solid var(--border-primary);
+        box-shadow: var(--shadow-sm);
         height: fit-content;
         position: sticky;
         top: 100px;

@@ -29,6 +29,21 @@
             --color-warning: #F59E0B;
             --color-error: #EF4444;
             --color-info: #3B82F6;
+
+            /* Page-level token aliases (used by landing/checkout/dashboard styles) */
+            --primary-dark: var(--color-primary);
+            --primary-medium: var(--color-primary-medium);
+            --surface-white: var(--color-bg-secondary);
+            --bg-main: var(--color-bg-primary);
+            --text-primary: var(--color-text-primary);
+            --text-secondary: var(--color-text-secondary);
+            --text-muted: var(--color-text-muted);
+            --text-on-primary: var(--color-text-on-primary);
+            --text-on-accent: var(--color-text-on-primary);
+            --border-primary: var(--color-border);
+            --border-light: var(--color-border-light);
+            --neutral-slate: var(--color-secondary);
+            --accent-cta: var(--color-primary-light);
             
             --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.03);
             --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05), 0 1px 2px rgba(0, 0, 0, 0.04);

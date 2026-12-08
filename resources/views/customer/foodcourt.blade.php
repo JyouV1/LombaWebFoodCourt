@@ -206,7 +206,7 @@
     <div class="container">
         <h1 class="header-title">{{ $foodcourt->name }}</h1>
         <a href="{{ route('home') }}" class="back-btn">
-            <img src="{{ asset('icons/Back-Button.svg') }}" alt="" width="18" height="18" aria-hidden="true">
+            <img src="{{ asset('icons/Back-Button.svg') }}" class="btn-back" alt="" width="18" height="18" aria-hidden="true">
             Kembali
         </a>
     </div>
