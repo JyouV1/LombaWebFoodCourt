@@ -526,41 +526,62 @@
 </div>
 
 
-<!-- Features Section -->
 <section class="features" aria-labelledby="features-title">
     <div class="container">
         <header class="section-header reveal">
-            <h2 id="features-title" class="section-title">Mengapa Memilih FoodCourt?</h2>
-            <p class="section-subtitle">Platform pemesanan makanan modern yang dirancang untuk kenyamanan Anda</p>
+            <h2 id="how-it-works-title" class="section-title">Cara Menggunakan FoodCourt</h2>
+            <p class="section-subtitle">Pesan makanan favorit Anda hanya dalam 5 langkah mudah</p>
         </header>
-        
-        <div class="features-grid">
-            <article class="feature-card reveal">
-                <div class="feature-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3c1.918 0 3.52 1.35 3.91 3.151a4 4 0 0 1 2.09 7.723l0 7.126h-12v-7.126a4 4 0 1 1 2.092 -7.723a4 4 0 0 1 3.908 -3.151"/><path d="M6.161 17.009l11.839 -.009"/></svg>
+        <div class="steps-container">
+            <article class="step reveal">
+                <div class="step-number">1</div>
+                <div class="step-icon">
+                    <img src="{{ asset('icons/Food-Court.svg') }}" alt="Pilih Food Court" width="32" height="32">
                 </div>
-                <h3 class="feature-title">Beragam Pilihan Menu</h3>
-                <p class="feature-description">Ratusan menu dari berbagai restoran di satu platform. Dari makanan berat hingga minuman segar, semuanya ada di sini.</p>
+                <h3 class="step-title">Pilih Food Court atau Scan Kode QR</h3>
+                <p class="step-description">Temukan food court terdekat dari daftar atau scan kode QR di meja untuk langsung memulai pemesanan.</p>
             </article>
-            
-            <article class="feature-card reveal">
-                <div class="feature-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16"/><path d="M12 4v16"/></svg>
+            <article class="step reveal">
+                <div class="step-number">2</div>
+                <div class="step-icon">
+                    <img src="{{ asset('icons/Restaurant.svg') }}" alt="Pilih Restoran" width="32" height="32">
                 </div>
-                <h3 class="feature-title">Pesan Tanpa Antri</h3>
-                <p class="feature-description">Pesan langsung dari meja Anda via smartphone. Tidak perlu antri di kasir, makanan diantar ke meja Anda.</p>
+                <h3 class="step-title">Lihat dan Pilih Restoran</h3>
+                <p class="step-description">Jelajahi berbagai restoran yang tersedia, lihat menu unggulan, dan pilih tempat makan favorit Anda.</p>
             </article>
-            
-            <article class="feature-card reveal">
-                <div class="feature-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 6.5l0 10.5M18 12l-6 6M18 12l-6 -6"/></svg>
+
+            <article class="step reveal">
+                <div class="step-number">3</div>
+                <div class="step-icon">
+                    <img src="{{ asset('icons/Menu-List.svg') }}" alt="Pilih Menu" width="32" height="32">
                 </div>
-                <h3 class="feature-title">Pembayaran Mudah</h3>
-                <p class="feature-description">Berbagai metode pembayaran tersedia: QRIS, e-wallet, kartu kredit/debit, dan tunai. Transaksi aman dan cepat.</p>
+                <h3 class="step-title">Pilih Menu dan Masukkan ke Keranjang</h3>
+                <p class="step-description">Pilih menu yang diinginkan, tentukan jumlah, dan tambahkan ke keranjang belanja. Bisa memesan dari banyak restoran sekaligus.</p>
+            </article>
+
+            <article class="step reveal">
+                <div class="step-number">4</div>
+                <div class="step-icon">
+                    <img src="{{ asset('icons/User-Account.svg') }}" alt="Isi Identitas dan Bayar" width="32" height="32">
+                </div>
+                <h3 class="step-title">Isi Identitas dan Lakukan Pembayaran</h3>
+                <p class="step-description">Masukkan nama, nomor telpon, dan nomor meja, lalu bayar dengan QRIS, e-wallet, kartu, atau tunai. Transaksi aman dan terenkripsi.</p>
+            </article>
+
+            <article class="step reveal">
+                <div class="step-number">5</div>
+                <div class="step-icon">
+                    <img src="{{ asset('icons/Time.svg') }}" alt="Tunggu Pesanan" width="32" height="32">
+                </div>
+                <h3 class="step-title">Tunggu Hingga Pesanan Diantarkan</h3>
+                <p class="step-description">Duduk santai di meja Anda. Pesanan akan diantar langsung ke meja oleh tim food court. Nikmati makanan Anda!</p>
             </article>
         </div>
     </div>
 </section>
+
+<!-- How It Works Section -->
+
 
 <!-- Food Court List Section -->
 <section id="foodcourt-list" class="foodcourt-section" aria-labelledby="foodcourt-list-title">
