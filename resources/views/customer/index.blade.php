@@ -344,7 +344,6 @@
         background: white;
         transform: scale(1.3);
         border-color: var(--primary-medium);
-        box-shadow: 0 0 10px rgba(255,255,255,0.5);
     }
 
     /* Food Court List */
@@ -540,7 +539,9 @@
 @endpush
 
 @section('content')
-<div class="page-content">
+@include('partials.landing-navbar')
+
+<div class="page-content" style="padding-top: 72px;">
 <!-- Discover Banner Section -->
     <section class="discover-banner" aria-labelledby="discover-title" id="discoverBanner">
         <div class="discover-track" id="discoverTrack"></div>
