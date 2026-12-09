@@ -541,12 +541,13 @@
 @section('content')
 @include('partials.landing-navbar')
 
-<div class="page-content" style="padding-top: 72px;">
-<!-- Discover Banner Section -->
+<!-- Discover Banner Section (full bleed, behind navbar/gradient) -->
     <section class="discover-banner" aria-labelledby="discover-title" id="discoverBanner">
         <div class="discover-track" id="discoverTrack"></div>
         <div class="discover-dots" id="discoverDots" style="position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); z-index: 10;"></div>
     </section>
+
+<div class="page-content" style="padding-top: 72px;">
 
 
 <section class="features" aria-labelledby="features-title">

@@ -12,6 +12,9 @@
     </div>
 </nav>
 
+<!-- Gradient overlay behind page content (not covering text) -->
+<div class="landing-gradient-overlay" id="landingGradientOverlay" aria-hidden="true"></div>
+
 <style>
     .landing-navbar {
         position: fixed;
@@ -22,8 +25,8 @@
         height: 72px;
         transition: background-color var(--transition-base), height var(--transition-base), box-shadow var(--transition-base);
         
-        /* Default state: fade black gradient to transparent */
-        background: linear-gradient(180deg, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0.3) 60%, rgba(0, 0, 0, 0) 100%);
+        /* Default state: transparent, gradient is on separate overlay */
+        background: transparent;
         backdrop-filter: blur(8px);
         -webkit-backdrop-filter: blur(8px);
     }
@@ -34,6 +37,24 @@
         box-shadow: var(--shadow-sm);
         backdrop-filter: none;
         -webkit-backdrop-filter: none;
+    }
+
+    /* Gradient overlay - sits behind content, not covering text */
+    .landing-gradient-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 160px;
+        z-index: 0;
+        pointer-events: none;
+        background: linear-gradient(180deg, rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0.55) 20%, rgba(0, 0, 0, 0.35) 45%, rgba(0, 0, 0, 0.15) 70%, rgba(0, 0, 0, 0.05) 85%, rgba(0, 0, 0, 0) 100%);
+        transition: opacity var(--transition-base), height var(--transition-base);
+    }
+
+    .landing-gradient-overlay--hidden {
+        opacity: 0;
+        height: 0;
     }
 
     .landing-navbar__container {
@@ -62,28 +83,17 @@
         display: flex;
         align-items: center;
         font-weight: 800;
-        font-size: 28px;
+        font-size: 32px;
         letter-spacing: -0.5px;
         text-decoration: none;
-        transition: transform var(--transition-fast), font-size var(--transition-base), text-shadow var(--transition-base);
+        transition: transform var(--transition-fast), font-size var(--transition-base), color var(--transition-base);
         line-height: 1;
-        /* Highlight effect */
-        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.15), 0 0 1px rgba(0, 0, 0, 0.1);
+        font-family: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        color: #FFFFFF;
     }
 
     .landing-navbar__logo:hover {
         transform: scale(1.02);
-        text-shadow: 0 4px 16px rgba(0, 0, 0, 0.2), 0 0 2px rgba(0, 0, 0, 0.15);
-    }
-
-    .landing-navbar--scrolled .landing-navbar__logo {
-        font-size: 24px;
-        /* Subtle highlight on scrolled state (white bg) */
-        text-shadow: 0 1px 3px rgba(14, 177, 210, 0.15), 0 0 1px rgba(8, 76, 97, 0.15);
-    }
-
-    .landing-navbar--scrolled .landing-navbar__logo:hover {
-        text-shadow: 0 2px 8px rgba(14, 177, 210, 0.25), 0 0 2px rgba(8, 76, 97, 0.25);
     }
 
     .landing-navbar__logo-flavor {
@@ -96,7 +106,12 @@
         transition: color var(--transition-fast);
     }
 
-    /* Ensure logo colors remain consistent when scrolled */
+    /* Scrolled state - brand colors on white background */
+    .landing-navbar--scrolled .landing-navbar__logo {
+        font-size: 24px;
+        color: #084C61;
+    }
+
     .landing-navbar--scrolled .landing-navbar__logo-flavor {
         color: #0EB1D2;
     }
@@ -120,7 +135,7 @@
         }
 
         .landing-navbar__logo {
-            font-size: 24px;
+            font-size: 28px;
         }
 
         .landing-navbar--scrolled .landing-navbar__logo {
@@ -130,7 +145,7 @@
 
     @media (max-width: 480px) {
         .landing-navbar__logo {
-            font-size: 22px;
+            font-size: 26px;
         }
 
         .landing-navbar--scrolled .landing-navbar__logo {
@@ -144,8 +159,9 @@
         'use strict';
         
         const navbar = document.getElementById('landingNavbar');
+        const gradientOverlay = document.getElementById('landingGradientOverlay');
         const pageContent = document.querySelector('.page-content');
-        if (!navbar) return;
+        if (!navbar || !gradientOverlay) return;
 
         let lastScrollY = window.scrollY;
         let ticking = false;
@@ -157,13 +173,15 @@
             
             if (isScrolled) {
                 navbar.classList.add('landing-navbar--scrolled');
+                gradientOverlay.classList.add('landing-gradient-overlay--hidden');
                 if (pageContent) {
                     pageContent.style.paddingTop = isMobile ? '56px' : '64px';
                 }
             } else {
                 navbar.classList.remove('landing-navbar--scrolled');
+                gradientOverlay.classList.remove('landing-gradient-overlay--hidden');
                 if (pageContent) {
-                    pageContent.style.paddingTop = isMobile ? '64px' : '72px';
+                    pageContent.style.paddingTop = isMobile ? '72px' : '72px';
                 }
             }
             
