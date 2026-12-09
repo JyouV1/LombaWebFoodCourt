@@ -6,6 +6,7 @@
 <style>
     /* Landing page token aliases (these names were never defined in layouts/app) */
     :root {
+        --color-bg-primary: #ffffff;
         --primary-dark: var(--color-primary);
         --primary-medium: var(--color-primary-medium);
         --surface-white: var(--color-bg-secondary);
@@ -79,7 +80,9 @@
     }
 
     .foodcourt-section {
-        padding: 80px 0;
+        /* Tighter top gap: sits right under the "Cara Menggunakan" section */
+        padding: 48px 0 80px;
+        background: #FDFEFD;
     }
 
     .section-header {
@@ -194,6 +197,10 @@
         border-radius: var(--radius-xl);
         border: 2px solid #E0F4F9;
         margin-bottom: 16px;
+    }
+
+    .step-icon-dark {
+        filter: brightness(0);
     }
 
     .step-title {
@@ -348,7 +355,7 @@
     }
 
     .foodcourt-card {
-        background: var(--surface-white);
+        background: #FFFFFF;
         border: 1px solid var(--border-light);
         border-radius: var(--radius-xl);
         padding: 24px;
@@ -356,13 +363,13 @@
         flex-direction: column;
         transition: all var(--transition-base);
         text-decoration: none;
-        box-shadow: var(--shadow-sm);
+        box-shadow: var(--shadow-md);
     }
 
     .foodcourt-card:hover {
         transform: translateY(-4px);
         box-shadow: var(--shadow-lg);
-        border-color: #E0F4F9;
+        border-color: var(--border-primary);
     }
 
     .foodcourt-header {
@@ -478,9 +485,11 @@
     }
 
     @media (max-width: 768px) {
-        .features,
-        .foodcourt-section {
+        .features {
             padding: 56px 0;
+        }
+        .foodcourt-section {
+            padding: 32px 0 56px;
         }
         .section-header {
             margin-bottom: 32px;
@@ -525,6 +534,7 @@
         bottom: 0;
         z-index: 0;
         margin-top: 0;
+        background: #EAEBED;
     }
 </style>
 @endpush
@@ -556,7 +566,7 @@
             <article class="step reveal">
                 <div class="step-number">2</div>
                 <div class="step-icon">
-                    <img src="{{ asset('icons/Restaurant.svg') }}" alt="Pilih Restoran" width="32" height="32">
+                    <img class="step-icon-dark" src="{{ asset('icons/Restaurant.svg') }}" alt="Pilih Restoran" width="32" height="32">
                 </div>
                 <h3 class="step-title">Lihat dan Pilih Restoran</h3>
                 <p class="step-description">Jelajahi berbagai restoran yang tersedia, lihat menu unggulan, dan pilih tempat makan favorit Anda.</p>
@@ -565,7 +575,7 @@
             <article class="step reveal">
                 <div class="step-number">3</div>
                 <div class="step-icon">
-                    <img src="{{ asset('icons/Menu-List.svg') }}" alt="Pilih Menu" width="32" height="32">
+                    <img class="step-icon-dark" src="{{ asset('icons/Menu-List.svg') }}" alt="Pilih Menu" width="32" height="32">
                 </div>
                 <h3 class="step-title">Pilih Menu dan Masukkan ke Keranjang</h3>
                 <p class="step-description">Pilih menu yang diinginkan, tentukan jumlah, dan tambahkan ke keranjang belanja. Bisa memesan dari banyak restoran sekaligus.</p>
@@ -574,7 +584,7 @@
             <article class="step reveal">
                 <div class="step-number">4</div>
                 <div class="step-icon">
-                    <img src="{{ asset('icons/User-Account.svg') }}" alt="Isi Identitas dan Bayar" width="32" height="32">
+                    <img class="step-icon-dark" src="{{ asset('icons/User-Account.svg') }}" alt="Isi Identitas dan Bayar" width="32" height="32">
                 </div>
                 <h3 class="step-title">Isi Identitas dan Lakukan Pembayaran</h3>
                 <p class="step-description">Masukkan nama, nomor telpon, dan nomor meja, lalu bayar dengan QRIS, e-wallet, kartu, atau tunai. Transaksi aman dan terenkripsi.</p>
@@ -593,7 +603,6 @@
 </section>
 
 <!-- How It Works Section -->
-
 
 <!-- Food Court List Section -->
 <section id="foodcourt-list" class="foodcourt-section" aria-labelledby="foodcourt-list-title">
