@@ -97,12 +97,12 @@
     }
 
     .landing-navbar__logo-flavor {
-        color: #0EB1D2;
+        color: #34E4EA;
         transition: color var(--transition-fast);
     }
 
     .landing-navbar__logo-land {
-        color: #084C61;
+        color: #00B8F1;
         transition: color var(--transition-fast);
     }
 
