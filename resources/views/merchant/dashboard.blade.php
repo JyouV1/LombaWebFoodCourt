@@ -9,7 +9,7 @@
     <span class="nav-icon icon-bg icon-bg-sm">
         <img src="{{ asset('icons/Home.svg') }}" alt="Home" width="20" height="20">
     </span>
-    <span>Home</span>
+    <span>Home</span> 
 </a>
 <a href="{{ route('merchant.orders') }}" class="nav-item">
     <span class="nav-icon icon-bg icon-bg-sm">

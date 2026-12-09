@@ -233,9 +233,7 @@
     /* Discover/Banner Section */
     .discover-banner {
         position: relative;
-        min-height: 420px;
-        margin: 24px -50px;
-        border-radius: var(--radius-xl);
+        min-height: 590px;
         overflow: hidden;
         box-shadow: var(--shadow-xl);
     }
@@ -243,7 +241,7 @@
     .discover-track {
         display: flex;
         height: 100%;
-        min-height: 420px;
+        min-height: 590px;
         transition: transform 600ms cubic-bezier(0.4, 0, 0.2, 1);
         will-change: transform;
     }
@@ -254,7 +252,7 @@
         display: flex;
         align-items: center;
         justify-content: flex-start;
-        min-height: 420px;
+        min-height: 590px;
         background: var(--primary-dark);
         background-size: cover;
         background-position: center;
@@ -511,19 +509,33 @@
             grid-template-columns: 1fr;
         }
     }
+
+    /* Footer reveal: content scrolls over a fixed footer */
+    .page-content {
+        position: relative;
+        z-index: 1;
+        background: var(--bg-main);
+        margin-bottom: var(--footer-height, 0px);
+    }
+
+    .footer {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 0;
+        margin-top: 0;
+    }
 </style>
 @endpush
 
 @section('content')
+<div class="page-content">
 <!-- Discover Banner Section -->
-<div class="container">
     <section class="discover-banner" aria-labelledby="discover-title" id="discoverBanner">
-        <div class="discover-track" id="discoverTrack">
-            {{-- Slides diisi oleh JS --}}
-        </div>
+        <div class="discover-track" id="discoverTrack"></div>
         <div class="discover-dots" id="discoverDots" style="position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); z-index: 10;"></div>
     </section>
-</div>
 
 
 <section class="features" aria-labelledby="features-title">
@@ -627,6 +639,8 @@
     </div>
 </section>
 
+</div>
+
 <!-- Footer -->
 <footer class="footer" role="contentinfo">
     <div class="container">
@@ -637,21 +651,9 @@
                     <span class="logo-text">FoodCourt</span>
                 </a>
                 <p class="footer-tagline">Platform pemesanan makanan online untuk food court modern. Cepat, aman, dan tanpa antri.</p>
-            </div>
-            
-            <nav class="footer-nav" aria-label="Navigasi footer">
+            </div>      
                 <div class="footer-nav-col">
-                    <h4 class="footer-nav-title">Perusahaan</h4>
-                    <ul>
-                        <li><a href="#">Tentang Kami</a></li>
-                        <li><a href="#">Karir</a></li>
-                        <li><a href="#">Blog</a></li>
-                        <li><a href="#">Pers</a></li>
-                        <li><a href="#">Kemitraan</a></li>
-                    </ul>
-                </div>
-                <div class="footer-nav-col">
-                    <h4 class="footer-nav-title">Dukungan</h4>
+                    <h4 class="footer-nav-title">About Us</h4>
                     <ul>
                         <li><a href="#">Bantuan</a></li>
                         <li><a href="#">FAQ</a></li>
@@ -811,6 +813,19 @@
             // Filter logic would go here
         });
     });
+    // Footer reveal: keep the spacer sized to the fixed footer
+    const footer = document.querySelector('.footer');
+    if (footer) {
+        const syncFooterHeight = () => {
+            document.documentElement.style.setProperty('--footer-height', `${footer.offsetHeight}px`);
+        };
+        syncFooterHeight();
+        if ('ResizeObserver' in window) {
+            new ResizeObserver(syncFooterHeight).observe(footer);
+        } else {
+            window.addEventListener('resize', syncFooterHeight);
+        }
+    }
 </script>
 @endpush
 @endsection
