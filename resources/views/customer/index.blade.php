@@ -351,20 +351,27 @@
     /* Food Court List */
     .foodcourt-list {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        grid-template-columns: repeat(2, 1fr);
         gap: 24px;
     }
 
     .foodcourt-card {
+        position: relative;
         background: #FFFFFF;
         border: 1px solid var(--border-light);
         border-radius: var(--radius-xl);
         padding: 24px;
         display: flex;
-        flex-direction: column;
+        gap: 24px;
         transition: all var(--transition-base);
-        text-decoration: none;
         box-shadow: var(--shadow-md);
+    }
+
+    .foodcourt-card-link {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        border-radius: inherit;
     }
 
     .foodcourt-card:hover {
@@ -373,65 +380,90 @@
         border-color: var(--border-primary);
     }
 
-    .foodcourt-header {
+    .foodcourt-media {
+        flex: 0 0 200px;
+        align-self: flex-start;
+        aspect-ratio: 4 / 3;
+        overflow: hidden;
+        border-radius: var(--radius-md);
+        background: #F4F1EA;
         display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 16px;
-        margin-bottom: 16px;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .foodcourt-media img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .foodcourt-media img.foodcourt-media-icon {
+        width: 64px;
+        height: 64px;
+        object-fit: contain;
+        opacity: 0.35;
     }
 
     .foodcourt-info {
         flex: 1;
+        min-width: 0;
+        position: relative;
+        padding-bottom: 48px;
     }
 
     .foodcourt-name {
-        font-size: 20px;
+        font-size: 24px;
         font-weight: 700;
-        color: var(--primary-dark);
+        line-height: 1.3;
         margin-bottom: 8px;
-    }
-
-    .foodcourt-location {
-        font-size: 13px;
-        color: var(--text-muted);
-        display: flex;
-        align-items: center;
-        gap: 6px;
+        color: var(--primary-dark);
     }
 
     .foodcourt-desc {
         font-size: 14px;
         color: var(--text-secondary);
         line-height: 1.6;
-        margin-bottom: 16px;
-        flex: 1;
+        margin-bottom: 12px;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
     }
 
-    .foodcourt-stats {
-        display: flex;
-        gap: 24px;
-        padding-top: 16px;
-        border-top: 1px solid var(--border-light);
+    .foodcourt-maps {
+        position: relative;
+        z-index: 2;
+        font-size: 14px;
+        color: var(--primary-dark);
+        text-decoration: underline;
+        text-underline-offset: 3px;
     }
 
-    .foodcourt-stat {
-        display: flex;
-        flex-direction: column;
-    }
-
-    .foodcourt-stat-value {
-        font-size: 18px;
-        font-weight: 700;
+    .foodcourt-maps:hover {
         color: var(--primary-medium);
-        font-family: 'JetBrains Mono', monospace;
     }
 
-    .foodcourt-stat-label {
-        font-size: 11px;
-        color: var(--text-muted);
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
+    .foodcourt-go {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        width: 36px;
+        height: 36px;
+        border-radius: var(--radius-full);
+        border: 1px solid var(--border-primary);
+        background: #FFFFFF;
+        color: var(--primary-dark);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: all var(--transition-fast);
+    }
+
+    .foodcourt-card:hover .foodcourt-go {
+        background: var(--primary-medium);
+        border-color: var(--primary-medium);
+        color: var(--text-on-primary);
     }
 
     /* Scroll reveal (only armed when JS is present, so content is never stuck hidden) */
@@ -465,6 +497,9 @@
     @media (max-width: 1024px) {
         .features-grid {
             grid-template-columns: repeat(2, 1fr);
+        }
+        .foodcourt-list {
+            grid-template-columns: 1fr;
         }
         .steps-container {
             flex-direction: column;
@@ -515,6 +550,12 @@
         .discover-content {
             padding: 40px 28px 56px;
         }
+        .foodcourt-media {
+            flex-basis: 140px;
+        }
+        .foodcourt-name {
+            font-size: 20px;
+        }
         .menu-grid {
             grid-template-columns: 1fr;
         }
@@ -543,6 +584,25 @@
         z-index: 0;
         margin-top: 0;
         background: #EAEBED;
+    }
+
+    /* Same wordmark as the landing navbar (scrolled state, since the footer is light) */
+    .footer-brand .logo.footer-logo {
+        gap: 0;
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+        line-height: 1;
+        color: #084C61;
+        font-family: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    }
+
+    .footer-logo-flavor {
+        color: #0EB1D2;
+    }
+
+    .footer-logo-land {
+        color: #084C61;
     }
 </style>
 @endpush
@@ -625,30 +685,27 @@
         
         <div class="foodcourt-list">
             @forelse($foodcourts as $foodcourt)
-            <a href="{{ route('customer.foodcourt', $foodcourt->id) }}" class="foodcourt-card reveal">
-                <div class="foodcourt-header">
-                    <div class="foodcourt-info">
-                        <div class="foodcourt-name">{{ $foodcourt->name }}</div>
-                        <div class="foodcourt-location">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 18.5l-3 -1.5l-6 3v-13l6 -3l6 3l6 -3v7.5"/><path d="M9 4v13"/><path d="M15 7v5.5"/><path d="M21.121 20.121a3 3 0 1 0 -4.242 0c.418 .419 1.125 1.045 2.121 1.879c1.051 -.89 1.759 -1.516 2.121 -1.879"/><path d="M19 18v.01"/></svg>
-                            <span>{{ $foodcourt->location }}</span>
-                        </div>
-                    </div>
+            <div class="foodcourt-card reveal">
+                <a href="{{ route('customer.foodcourt', $foodcourt->id) }}" class="foodcourt-card-link" aria-label="Buka {{ $foodcourt->name }}"></a>
+                <div class="foodcourt-media">
+                    @if($foodcourt->banner_image)
+                        <img src="{{ asset('storage/' . $foodcourt->banner_image) }}" alt="{{ $foodcourt->name }}">
+                    @else
+                        <img src="{{ asset('icons/Food-Court.svg') }}" alt="" class="foodcourt-media-icon">
+                    @endif
                 </div>
-                @if($foodcourt->description)
-                <div class="foodcourt-desc">{{ $foodcourt->description }}</div>
-                @endif
-                <div class="foodcourt-stats">
-                    <div class="foodcourt-stat">
-                        <span class="foodcourt-stat-value">{{ $foodcourt->merchants->count() }}</span>
-                        <span class="foodcourt-stat-label">Restoran</span>
-                    </div>
-                    <div class="foodcourt-stat">
-                        <span class="foodcourt-stat-value">{{ $foodcourt->merchants->sum(fn($m) => $m->menuItems->count()) }}</span>
-                        <span class="foodcourt-stat-label">Menu</span>
-                    </div>
+                <div class="foodcourt-info">
+                    <h3 class="foodcourt-name">{{ $foodcourt->name }}</h3>
+                    @if($foodcourt->description)
+                        <p class="foodcourt-desc">{{ $foodcourt->description }}</p>
+                    @endif
+                    <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode(trim($foodcourt->name . ' ' . $foodcourt->address)) }}"
+                       class="foodcourt-maps" target="_blank" rel="noopener">Lihat di Google Maps &rarr;</a>
+                    <span class="foodcourt-go" aria-hidden="true">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M5 12l14 0"/><path d="M13 6l6 6l-6 6"/></svg>
+                    </span>
                 </div>
-            </a>
+            </div>
             @empty
             <div style="grid-column: 1/-1; text-align: center; padding: 60px 20px; background: var(--surface-white); border-radius: var(--radius-xl); border: 1px solid var(--border-light);">
                 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin: 0 auto 16px; color: var(--neutral-slate);"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 21l18 0"/><path d="M3 7v1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1h-18l2 -4h14l2 4"/><path d="M5 21l0 -10.15"/><path d="M19 21l0 -10.15"/><path d="M9 21v-4a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v4"/></svg>
@@ -666,16 +723,14 @@
     <div class="container">
         <div class="footer-grid">
             <div class="footer-brand">
-                <a href="#" class="logo" aria-label="FoodCourt Beranda">
-                    <svg class="logo-icon" xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 21l18 0"/><path d="M3 7v1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1h-18l2 -4h14l2 4"/><path d="M5 21l0 -10.15"/><path d="M19 21l0 -10.15"/><path d="M9 21v-4a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v4"/></svg>
-                    <span class="logo-text">FoodCourt</span>
+                <a href="#" class="logo footer-logo" aria-label="FlavorLand - Beranda">
+                    <span class="footer-logo-flavor">flavor</span><span class="footer-logo-land">Land</span>
                 </a>
                 <p class="footer-tagline">Platform pemesanan makanan online untuk food court modern. Cepat, aman, dan tanpa antri.</p>
             </div>      
                 <div class="footer-nav-col">
-                    <h4 class="footer-nav-title">About Us</h4>
+                    <h4 class="footer-nav-title">Bantuan</h4>
                     <ul>
-                        <li><a href="#">Bantuan</a></li>
                         <li><a href="#">FAQ</a></li>
                         <li><a href="#">Kontak</a></li>
                         <li><a href="#">Kebijakan Privasi</a></li>
