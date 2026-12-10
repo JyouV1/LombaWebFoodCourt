@@ -114,6 +114,23 @@
             color: var(--color-primary);
         }
 
+        .sidebar-logo-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            border-radius: var(--radius-sm);
+            background: var(--color-primary-medium);
+            flex-shrink: 0;
+        }
+
+        .sidebar-logo-icon img {
+            width: 22px;
+            height: 22px;
+            filter: brightness(0) invert(1);
+        }
+
         .sidebar-logo svg {
             color: var(--color-primary-light);
         }
@@ -194,15 +211,21 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 28px;
-            height: 28px;
+            width: 30px;
+            height: 30px;
             border-radius: var(--radius-sm);
             background: var(--color-primary-medium);
             flex-shrink: 0;
         }
 
+        .nav-icon img {
+            width: 18px;
+            height: 18px;
+            filter: brightness(0) invert(1);
+        }
+
         .nav-item.active .nav-icon {
-            background: rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.25);
         }
 
         .nav-badge {
@@ -240,7 +263,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background: linear-gradient(135deg, var(--color-primary-medium) 0%, var(--color-primary-light) 100%);
+            background: var(--color-primary-medium);
             color: white;
             font-weight: 700;
             font-size: 13px;
@@ -393,27 +416,6 @@
             color: var(--color-text-primary);
         }
 
-        .notification-btn {
-            position: relative;
-        }
-
-        .notification-badge {
-            position: absolute;
-            top: 4px;
-            right: 4px;
-            min-width: 18px;
-            height: 18px;
-            padding: 0 5px;
-            font-size: 10px;
-            font-weight: 700;
-            background: var(--color-error);
-            color: white;
-            border-radius: var(--radius-full);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
         .user-menu {
             position: relative;
         }
@@ -422,7 +424,7 @@
             width: 44px;
             height: 44px;
             border-radius: var(--radius-full);
-            background: linear-gradient(135deg, var(--color-primary-medium) 0%, var(--color-primary-light) 100%);
+            background: var(--color-primary-medium);
             color: white;
             font-weight: 700;
             font-size: 13px;
@@ -609,7 +611,7 @@
         }
 
         .btn-primary {
-            background: linear-gradient(135deg, var(--color-primary-medium) 0%, var(--color-primary-light) 100%);
+            background: var(--color-primary-medium);
             color: var(--color-text-on-primary);
             box-shadow: var(--shadow-sm);
         }
@@ -732,6 +734,18 @@
             overflow: hidden;
         }
 
+        .content-card {
+            background: var(--color-bg-secondary);
+            border: 1px solid var(--color-border-light);
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .content-card form {
+            padding: 24px;
+        }
+
         .chart-card {
             grid-column: 1 / -1;
         }
@@ -782,6 +796,48 @@
         .table-responsive {
             overflow-x: auto;
             border-radius: var(--radius-lg);
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            background: var(--color-bg-secondary);
+        }
+
+        .table thead {
+            background: var(--color-bg-tertiary);
+        }
+
+        .table th {
+            padding: 16px 20px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--color-text-muted);
+            border-bottom: 1px solid var(--color-border);
+            white-space: nowrap;
+        }
+
+        .table td {
+            padding: 16px 20px;
+            color: var(--color-text-secondary);
+            border-bottom: 1px solid var(--color-border-light);
+            vertical-align: middle;
+        }
+
+        .table tbody tr {
+            transition: background var(--transition-fast);
+        }
+
+        .table tbody tr:hover {
+            background: var(--color-bg-tertiary);
+        }
+
+        .table tbody tr:last-child td {
+            border-bottom: none;
         }
 
         .data-table {
@@ -1616,9 +1672,32 @@
         <!-- Sidebar -->
         <aside class="sidebar" id="sidebar" role="navigation" aria-label="Navigasi admin">
             <div class="sidebar-header">
-                <a href="{{ route('owner.dashboard') }}" class="sidebar-logo" aria-label="Dashboard FoodCourt Admin">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 21l18 0"/><path d="M3 7v1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1h-18l2 -4h14l2 4"/><path d="M5 21l0 -10.15"/><path d="M19 21l0 -10.15"/><path d="M9 21v-4a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v4"/></svg>
-                    <span>FoodCourt Admin</span>
+                @php
+                    $userRole = auth()->user()->role ?? 'owner';
+                    $dashboardRoute = match($userRole) {
+                        'superadmin' => 'superadmin.dashboard',
+                        'owner' => 'owner.dashboard',
+                        'merchant' => 'merchant.dashboard',
+                        default => 'owner.dashboard',
+                    };
+                    $logoIcon = match($userRole) {
+                        'superadmin' => 'icons/Administrator.svg',
+                        'owner' => 'icons/Food-Court.svg',
+                        'merchant' => 'icons/Restaurant.svg',
+                        default => 'icons/Food-Court.svg',
+                    };
+                    $logoLabel = match($userRole) {
+                        'superadmin' => 'Superadmin Dashboard',
+                        'owner' => 'FoodCourt Admin',
+                        'merchant' => 'Merchant Dashboard',
+                        default => 'FoodCourt Admin',
+                    };
+                @endphp
+                <a href="{{ route($dashboardRoute) }}" class="sidebar-logo" aria-label="{{ $logoLabel }}">
+                    <span class="sidebar-logo-icon">
+                        <img src="{{ asset($logoIcon) }}" alt="{{ $logoLabel }}" width="28" height="28">
+                    </span>
+                    <span>{{ $logoLabel }}</span>
                 </a>
                 <button class="sidebar-close" id="sidebarClose" aria-label="Tutup sidebar">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
@@ -1666,11 +1745,6 @@
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
                         <input type="search" placeholder="Cari..." aria-label="Cari" class="search-input">
                     </div>
-                    
-                    <button class="icon-btn notification-btn" aria-label="Notifikasi" aria-haspopup="true">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M10 5a2 2 0 0 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6"/><path d="M9 17v1a3 3 0 0 0 6 0v-1"/></svg>
-                        <span class="notification-badge">3</span>
-                    </button>
                     
                     <div class="user-menu">
                         <button class="user-avatar-btn" id="userMenuBtn" aria-label="Menu pengguna" aria-haspopup="true" aria-expanded="false">

@@ -2,15 +2,21 @@
 
 @section('title', 'Food Courts Management - Superadmin')
 
-@section('sidebar-icon', '👤')
+@section('sidebar-icon')
+    <img src="{{ asset('icons/Administrator.svg') }}" alt="Admin" width="20" height="20">
+@endsection
 
 @section('sidebar-nav')
 <a href="{{ route('superadmin.dashboard') }}" class="nav-item">
-    <span class="nav-icon">🏠</span>
+    <span class="nav-icon">
+        <img src="{{ asset('icons/Home.svg') }}" alt="Home" width="20" height="20">
+    </span>
     <span>Home</span>
 </a>
 <a href="{{ route('superadmin.foodcourts.index') }}" class="nav-item active">
-    <span class="nav-icon">🏢</span>
+    <span class="nav-icon">
+        <img src="{{ asset('icons/Food-Court.svg') }}" alt="Foodcourts" width="20" height="20" style="filter: brightness(0) invert(1);">
+    </span>
     <span>Foodcourts</span>
 </a>
 @endsection
