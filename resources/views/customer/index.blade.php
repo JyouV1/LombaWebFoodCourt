@@ -75,7 +75,7 @@
 
     /* Shared section rhythm: same top/bottom padding and header spacing everywhere */
     .features {
-        padding: 80px 0;
+        padding: 6px 0;
         background: var(--surface-white);
     }
 
@@ -240,7 +240,8 @@
     /* Discover/Banner Section */
     .discover-banner {
         position: relative;
-        min-height: 590px;
+        z-index: 1;
+        min-height: 620px;
         overflow: hidden;
         box-shadow: var(--shadow-xl);
     }
@@ -248,7 +249,7 @@
     .discover-track {
         display: flex;
         height: 100%;
-        min-height: 590px;
+        min-height: 620px;
         transition: transform 600ms cubic-bezier(0.4, 0, 0.2, 1);
         will-change: transform;
     }
@@ -259,7 +260,7 @@
         display: flex;
         align-items: center;
         justify-content: flex-start;
-        min-height: 590px;
+        min-height: 620px;
         background: var(--primary-dark);
         background-size: cover;
         background-position: center;
@@ -277,6 +278,7 @@
         z-index: 2;
         text-align: left;
         padding: 60px;
+        padding-left: 140px ;
         max-width: 640px;
         color: var(--text-on-primary);
     }
@@ -284,6 +286,7 @@
     .discover-title {
         font-size: 60px;
         font-weight: 800;
+        margin-left: 
         margin-bottom: 16px;
         text-shadow: 0 4px 20px rgba(0,0,0,0.5);
         letter-spacing: 1px;
@@ -343,7 +346,6 @@
     .discover-dot.active {
         background: white;
         transform: scale(1.3);
-        border-color: var(--primary-medium);
     }
 
     /* Food Court List */
@@ -524,6 +526,13 @@
         z-index: 1;
         background: var(--bg-main);
         margin-bottom: var(--footer-height, 0px);
+        padding-top: 36px;
+    }
+
+    /* Anchor targets clear the fixed navbar when jumped to */
+    #cara-memesan,
+    #foodcourt-list {
+        scroll-margin-top: 88px;
     }
 
     .footer {
@@ -547,10 +556,10 @@
         <div class="discover-dots" id="discoverDots" style="position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); z-index: 10;"></div>
     </section>
 
-<div class="page-content" style="padding-top: 72px;">
+<div class="page-content">
 
 
-<section class="features" aria-labelledby="features-title">
+<section id="cara-memesan" class="features" aria-labelledby="features-title">
     <div class="container">
         <header class="section-header reveal">
             <h2 id="how-it-works-title" class="section-title">Cara Menggunakan FoodCourt</h2>
@@ -653,7 +662,7 @@
 </div>
 
 <!-- Footer -->
-<footer class="footer" role="contentinfo">
+<footer class="footer" id="kontak" role="contentinfo">
     <div class="container">
         <div class="footer-grid">
             <div class="footer-brand">
@@ -796,7 +805,7 @@
                 entry.target.classList.add('is-visible');
                 revealObserver.unobserve(entry.target);
             });
-        }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+        }, { threshold: 0.15, rootMargin: '0px' });
 
         revealItems.forEach(el => {
             const parent = el.parentElement;

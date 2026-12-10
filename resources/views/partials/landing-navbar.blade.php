@@ -7,7 +7,10 @@
             </a>
         </div>
         <div class="landing-navbar__right">
-            <!-- Navigation links can be added here if needed -->
+            <a href="#discoverBanner" class="landing-navbar__link">Tentang Kami</a>
+            <a href="#cara-memesan" class="landing-navbar__link">Cara Memesan</a>
+            <a href="#kontak" class="landing-navbar__link">Kontak</a>
+            <a href="#foodcourt-list" class="landing-navbar__link">Temukan Foodcourtmu</a>
         </div>
     </div>
 </nav>
@@ -25,10 +28,8 @@
         height: 72px;
         transition: background-color var(--transition-base), height var(--transition-base), box-shadow var(--transition-base);
         
-        /* Default state: transparent, gradient is on separate overlay */
+        /* Default state: transparent so it blends seamlessly with the Discover banner */
         background: transparent;
-        backdrop-filter: blur(8px);
-        -webkit-backdrop-filter: blur(8px);
     }
 
     .landing-navbar--scrolled {
@@ -79,6 +80,44 @@
         gap: 16px;
     }
 
+    .landing-navbar__link {
+        position: relative;
+        font-size: 16px;
+        font-weight: 600;
+        color: #FFFFFF;
+        text-decoration: none;
+        transition: color var(--transition-fast);
+        margin: 16px
+    }
+
+    .landing-navbar__link::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -4px;
+        height: 2px;
+        background: currentColor;
+        transform: scaleX(0);
+        transition: transform var(--transition-fast);
+    }
+
+    .landing-navbar__link:hover {
+        color: #34E4EA;
+    }
+
+    .landing-navbar__link:hover::after {
+        transform: scaleX(1);
+    }
+
+    .landing-navbar--scrolled .landing-navbar__link {
+        color: #084C61;
+    }
+
+    .landing-navbar--scrolled .landing-navbar__link:hover {
+        color: #0077A8;
+    }
+
     .landing-navbar__logo {
         display: flex;
         align-items: center;
@@ -126,6 +165,10 @@
             height: 64px;
         }
         
+        .landing-navbar__right {
+            display: none;
+        }
+        
         .landing-navbar--scrolled {
             height: 56px;
         }
@@ -160,7 +203,6 @@
         
         const navbar = document.getElementById('landingNavbar');
         const gradientOverlay = document.getElementById('landingGradientOverlay');
-        const pageContent = document.querySelector('.page-content');
         if (!navbar || !gradientOverlay) return;
 
         let lastScrollY = window.scrollY;
@@ -169,20 +211,13 @@
         function updateNavbar() {
             const scrollY = window.scrollY;
             const isScrolled = scrollY > 20;
-            const isMobile = window.innerWidth <= 768;
             
             if (isScrolled) {
                 navbar.classList.add('landing-navbar--scrolled');
                 gradientOverlay.classList.add('landing-gradient-overlay--hidden');
-                if (pageContent) {
-                    pageContent.style.paddingTop = isMobile ? '56px' : '64px';
-                }
             } else {
                 navbar.classList.remove('landing-navbar--scrolled');
                 gradientOverlay.classList.remove('landing-gradient-overlay--hidden');
-                if (pageContent) {
-                    pageContent.style.paddingTop = isMobile ? '72px' : '72px';
-                }
             }
             
             lastScrollY = scrollY;
