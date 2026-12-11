@@ -24,7 +24,7 @@ class CustomerController extends Controller
     public function showFoodcourt($id)
     {
         $foodcourt = Foodcourt::with(['merchants' => function ($query) {
-            $query->where('is_active', true);
+            $query->where('is_active', true)->with('menuItems');
         }])->findOrFail($id);
 
         return view('customer.foodcourt', compact('foodcourt'));

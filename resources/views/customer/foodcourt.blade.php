@@ -44,44 +44,40 @@
     }
 
     .restaurant-section {
-        margin: 2rem 0 4rem;
+        margin: 3rem 0 4rem;
     }
 
     .section-title {
         color: var(--color-primary);
-        font-size: 1.25rem;
+        font-size: 30px;
         font-weight: 700;
-        margin-bottom: 1.5rem;
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
+        margin-bottom: 2rem;
+        text-align: center;
     }
 
     /* ── Restaurant Grid ──────────────────── */
     .merchants-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(500px, 1fr));
-        gap: 1rem;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
     }
 
     /* ── Restaurant Card ──────────────────── */
     .merchant-card {
         background: var(--color-bg-secondary);
-        border: 1px solid var(--color-border-light);
-        border-radius: var(--radius-lg);
+        border-radius: var(--radius-md);
+        padding: 8px;
         display: flex;
-        align-items: stretch;
-        gap: 0;
-        overflow: hidden;
+        flex-direction: column;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
         transition: box-shadow var(--transition-fast), transform var(--transition-fast);
-        cursor: pointer;
         position: relative;
         text-decoration: none;
         color: inherit;
     }
 
     .merchant-card:hover {
-        box-shadow: var(--shadow-md);
+        box-shadow: var(--shadow-lg);
         transform: translateY(-2px);
     }
 
@@ -90,61 +86,72 @@
         outline-offset: 2px;
     }
 
-    /* left content area */
-    .merchant-card-body {
-        flex: 1;
-        padding: 14px 16px;
+    /* cover photo with logo badge */
+    .merchant-cover {
+        position: relative;
+        height: 190px;
+        border-radius: var(--radius-sm);
+        background: var(--color-bg-tertiary);
+    }
+
+    .merchant-cover > img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: var(--radius-sm);
+    }
+
+    .merchant-cover-placeholder {
+        width: 100%;
+        height: 100%;
+        border-radius: var(--radius-sm);
         display: flex;
-        flex-direction: column;
+        align-items: center;
         justify-content: center;
+        background: linear-gradient(135deg, #E0F4F9 0%, var(--color-secondary) 100%);
+    }
+
+    .merchant-badge {
+        position: absolute;
+        right: 12px;
+        bottom: -22px;
+        width: 56px;
+        height: 56px;
+        border-radius: var(--radius-full);
+        border: 3px solid var(--color-bg-secondary);
+        overflow: hidden;
+        background: var(--color-bg-secondary);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .merchant-badge img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    /* card text */
+    .merchant-card-body {
+        padding: 26px 8px 6px;
         min-width: 0;
     }
 
     .merchant-name {
-        font-size: 15px;
-        font-weight: 700;
+        font-size: 18px;
+        font-weight: 600;
         color: var(--color-text-primary);
-        margin-bottom: 4px;
+        margin-bottom: 6px;
         line-height: 1.3;
     }
 
     .merchant-desc {
-        font-size: 12px;
+        font-size: 14px;
         color: var(--color-text-muted);
         line-height: 1.5;
         display: -webkit-box;
         -webkit-line-clamp: 2;
         -webkit-box-orient: vertical;
         overflow: hidden;
-    }
-
-    /* right thumbnail */
-    .merchant-thumb {
-        flex-shrink: 0;
-        width: 135px;
-        min-height: 110px;
-        height: 130px;
-        background: var(--color-bg-primary);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        position: relative;
-        overflow: hidden;
-    }
-
-    .merchant-thumb img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
-
-    .merchant-thumb-placeholder {
-        width: 100%;
-        height: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: linear-gradient(135deg, #E0F4F9 0%, var(--color-secondary) 100%);
     }
 
     /* ── Floating Cart ────────────────────── */
@@ -182,14 +189,19 @@
         font-weight: 700;
     }
 
+    @media (max-width: 1024px) {
+        .merchants-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
     @media (max-width: 600px) {
         .merchants-grid {
             grid-template-columns: 1fr;
         }
 
-        .merchant-thumb {
-            width: 90px;
-            min-height: 90px;
+        .merchant-cover {
+            height: 170px;
         }
 
         .cart-float {
@@ -214,28 +226,32 @@
 
 <div class="container">
     <div class="restaurant-section">
-        <h2 class="section-title">
-            <img src="{{ asset('icons/Restaurant.svg') }}" alt="" width="22" height="22" aria-hidden="true">
-            Choose Your Restaurant
-        </h2>
+        <h2 class="section-title">Pilih Restoranmu</h2>
 
         <div class="merchants-grid">
             @forelse($foodcourt->merchants as $merchant)
+            @php($cover = $merchant->menuItems->whereNotNull('image')->first()?->image)
             <a href="{{ route('customer.merchant', [$foodcourt->id, $merchant->id]) }}" class="merchant-card">
+                <div class="merchant-cover">
+                    @if($cover)
+                        <img src="{{ asset('storage/' . $cover) }}" alt="" loading="lazy">
+                    @else
+                        <div class="merchant-cover-placeholder" aria-hidden="true">
+                            <img src="{{ asset('icons/Restaurant.svg') }}" alt="" width="48" height="48" style="opacity:0.45;">
+                        </div>
+                    @endif
+
+                    @if($merchant->logo)
+                        <span class="merchant-badge">
+                            <img src="{{ asset('storage/' . $merchant->logo) }}" alt="{{ $merchant->name }} logo" loading="lazy">
+                        </span>
+                    @endif
+                </div>
+
                 <div class="merchant-card-body">
                     <div class="merchant-name">{{ $merchant->name }}</div>
                     @if($merchant->description)
                         <div class="merchant-desc">{{ Str::limit($merchant->description, 80) }}</div>
-                    @endif
-                </div>
-
-                <div class="merchant-thumb">
-                    @if($merchant->logo)
-                        <img src="{{ asset('storage/' . $merchant->logo) }}" alt="{{ $merchant->name }}" loading="lazy" width="110" height="110">
-                    @else
-                        <div class="merchant-thumb-placeholder" aria-hidden="true">
-                            <img src="{{ asset('icons/Restaurant.svg') }}" alt="" width="40" height="40" style="opacity:0.4;">
-                        </div>
                     @endif
                 </div>
             </a>
