@@ -104,19 +104,24 @@
 
             <div class="form-group">
                 <label for="merchant_logo">Restaurant Icon / Logo</label>
-                @if($merchant->logo)
-                    <div style="margin-bottom: 1rem; display: flex; align-items: center; gap: 1rem;">
-                        <img src="{{ asset('storage/' . $merchant->logo) }}" alt="{{ $merchant->name }}" style="max-width: 120px; border-radius: 12px; box-shadow: var(--shadow-sm);">
-                        <div>
-                            <p style="color: var(--text-secondary); font-size: 13px;">Current icon. This will be shown to customers when they browse restaurants.</p>
-                            <p style="color: var(--primary-medium); font-size: 12px; margin-top: 0.25rem;">Upload a new image to replace it.</p>
-                        </div>
-                    </div>
-                @else
-                    <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 0.5rem;">No icon uploaded yet. This will be shown to customers when they browse restaurants.</p>
-                @endif
+                <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 0.5rem;">
+                    Drag the photo to set which part shows on the restaurant banner.
+                </p>
+
+                <div id="logoCropper"
+                     role="img"
+                     tabindex="0"
+                     aria-label="Logo preview, drag or use arrow keys to reposition"
+                     style="position: relative; width: 100%; max-width: 460px; aspect-ratio: 2 / 1; overflow: hidden; border-radius: var(--radius-md); background: var(--color-bg-tertiary); box-shadow: var(--shadow-sm); cursor: grab; touch-action: none; {{ $merchant->logo ? '' : 'display: none;' }}">
+                    <img id="logoCropperImage"
+                         src="{{ $merchant->logo ? asset('storage/' . $merchant->logo) : '' }}"
+                         alt="{{ $merchant->name }} logo"
+                         style="width: 100%; height: 100%; object-fit: cover; object-position: {{ $merchant->logo_position ?? '50% 50%' }}; pointer-events: none; user-select: none; -webkit-user-drag: none;">
+                </div>
+
+                <input type="hidden" name="logo_position" id="logoPosition" value="{{ old('logo_position', $merchant->logo_position ?? '50% 50%') }}">
                 <input type="file" id="merchant_logo" name="merchant_logo" accept="image/*,.svg">
-                <small>Max 2MB. Formats: JPG, PNG, GIF, SVG. Recommended: square aspect ratio (1:1). This icon appears on the customer-facing restaurant page.</small>
+                <small>Max 2MB. Formats: JPG, PNG, GIF, SVG. The position you set here also applies to the square icon next to the restaurant name.</small>
             </div>
 
             <div style="display: flex; gap: 1rem; margin-top: 2rem;">
@@ -181,3 +186,123 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    (() => {
+        const cropper = document.getElementById('logoCropper');
+        const image = document.getElementById('logoCropperImage');
+        const positionInput = document.getElementById('logoPosition');
+        const fileInput = document.getElementById('merchant_logo');
+
+        if (!cropper) {
+            return;
+        }
+
+        const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+        let position = { x: 50, y: 50 };
+        let dragStart = null;
+
+        const readPosition = () => {
+            const [x, y] = String(positionInput.value).trim().split(' ').map(parseFloat);
+
+            return {
+                x: Number.isFinite(x) ? clamp(x, 0, 100) : 50,
+                y: Number.isFinite(y) ? clamp(y, 0, 100) : 50,
+            };
+        };
+
+        const applyPosition = () => {
+            const value = `${Math.round(position.x)}% ${Math.round(position.y)}%`;
+            image.style.objectPosition = value;
+            positionInput.value = value;
+        };
+
+        // Cover-fit overflow in pixels; a percentage of it equals one percent of object-position.
+        const overflow = () => {
+            const box = cropper.getBoundingClientRect();
+            const naturalWidth = image.naturalWidth || 0;
+            const naturalHeight = image.naturalHeight || 0;
+            const scale = Math.max(box.width / (naturalWidth || 1), box.height / (naturalHeight || 1));
+
+            return {
+                x: naturalWidth * scale - box.width,
+                y: naturalHeight * scale - box.height,
+            };
+        };
+
+        const nudge = (dx, dy) => {
+            const limit = overflow();
+            if (limit.x > 0) {
+                position.x = clamp(position.x + dx, 0, 100);
+            }
+            if (limit.y > 0) {
+                position.y = clamp(position.y + dy, 0, 100);
+            }
+            applyPosition();
+        };
+
+        position = readPosition();
+        applyPosition();
+
+        fileInput.addEventListener('change', () => {
+            const file = fileInput.files[0];
+            if (!file) {
+                return;
+            }
+
+            position = { x: 50, y: 50 };
+            image.src = URL.createObjectURL(file);
+            cropper.style.display = 'block';
+            applyPosition();
+        });
+
+        cropper.addEventListener('pointerdown', (event) => {
+            if (!image.src) {
+                return;
+            }
+            dragStart = { x: event.clientX, y: event.clientY, position: { ...position } };
+            cropper.setPointerCapture(event.pointerId);
+            cropper.style.cursor = 'grabbing';
+        });
+
+        cropper.addEventListener('pointermove', (event) => {
+            if (!dragStart) {
+                return;
+            }
+
+            const limit = overflow();
+            if (limit.x > 0) {
+                position.x = clamp(dragStart.position.x - ((event.clientX - dragStart.x) / limit.x) * 100, 0, 100);
+            }
+            if (limit.y > 0) {
+                position.y = clamp(dragStart.position.y - ((event.clientY - dragStart.y) / limit.y) * 100, 0, 100);
+            }
+            applyPosition();
+        });
+
+        ['pointerup', 'pointercancel'].forEach((eventName) => {
+            cropper.addEventListener(eventName, () => {
+                dragStart = null;
+                cropper.style.cursor = 'grab';
+            });
+        });
+
+        cropper.addEventListener('keydown', (event) => {
+            const steps = {
+                ArrowLeft: [-2, 0],
+                ArrowRight: [2, 0],
+                ArrowUp: [0, -2],
+                ArrowDown: [0, 2],
+            };
+            const step = steps[event.key];
+
+            if (step) {
+                event.preventDefault();
+                nudge(step[0], step[1]);
+            }
+        });
+    })();
+</script>
+@endpush

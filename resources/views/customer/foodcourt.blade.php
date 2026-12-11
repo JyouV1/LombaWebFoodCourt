@@ -4,43 +4,44 @@
 
 @push('styles')
 <style>
-    .header-bar {
-        background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-medium) 100%);
-        color: white;
-        padding: 1.5rem 0;
+    body {
+        background: #FDFEFD;
+        padding-top: 64px;
     }
 
-    .header-bar .container {
+    /* Floating actions: back button and cart stack in the same corner */
+    .float-actions {
+        position: fixed;
+        bottom: 2rem;
+        right: 2rem;
+        z-index: 1000;
         display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-
-    .header-title {
-        font-size: 1.75rem;
-        font-weight: 700;
-        display: flex;
-        align-items: center;
+        flex-direction: column;
+        align-items: flex-end;
         gap: 12px;
-        color: white;
     }
 
-    .back-btn {
-        background: rgba(255,255,255,0.18);
-        color: white;
-        padding: 0.5rem 1.25rem;
-        border-radius: var(--radius-md);
-        text-decoration: none;
+    .float-actions .cart-float {
+        position: static;
+    }
+
+    .back-float {
         display: flex;
         align-items: center;
         gap: 8px;
+        padding: 0.75rem 1.25rem;
+        border-radius: var(--radius-full);
+        background: var(--color-primary);
+        color: white;
         font-size: 14px;
-        font-weight: 500;
-        transition: background var(--transition-fast);
+        font-weight: 600;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        transition: background var(--transition-fast), transform var(--transition-fast);
     }
 
-    .back-btn:hover {
-        background: rgba(255,255,255,0.3);
+    .back-float:hover {
+        background: var(--color-primary-medium);
+        transform: scale(1.04);
     }
 
     .restaurant-section {
@@ -69,7 +70,7 @@
         padding: 8px;
         display: flex;
         flex-direction: column;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10), 0 1px 3px rgba(0, 0, 0, 0.06);
         transition: box-shadow var(--transition-fast), transform var(--transition-fast);
         position: relative;
         text-decoration: none;
@@ -86,7 +87,7 @@
         outline-offset: 2px;
     }
 
-    /* cover photo with logo badge */
+    /* cover photo */
     .merchant-cover {
         position: relative;
         height: 190px;
@@ -111,28 +112,9 @@
         background: linear-gradient(135deg, #E0F4F9 0%, var(--color-secondary) 100%);
     }
 
-    .merchant-badge {
-        position: absolute;
-        right: 12px;
-        bottom: -22px;
-        width: 56px;
-        height: 56px;
-        border-radius: var(--radius-full);
-        border: 3px solid var(--color-bg-secondary);
-        overflow: hidden;
-        background: var(--color-bg-secondary);
-        box-shadow: var(--shadow-sm);
-    }
-
-    .merchant-badge img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
-
     /* card text */
     .merchant-card-body {
-        padding: 26px 8px 6px;
+        padding: 12px 8px 6px;
         min-width: 0;
     }
 
@@ -204,9 +186,12 @@
             height: 170px;
         }
 
-        .cart-float {
+        .float-actions {
             bottom: 1.25rem;
             right: 1.25rem;
+        }
+
+        .cart-float {
             padding: 0.75rem 1.25rem;
         }
     }
@@ -214,15 +199,7 @@
 @endpush
 
 @section('content')
-<div class="header-bar">
-    <div class="container">
-        <h1 class="header-title">{{ $foodcourt->name }}</h1>
-        <a href="{{ route('home') }}" class="back-btn">
-            <img src="{{ asset('icons/Back-Button.svg') }}" class="btn-back" alt="" width="18" height="18" aria-hidden="true">
-            Kembali
-        </a>
-    </div>
-</div>
+@include('partials.landing-navbar', ['solid' => true])
 
 <div class="container">
     <div class="restaurant-section">
@@ -230,21 +207,15 @@
 
         <div class="merchants-grid">
             @forelse($foodcourt->merchants as $merchant)
-            @php($cover = $merchant->menuItems->whereNotNull('image')->first()?->image)
+            @php($cover = $merchant->logo)
             <a href="{{ route('customer.merchant', [$foodcourt->id, $merchant->id]) }}" class="merchant-card">
                 <div class="merchant-cover">
                     @if($cover)
-                        <img src="{{ asset('storage/' . $cover) }}" alt="" loading="lazy">
+                        <img src="{{ asset('storage/' . $cover) }}" alt="{{ $merchant->name }}" loading="lazy" style="object-position: {{ $merchant->logo_position ?? '50% 50%' }};">
                     @else
                         <div class="merchant-cover-placeholder" aria-hidden="true">
                             <img src="{{ asset('icons/Restaurant.svg') }}" alt="" width="48" height="48" style="opacity:0.45;">
                         </div>
-                    @endif
-
-                    @if($merchant->logo)
-                        <span class="merchant-badge">
-                            <img src="{{ asset('storage/' . $merchant->logo) }}" alt="{{ $merchant->name }} logo" loading="lazy">
-                        </span>
                     @endif
                 </div>
 
@@ -262,10 +233,17 @@
     </div>
 </div>
 
-<div class="cart-float" id="cartFloat" onclick="goToCheckout()">
-    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-    Lihat Keranjang
-    <span class="cart-count" id="cartCount" aria-live="polite">0</span>
+<div class="float-actions">
+    <a href="{{ route('home') }}" class="back-float">
+        <img src="{{ asset('icons/Back-Button.svg') }}" alt="" width="18" height="18" aria-hidden="true">
+        Kembali
+    </a>
+
+    <div class="cart-float" id="cartFloat" onclick="goToCheckout()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        Lihat Keranjang
+        <span class="cart-count" id="cartCount" aria-live="polite">0</span>
+    </div>
 </div>
 
 @push('scripts')

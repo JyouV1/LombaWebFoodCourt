@@ -1,22 +1,24 @@
-<nav class="landing-navbar" id="landingNavbar" role="navigation" aria-label="Navigasi utama">
+<nav class="landing-navbar {{ ($solid ?? false) ? 'landing-navbar--solid' : '' }}" id="landingNavbar" role="navigation" aria-label="Navigasi utama">
     <div class="landing-navbar__container">
         <div class="landing-navbar__left">
-            <a href="#" class="landing-navbar__logo" aria-label="FlavorLand - Beranda">
+            <a href="{{ route('home') }}" class="landing-navbar__logo" aria-label="FlavorLand - Beranda">
                 <span class="landing-navbar__logo-flavor">flavor</span>
                 <span class="landing-navbar__logo-land">Land</span>
             </a>
         </div>
         <div class="landing-navbar__right">
-            <a href="#discoverBanner" class="landing-navbar__link">Tentang Kami</a>
-            <a href="#cara-memesan" class="landing-navbar__link">Cara Memesan</a>
-            <a href="#kontak" class="landing-navbar__link">Kontak</a>
-            <a href="#foodcourt-list" class="landing-navbar__link">Temukan Foodcourtmu</a>
+            <a href="{{ route('home') }}#discoverBanner" class="landing-navbar__link">Tentang Kami</a>
+            <a href="{{ route('home') }}#cara-memesan" class="landing-navbar__link">Cara Memesan</a>
+            <a href="{{ route('home') }}#kontak" class="landing-navbar__link">Kontak</a>
+            <a href="{{ route('home') }}#foodcourt-list" class="landing-navbar__link">Temukan Foodcourtmu</a>
         </div>
     </div>
 </nav>
 
+@unless($solid ?? false)
 <!-- Gradient overlay behind page content (not covering text) -->
 <div class="landing-gradient-overlay" id="landingGradientOverlay" aria-hidden="true"></div>
+@endunless
 
 <style>
     .landing-navbar {
@@ -193,6 +195,42 @@
 
         .landing-navbar--scrolled .landing-navbar__logo {
             font-size: 18px;
+        }
+    }
+
+    /* Solid variant for inner pages (no hero behind the navbar) */
+    .landing-navbar--solid,
+    .landing-navbar--solid.landing-navbar--scrolled {
+        height: 64px;
+        background: #FFFFFF;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .landing-navbar--solid .landing-navbar__link {
+        color: #084C61;
+    }
+
+    .landing-navbar--solid .landing-navbar__logo {
+        font-size: 24px;
+        color: #084C61;
+    }
+
+    .landing-navbar--solid .landing-navbar__logo-flavor {
+        color: #0EB1D2;
+    }
+
+    .landing-navbar--solid .landing-navbar__logo-land {
+        color: #084C61;
+    }
+
+    @media (max-width: 768px) {
+        .landing-navbar--solid,
+        .landing-navbar--solid.landing-navbar--scrolled {
+            height: 56px;
+        }
+
+        .landing-navbar--solid .landing-navbar__logo {
+            font-size: 20px;
         }
     }
 </style>

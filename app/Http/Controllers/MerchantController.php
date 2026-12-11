@@ -173,6 +173,7 @@ class MerchantController extends Controller
             'merchant_name' => 'required|string|max:255',
             'merchant_description' => 'nullable|string',
             'merchant_logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'logo_position' => ['nullable', 'regex:/^\d{1,3}% \d{1,3}%$/'],
         ]);
 
         $user->update([
@@ -184,6 +185,10 @@ class MerchantController extends Controller
             'name' => $validated['merchant_name'],
             'description' => $validated['merchant_description'],
         ];
+
+        if (! empty($validated['logo_position'])) {
+            $merchantData['logo_position'] = $validated['logo_position'];
+        }
 
         if ($request->hasFile('merchant_logo')) {
             if ($merchant->logo) {

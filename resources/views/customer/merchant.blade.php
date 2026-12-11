@@ -4,43 +4,44 @@
 
 @push('styles')
 <style>
-    .header-bar {
-        background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-medium) 100%);
-        color: white;
-        padding: 1.5rem 0;
+    body {
+        background: #FDFEFD;
+        padding-top: 64px;
     }
 
-    .header-bar .container {
+    /* Floating actions: back button and cart stack in the same corner */
+    .float-actions {
+        position: fixed;
+        bottom: 2rem;
+        right: 2rem;
+        z-index: 1000;
         display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-
-    .header-title {
-        font-size: 1.75rem;
-        font-weight: 700;
-        display: flex;
-        align-items: center;
+        flex-direction: column;
+        align-items: flex-end;
         gap: 12px;
-        color: white;
     }
 
-    .back-btn {
-        background: rgba(255,255,255,0.18);
-        color: white;
-        padding: 0.5rem 1.25rem;
-        border-radius: var(--radius-md);
-        text-decoration: none;
+    .float-actions .cart-float {
+        position: static;
+    }
+
+    .back-float {
         display: flex;
         align-items: center;
         gap: 8px;
+        padding: 0.75rem 1.25rem;
+        border-radius: var(--radius-full);
+        background: var(--color-primary);
+        color: white;
         font-size: 14px;
-        font-weight: 500;
-        transition: background var(--transition-fast);
+        font-weight: 600;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        transition: background var(--transition-fast), transform var(--transition-fast);
     }
 
-    .back-btn:hover {
-        background: rgba(255,255,255,0.3);
+    .back-float:hover {
+        background: var(--color-primary-medium);
+        transform: scale(1.04);
     }
 
     .menu-section {
@@ -49,8 +50,9 @@
 
     .section-title {
         color: var(--color-primary);
-        font-size: 1.25rem;
+        font-size: 2rem;
         font-weight: 700;
+        margin-left: 1rem;
         margin-bottom: 1.5rem;
         display: flex;
         align-items: center;
@@ -73,6 +75,7 @@
         align-items: stretch;
         gap: 0;
         overflow: hidden;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10), 0 1px 3px rgba(0, 0, 0, 0.06);
         transition: box-shadow var(--transition-fast), transform var(--transition-fast);
         cursor: pointer;
         position: relative;
@@ -424,9 +427,12 @@
             min-height: 90px;
         }
 
-        .cart-float {
+        .float-actions {
             bottom: 1.25rem;
             right: 1.25rem;
+        }
+
+        .cart-float {
             padding: 0.75rem 1.25rem;
         }
 
@@ -438,32 +444,15 @@
 @endpush
 
 @section('content')
-<div class="header-bar">
-    <div class="container">
-        <h1 class="header-title">
-            @if($merchant->logo)
-                <img src="{{ asset('storage/' . $merchant->logo) }}" alt="" width="40" height="40" style="border-radius: 8px; object-fit: cover;" aria-hidden="true">
-            @else
-                <img src="{{ asset('icons/Restaurant.svg') }}" alt="" width="36" height="36" aria-hidden="true">
-            @endif
-            {{ $merchant->name }}
-        </h1>
-        <a href="{{ route('customer.foodcourt', $foodcourt->id) }}" class="back-btn">
-            <img src="{{ asset('icons/Back-Button.svg') }}" alt="" width="18" height="18" aria-hidden="true">
-            Kembali
-        </a>
-    </div>
-</div>
+@include('partials.landing-navbar', ['solid' => true])
 
 <div class="container">
-    @if($merchant->description)
-        <p style="margin: 1.5rem 0 0; color: var(--color-text-secondary); font-size: 14px;">{{ $merchant->description }}</p>
-    @endif
-
     <div class="menu-section">
         <h2 class="section-title">
-            <img src="{{ asset('icons/Menu-List.svg') }}" alt="" width="22" height="22" aria-hidden="true">
-            Menu
+            @if($merchant->logo)
+                <img src="{{ asset('storage/' . $merchant->logo) }}" alt="" width="36" height="36" style="border-radius: 8px; object-fit: cover; object-position: {{ $merchant->logo_position ?? '50% 50%' }};" aria-hidden="true">
+            @endif
+            Menu {{ $merchant->name }}
         </h2>
 
         <div class="menu-grid" role="list">
@@ -519,12 +508,19 @@
     </div>
 </div>
 
-{{-- Floating cart button --}}
-<a href="{{ route('customer.checkout') }}?foodcourt_id={{ $foodcourt->id }}" class="cart-float" id="cartFloat">
-    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-    Lihat Keranjang
-    <span class="cart-count" id="cartCount" aria-live="polite">0</span>
-</a>
+{{-- Floating back + cart --}}
+<div class="float-actions">
+    <a href="{{ route('customer.foodcourt', $foodcourt->id) }}" class="back-float">
+        <img src="{{ asset('icons/Back-Button.svg') }}" alt="" width="18" height="18" aria-hidden="true">
+        Kembali
+    </a>
+
+    <a href="{{ route('customer.checkout') }}?foodcourt_id={{ $foodcourt->id }}" class="cart-float" id="cartFloat">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        Lihat Keranjang
+        <span class="cart-count" id="cartCount" aria-live="polite">0</span>
+    </a>
+</div>
 
 {{-- Item detail popup --}}
 <div class="popup-backdrop" id="popupBackdrop" role="dialog" aria-modal="true" aria-labelledby="popupItemName">
