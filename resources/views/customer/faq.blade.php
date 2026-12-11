@@ -271,6 +271,7 @@
 @section('content')
 @include('partials.landing-navbar', ['solid' => true])
 
+<div class="page-content">
 <main class="faq-page">
     <h1 class="faq-title">Ada yang bisa <em>kami bantu?</em></h1>
 
@@ -295,8 +296,10 @@
         @endforeach
     </div>
 </main>
+</div>
 
 @include('partials.landing-footer')
+@include('partials.footer-reveal')
 
 @push('scripts')
 <script>

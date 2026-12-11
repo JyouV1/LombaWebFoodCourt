@@ -84,6 +84,7 @@
 @section('content')
 @include('partials.landing-navbar', ['solid' => true])
 
+<div class="page-content">
 <main class="contact-page">
     <h1>Kontak</h1>
 
@@ -103,6 +104,8 @@
         </a>
     </div>
 </main>
+</div>
 
 @include('partials.landing-footer')
+@include('partials.footer-reveal')
 @endsection
