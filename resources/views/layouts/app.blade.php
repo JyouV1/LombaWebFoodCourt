@@ -210,6 +210,25 @@
             margin-bottom: 16px;
         }
 
+        /* Same wordmark as the landing navbar (scrolled state, since the footer is light) */
+        .footer-brand .logo.footer-logo {
+            gap: 0;
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            line-height: 1;
+            color: #084C61;
+            font-family: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        }
+
+        .footer-logo-flavor {
+            color: #0EB1D2;
+        }
+
+        .footer-logo-land {
+            color: #084C61;
+        }
+
         .footer-tagline {
             font-size: 13px;
             line-height: 1.7;

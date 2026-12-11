@@ -95,6 +95,7 @@
             </div>
 
             <div class="form-group">
+                <input type="hidden" name="is_available" value="0">
                 <label>
                     <input type="checkbox" name="is_available" value="1" {{ old('is_available', $menuItem->is_available) ? 'checked' : '' }} style="width: auto; margin-right: 8px;">
                     Available for order
@@ -102,6 +103,7 @@
             </div>
 
             <div class="form-group">
+                <input type="hidden" name="is_bestseller" value="0">
                 <label>
                     <input type="checkbox" name="is_bestseller" value="1" {{ old('is_bestseller', $menuItem->is_bestseller) ? 'checked' : '' }} style="width: auto; margin-right: 8px;">
                     Mark as Bestseller

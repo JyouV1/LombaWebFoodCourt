@@ -21,6 +21,16 @@ class CustomerController extends Controller
         return view('customer.index', compact('foodcourts'));
     }
 
+    public function contact()
+    {
+        return view('customer.contact');
+    }
+
+    public function faq()
+    {
+        return view('customer.faq');
+    }
+
     public function showFoodcourt($id)
     {
         $foodcourt = Foodcourt::with(['merchants' => function ($query) {

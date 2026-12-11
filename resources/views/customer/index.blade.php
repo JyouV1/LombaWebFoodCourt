@@ -91,7 +91,7 @@
     }
 
     .section-title {
-        font-size: 30px;
+        font-size: 32px;
         font-weight: 700;
         color: var(--primary-dark);
         margin-bottom: 12px;
@@ -571,6 +571,7 @@
     }
 
     /* Anchor targets clear the fixed navbar when jumped to */
+    #tentang-kami,
     #cara-memesan,
     #foodcourt-list {
         scroll-margin-top: 88px;
@@ -586,24 +587,6 @@
         background: #EAEBED;
     }
 
-    /* Same wordmark as the landing navbar (scrolled state, since the footer is light) */
-    .footer-brand .logo.footer-logo {
-        gap: 0;
-        font-size: 24px;
-        font-weight: 800;
-        letter-spacing: -0.5px;
-        line-height: 1;
-        color: #084C61;
-        font-family: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-    }
-
-    .footer-logo-flavor {
-        color: #0EB1D2;
-    }
-
-    .footer-logo-land {
-        color: #084C61;
-    }
 </style>
 @endpush
 
@@ -619,10 +602,20 @@
 <div class="page-content">
 
 
+<!-- Tentang Kami Section -->
+<section id="tentang-kami" class="features" aria-labelledby="tentang-kami-title">
+    <div class="container">
+        <header class="section-header reveal">
+            <h2 id="tentang-kami-title" class="section-title">Tentang Kami</h2>
+            <p class="section-subtitle">FoodCourt adalah platform pemesanan makanan online yang menghubungkan Anda dengan berbagai food court dan restoran. Pesan, bayar, dan nikmati makanan favorit tanpa perlu mengantri.</p>
+        </header>
+    </div>
+</section>
+
 <section id="cara-memesan" class="features" aria-labelledby="features-title">
     <div class="container">
         <header class="section-header reveal">
-            <h2 id="how-it-works-title" class="section-title">Cara Menggunakan FoodCourt</h2>
+            <h2 id="how-it-works-title" class="section-title">Cara Menggunakan FlavorLand</h2>
             <p class="section-subtitle">Pesan makanan favorit Anda hanya dalam 5 langkah mudah</p>
         </header>
         <div class="steps-container">
@@ -718,48 +711,7 @@
 
 </div>
 
-<!-- Footer -->
-<footer class="footer" id="kontak" role="contentinfo">
-    <div class="container">
-        <div class="footer-grid">
-            <div class="footer-brand">
-                <a href="#" class="logo footer-logo" aria-label="FlavorLand - Beranda">
-                    <span class="footer-logo-flavor">flavor</span><span class="footer-logo-land">Land</span>
-                </a>
-                <p class="footer-tagline">Platform pemesanan makanan online untuk food court modern. Cepat, aman, dan tanpa antri.</p>
-            </div>      
-                <div class="footer-nav-col">
-                    <h4 class="footer-nav-title">Bantuan</h4>
-                    <ul>
-                        <li><a href="#">FAQ</a></li>
-                        <li><a href="#">Kontak</a></li>
-                        <li><a href="#">Kebijakan Privasi</a></li>
-                        <li><a href="#">Syarat & Ketentuan</a></li>
-                    </ul>
-                </div>
-                <div class="footer-nav-col">
-                    <h4 class="footer-nav-title">Restoran</h4>
-                    <ul>
-                        <li><a href="{{ route('login') }}">Login Admin</a></li>
-                        <li><a href="#">Daftar Restoran</a></li>
-                        <li><a href="#">Panduan Mitra</a></li>
-                        <li><a href="#">Komisi & Biaya</a></li>
-                        <li><a href="#">Dashboard Mitra</a></li>
-                    </ul>
-                </div>
-            </nav>
-        </div>
-        
-        <div class="footer-bottom">
-            <p class="copyright">&copy; 2025 FoodCourt. Semua hak cipta dilindungi.</p>
-            <div class="footer-legal">
-                <a href="#">Kebijakan Privasi</a>
-                <a href="#">Syarat Layanan</a>
-                <a href="#">Cookie Policy</a>
-            </div>
-        </div>
-    </div>
-</footer>
+@include('partials.landing-footer')
 
 @push('scripts')
 <script>
