@@ -85,6 +85,11 @@
         background: #FDFEFD;
     }
 
+    /* Tentang Kami is a long text block: needs real breathing room before the next section */
+    #tentang-kami {
+        padding-bottom: 56px;
+    }
+
     .section-header {
         text-align: center;
         margin: 0 auto 48px;
@@ -102,6 +107,43 @@
         color: var(--text-secondary);
         max-width: 600px;
         margin: 0 auto;
+    }
+
+    .about-content {
+        max-width: 760px;
+        margin: 0 auto;
+        text-align: left;
+        font-size: 17px;
+        line-height: 1.7;
+        color: var(--text-secondary);
+    }
+
+    .about-content p {
+        margin-bottom: 20px;
+    }
+
+    .about-content h3 {
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--primary-dark);
+        margin: 32px 0 12px;
+    }
+
+    .about-content ul {
+        margin: 0 0 8px;
+        padding-left: 20px;
+    }
+
+    .about-content li {
+        margin-bottom: 10px;
+    }
+
+    .about-content strong {
+        color: var(--primary-dark);
+    }
+
+    .about-content > :last-child {
+        margin-bottom: 0;
     }
 
     .features-grid {
@@ -530,6 +572,9 @@
         .section-header {
             margin-bottom: 32px;
         }
+        .about-content {
+            font-size: 16px;
+        }
         .features-grid {
             grid-template-columns: 1fr;
         }
@@ -607,8 +652,29 @@
     <div class="container">
         <header class="section-header reveal">
             <h2 id="tentang-kami-title" class="section-title">Tentang Kami</h2>
-            <p class="section-subtitle">FoodCourt adalah platform pemesanan makanan online yang menghubungkan Anda dengan berbagai food court dan restoran. Pesan, bayar, dan nikmati makanan favorit tanpa perlu mengantri.</p>
         </header>
+        <div class="about-content reveal">
+            <p>Flavorland adalah platform yang memudahkan pemesanan makanan dari berbagai gerai foodcourt dalam satu kali pesan. Kami hadir menjadi solusi dari permasalahan yang sering terjadi saat memesan banyak makanan gerai yang berbeda-beda, hal tersebut sangat memakan waktu dan tidak efisien. Tetapi dengan Flavorland, kini semuanya bisa dipesan dengan cepat dan mudah melalui satu device.</p>
+
+            <h3>Cerita kami</h3>
+            <p>Berawal dari pengalaman kami pribadi yang mengalami kesulitan saat ingin memesan makanan di foodcourt, kami harus mengantri, menunggu, dan datang ke setiap gerai makanan satu persatu. Hal tersebut menginspirasi kami untuk membuat akses yang dapat memudahkan pemesanan makanan.</p>
+
+            <h3>Misi kami</h3>
+            <ul>
+                <li><strong>Kemudahan bagi pelanggan foodcourt:</strong> melakukan pemesanan dari berbagai gerai makanan dalam satu keranjang dan satu kali pembayaran.</li>
+                <li><strong>Dukungan bagi UMKM kuliner:</strong> membantu pelaku usaha makanan dan minuman lokal menjangkau lebih banyak pelanggan dengan sistem yang efisien.</li>
+            </ul>
+
+            <h3>Kenapa memesan di Flavorland?</h3>
+            <ul>
+                <li><strong>Pesan lintas gerai:</strong> bebas memesan menu dari berbagai gerai di foodcourt dalam satu transaksi.</li>
+                <li><strong>Tanpa antre:</strong> pesan langsung dari meja menggunakan website tanpa harus menunggu di setiap gerai.</li>
+                <li><strong>Pembayaran praktis:</strong> mendukung berbagai metode pembayaran untuk setiap transaksi.</li>
+            </ul>
+
+            <h3>Siap menjelajahi rasa baru?</h3>
+            <p>Lihat daftar gerai dan menu favorit Anda hari ini, dan nikmati kemudahan memesan makanan.</p>
+        </div>
     </div>
 </section>
 
@@ -673,7 +739,7 @@
     <div class="container">
         <header class="section-header reveal">
             <h2 id="foodcourt-list-title" class="section-title">Pilih Food Court</h2>
-            <p class="section-subtitle">Temukan food court favorit Anda dan mulai pesan makanan</p>
+            <p class="section-subtitle">Temukan food court Anda saat ini dan mulai pesan makanan</p>
         </header>
         
         <div class="foodcourt-list">

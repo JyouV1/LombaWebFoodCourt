@@ -23,7 +23,6 @@
                         <li><a href="{{ route('login') }}">Login Admin</a></li>
                         <li><a href="#">Daftar Restoran</a></li>
                         <li><a href="#">Panduan Mitra</a></li>
-                        <li><a href="#">Komisi & Biaya</a></li>
                         <li><a href="#">Dashboard Mitra</a></li>
                     </ul>
                 </div>
