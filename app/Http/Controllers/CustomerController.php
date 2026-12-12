@@ -44,8 +44,7 @@ class CustomerController extends Controller
     {
         $foodcourt = Foodcourt::findOrFail($foodcourtId);
         $merchant = Merchant::with(['menuItems' => function ($query) {
-            $query->where('is_available', true)
-                ->orderBy('is_bestseller', 'desc')
+            $query->orderBy('is_bestseller', 'desc')
                 ->orderBy('order_count', 'desc');
         }])->findOrFail($merchantId);
 

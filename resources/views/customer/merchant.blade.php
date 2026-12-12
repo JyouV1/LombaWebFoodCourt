@@ -228,6 +228,31 @@
         color: var(--color-error);
     }
 
+    .out-of-stock-overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: color-mix(in srgb, var(--color-error) 25%, transparent);
+        z-index: 3;
+        pointer-events: none;
+    }
+
+    .out-of-stock-overlay span {
+        transform: rotate(-18deg);
+        background: color-mix(in srgb, var(--color-error) 80%, transparent);
+        color: #fff;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 4px 10px;
+        border: 1.5px solid rgba(255, 255, 255, 0.75);
+        border-radius: 3px;
+        white-space: nowrap;
+    }
+
     /* ── Floating Cart ────────────────────── */
     .cart-float {
         position: fixed;
@@ -491,6 +516,9 @@
                 <div class="menu-card-thumb">
                     @if($item->is_bestseller)
                         <span class="badge-bestseller" aria-label="Bestseller">★ Terlaris</span>
+                    @endif
+                    @if(!$item->is_available)
+                        <div class="out-of-stock-overlay" aria-hidden="true"><span>Out of Stock</span></div>
                     @endif
                     @if($item->image)
                         <img src="{{ asset('storage/' . $item->image) }}" alt="{{ $item->name }}" loading="lazy" width="110" height="110">
