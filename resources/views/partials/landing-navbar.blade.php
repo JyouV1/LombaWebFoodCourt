@@ -7,7 +7,7 @@
             </a>
         </div>
         <div class="landing-navbar__right">
-            <a href="{{ route('home') }}#tentang-kami" class="landing-navbar__link">Tentang Kami</a>
+            <a href="{{ route('customer.about') }}" class="landing-navbar__link">Tentang Kami</a>
             <a href="{{ route('home') }}#cara-memesan" class="landing-navbar__link">Cara Memesan</a>
             <a href="{{ route('customer.contact') }}" class="landing-navbar__link">Kontak</a>
             <a href="{{ route('home') }}#foodcourt-list" class="landing-navbar__link">Temukan Foodcourtmu</a>

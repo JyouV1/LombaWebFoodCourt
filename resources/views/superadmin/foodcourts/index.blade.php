@@ -57,13 +57,15 @@
                 @foreach($foodcourts as $foodcourt)
                 <tr>
                     <td>
-                        <div style="width: 80px; height: 50px; background: var(--color-light); border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden;">
-                            @if($foodcourt->banner_image)
+                        @if($foodcourt->banner_image)
+                            <div style="width: 80px; height: 50px; border-radius: 8px; overflow: hidden; background: var(--color-bg-tertiary);">
                                 <img src="{{ asset('storage/' . $foodcourt->banner_image) }}" alt="{{ $foodcourt->name }}" style="width: 100%; height: 100%; object-fit: cover;">
-                            @else
-                                🏢
-                            @endif
-                        </div>
+                            </div>
+                        @else
+                            <div style="width: 50px; height: 50px; border-radius: 8px; background: var(--color-primary-medium); display: flex; align-items: center; justify-content: center;">
+                                <img src="{{ asset('icons/Food-Court.svg') }}" alt="No banner uploaded" width="24" height="24" style="width: 24px; height: 24px; filter: brightness(0) invert(1);">
+                            </div>
+                        @endif
                     </td>
                     <td><strong>{{ $foodcourt->name }}</strong></td>
                     <td>{{ $foodcourt->location }}</td>
@@ -75,11 +77,13 @@
                     <td>{{ $foodcourt->owners->count() }} owner(s)</td>
                     <td>
                         <div style="display: flex; gap: 0.5rem;">
-                            <a href="{{ route('superadmin.foodcourts.edit', $foodcourt->id) }}" class="btn btn-primary btn-sm">Edit</a>
+                            <a href="{{ route('superadmin.foodcourts.edit', $foodcourt->id) }}" class="btn btn-primary btn-sm" title="Edit" aria-label="Edit {{ $foodcourt->name }}" style="width: 32px; height: 32px; padding: 0;">
+                                <img src="{{ asset('icons/edit.svg') }}" alt="" width="16" height="16" style="width: 16px; height: 16px;" aria-hidden="true">
+                            </a>
                             <form action="{{ route('superadmin.foodcourts.destroy', $foodcourt->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this food court? All related data will be deleted.')">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                <button type="submit" class="btn btn-danger btn-sm" title="Delete" aria-label="Delete {{ $foodcourt->name }}" style="width: 32px; height: 32px; padding: 0;">X</button>
                             </form>
                         </div>
                     </td>

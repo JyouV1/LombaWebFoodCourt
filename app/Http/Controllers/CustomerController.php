@@ -21,6 +21,11 @@ class CustomerController extends Controller
         return view('customer.index', compact('foodcourts'));
     }
 
+    public function about()
+    {
+        return view('customer.about');
+    }
+
     public function contact()
     {
         return view('customer.contact');

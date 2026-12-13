@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Route;
 
 // Landing page and customer flow
 Route::get('/', [CustomerController::class, 'index'])->name('home');
+Route::get('/about-us', [CustomerController::class, 'about'])->name('customer.about');
 Route::get('/kontak', [CustomerController::class, 'contact'])->name('customer.contact');
 Route::get('/faq', [CustomerController::class, 'faq'])->name('customer.faq');
 Route::get('/foodcourt/{id}', [CustomerController::class, 'showFoodcourt'])->name('customer.foodcourt');

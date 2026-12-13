@@ -11,6 +11,7 @@
                 <div class="footer-nav-col">
                     <h4 class="footer-nav-title">Bantuan</h4>
                     <ul>
+                        <li><a href="{{ route('customer.about') }}">Tentang Kami</a></li>
                         <li><a href="{{ route('customer.faq') }}">FAQ</a></li>
                         <li><a href="{{ route('customer.contact') }}">Kontak</a></li>
                         <li><a href="#">Kebijakan Privasi</a></li>
