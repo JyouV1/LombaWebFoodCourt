@@ -73,6 +73,7 @@ Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->grou
     // Food Court Management
     Route::get('/foodcourt/edit', [OwnerController::class, 'editFoodcourt'])->name('foodcourt.edit');
     Route::put('/foodcourt', [OwnerController::class, 'updateFoodcourt'])->name('foodcourt.update');
+    Route::put('/account/password', [OwnerController::class, 'updatePassword'])->name('account.password');
 
     // Merchants Management
     Route::get('/merchants', [OwnerController::class, 'merchantsIndex'])->name('merchants.index');

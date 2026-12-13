@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rules\Password;
 
 class OwnerController extends Controller
 {
@@ -53,6 +54,20 @@ class OwnerController extends Controller
         $foodcourt->update($validated);
 
         return back()->with('success', 'Foodcourt updated successfully!');
+    }
+
+    public function updatePassword(Request $request)
+    {
+        $validated = $request->validate([
+            'current_password' => 'required|current_password',
+            'new_password' => ['required', 'confirmed', Password::min(8)],
+        ]);
+
+        Auth::user()->update([
+            'password' => Hash::make($validated['new_password']),
+        ]);
+
+        return back()->with('password_success', 'Your password has been changed successfully.');
     }
 
     public function merchantsIndex()

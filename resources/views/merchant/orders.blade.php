@@ -105,7 +105,7 @@
                                         @csrf
                                         @method('PATCH')
                                         <input type="hidden" name="status" value="accepted">
-                                        <button type="submit" class="btn btn-success btn-sm">Terima</button>
+                                        <button type="submit" class="btn btn-primary btn-sm">Terima</button>
                                     </form>
                                 @elseif($status == 'accepted')
                                     <form action="{{ route('merchant.orders.update-status', $orderItem->id) }}" method="POST" style="display: inline-block;">
@@ -119,7 +119,7 @@
                                         @csrf
                                         @method('PATCH')
                                         <input type="hidden" name="status" value="completed">
-                                        <button type="submit" class="btn btn-info btn-sm">Selesai</button>
+                                        <button type="submit" class="btn btn-primary btn-sm">Selesai</button>
                                     </form>
                                 @else
                                     <span style="color: var(--text-muted);">-</span>

@@ -61,7 +61,14 @@ class CustomerController extends Controller
         $foodcourtId = $request->input('foodcourt_id');
         $foodcourt = Foodcourt::findOrFail($foodcourtId);
 
-        return view('customer.checkout', compact('foodcourt'));
+        $unavailableMenuIds = $foodcourt->merchants()
+            ->with('menuItems:id,merchant_id,is_available')
+            ->get()
+            ->flatMap(fn ($merchant) => $merchant->menuItems)
+            ->where('is_available', false)
+            ->pluck('id');
+
+        return view('customer.checkout', compact('foodcourt', 'unavailableMenuIds'));
     }
 
     public function processCheckout(Request $request)
@@ -78,6 +85,27 @@ class CustomerController extends Controller
 
         if (empty($cart)) {
             return back()->withErrors(['cart' => 'Cart is empty']);
+        }
+
+        $menuItems = MenuItem::whereIn('id', array_column($cart, 'id'))->get()->keyBy('id');
+
+        $unavailableItems = [];
+        foreach ($cart as $item) {
+            $menuItem = $menuItems->get($item['id'] ?? null);
+
+            if (! $menuItem || ! $menuItem->is_available) {
+                $unavailableItems[] = $item['name'] ?? 'Menu';
+            }
+
+            if ((int) ($item['quantity'] ?? 0) < 1) {
+                return back()->withErrors(['cart' => 'Jumlah menu tidak valid.']);
+            }
+        }
+
+        if (! empty($unavailableItems)) {
+            return back()->withErrors([
+                'cart' => 'Menu berikut sudah habis: '.implode(', ', $unavailableItems).'. Hapus dari keranjang lalu checkout lagi.',
+            ]);
         }
 
         DB::beginTransaction();
@@ -98,8 +126,9 @@ class CustomerController extends Controller
 
             // Create order items
             foreach ($cart as $item) {
-                $menuItem = MenuItem::findOrFail($item['id']);
-                $subtotal = $menuItem->price * $item['quantity'];
+                $menuItem = $menuItems->get($item['id']);
+                $quantity = (int) $item['quantity'];
+                $subtotal = $menuItem->price * $quantity;
                 $totalAmount += $subtotal;
 
                 OrderItem::create([
@@ -108,7 +137,7 @@ class CustomerController extends Controller
                     'menu_item_id' => $menuItem->id,
                     'menu_name' => $menuItem->name,
                     'price' => $menuItem->price,
-                    'quantity' => $item['quantity'],
+                    'quantity' => $quantity,
                     'subtotal' => $subtotal,
                     'status' => 'pending',
                 ]);

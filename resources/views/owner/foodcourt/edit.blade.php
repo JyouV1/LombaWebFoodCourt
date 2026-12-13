@@ -39,7 +39,7 @@
 </div>
 @endif
 
-@if($errors->any())
+@if($errors->any() && ! $errors->hasAny(['current_password', 'new_password', 'new_password_confirmation']))
 <div class="alert alert-error">
     <ul style="margin: 0; padding-left: 1.5rem;">
         @foreach($errors->all() as $error)
@@ -94,6 +94,38 @@
             <div style="display: flex; gap: 1rem; margin-top: 2rem;">
                 <button type="submit" class="btn btn-primary" style="flex: 1;">Update Food Court</button>
                 <a href="{{ route('owner.dashboard') }}" class="btn btn-outline" style="flex: 1;">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 1.5rem;">
+    <div class="card-header">
+        <h2 class="card-title">Change Password</h2>
+    </div>
+    <div class="card-body">
+        <form action="{{ route('owner.account.password') }}" method="POST">
+            @csrf
+            @method('PUT')
+
+            <div class="form-group">
+                <label for="current_password">Current Password *</label>
+                <input type="password" id="current_password" name="current_password" required autocomplete="current-password" class="@error('current_password') input-error @enderror">
+            </div>
+
+            <div class="form-group">
+                <label for="new_password">New Password *</label>
+                <input type="password" id="new_password" name="new_password" required minlength="8" autocomplete="new-password" class="@error('new_password') input-error @enderror">
+                <small>Minimum 8 characters</small>
+            </div>
+
+            <div class="form-group">
+                <label for="new_password_confirmation">Confirm New Password *</label>
+                <input type="password" id="new_password_confirmation" name="new_password_confirmation" required minlength="8" autocomplete="new-password" class="@error('new_password') input-error @enderror">
+            </div>
+
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <button type="submit" class="btn btn-primary" style="flex: 1;">Update Password</button>
             </div>
         </form>
     </div>

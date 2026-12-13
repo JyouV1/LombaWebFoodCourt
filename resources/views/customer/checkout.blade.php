@@ -302,6 +302,8 @@
             <h2 style="color: var(--primary-dark); margin-bottom: 1.5rem;">Order Summary</h2>
             
             <div id="cartItems"></div>
+
+            <div id="cartWarning" class="alert alert-error" style="display: none; margin: 1rem 0 0;"></div>
             
             <div class="total-section">
                 <div class="total-row">
@@ -316,6 +318,7 @@
 @push('scripts')
 <script>
     const foodcourtId = {{ $foodcourt->id }};
+    const soldOutIds = new Set(@json($unavailableMenuIds).map(String));
 
     function getCart() {
         return JSON.parse(localStorage.getItem('cart_' + foodcourtId) || '[]');
@@ -400,7 +403,14 @@
         const cartItemsDiv = document.getElementById('cartItems');
         const totalAmountSpan = document.getElementById('totalAmount');
         const submitBtn = document.getElementById('submitBtn');
-        
+        const warning = document.getElementById('cartWarning');
+        const soldOutItems = cart.filter(item => soldOutIds.has(String(item.id)));
+
+        warning.style.display = soldOutItems.length > 0 ? 'flex' : 'none';
+        warning.textContent = soldOutItems.length > 0
+            ? 'Menu berikut sudah habis: ' + soldOutItems.map(item => item.name).join(', ') + ' silahkan pilih menu lain. Hapus dari keranjang untuk melanjutkan.'
+            : '';
+
         if (cart.length === 0) {
             selectedIds.clear();
             cartItemsDiv.innerHTML = '<div class="empty-cart">Your cart is empty</div>';
@@ -408,8 +418,8 @@
             submitBtn.disabled = true;
             return;
         }
-        
-        submitBtn.disabled = false;
+
+        submitBtn.disabled = soldOutItems.length > 0;
         let total = 0;
         let html = `
             <div class="cart-toolbar">
@@ -424,8 +434,11 @@
         `;
         
         cart.forEach(item => {
+            const soldOut = soldOutIds.has(String(item.id));
             const subtotal = item.price * item.quantity;
-            total += subtotal;
+            if (!soldOut) {
+                total += subtotal;
+            }
             
             html += `
                 <div class="cart-item">
@@ -433,7 +446,7 @@
                         onchange="toggleSelection(${item.id}, this.checked)"
                         ${selectedIds.has(String(item.id)) ? 'checked' : ''}>
                     <div class="cart-item-info">
-                        <div class="cart-item-name">${item.name}</div>
+                        <div class="cart-item-name">${item.name}${soldOut ? ' <span style="color: var(--color-error); font-weight: 600;">(Habis)</span>' : ''}</div>
                         <div class="cart-item-price">Rp ${item.price.toLocaleString('id-ID')}</div>
                     </div>
                     <div class="cart-item-qty">

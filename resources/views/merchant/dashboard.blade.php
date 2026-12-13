@@ -87,12 +87,10 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach($recentOrders as $orderId => $orderItems)
+                        @foreach($recentOrders as $orderItem)
                             @php
-                                $firstItem = $orderItems->first();
-                                $order = $firstItem->order;
-                                $totalAmount = $orderItems->sum('subtotal');
-                                $status = $firstItem->status;
+                                $order = $orderItem->order;
+                                $status = $orderItem->status;
                                 $statusClass = match($status) {
                                     'pending' => 'status-pending',
                                     'accepted' => 'status-accepted',
@@ -113,33 +111,31 @@
                                 <td><span class="table-badge">{{ $order->table_number }}</span></td>
                                 <td>{{ $order->created_at->format('H:i') }}</td>
                                 <td>
-                                    @foreach($orderItems as $item)
-                                        <div style="font-size: 12px;">{{ $item->menu_name }} ({{ $item->quantity }}x)</div>
-                                    @endforeach
+                                    <div style="font-size: 12px;">{{ $orderItem->menu_name }} ({{ $orderItem->quantity }}x)</div>
                                 </td>
-                                <td><span class="amount">Rp {{ number_format($totalAmount, 0, ',', '.') }}</span></td>
+                                <td><span class="amount">Rp {{ number_format($orderItem->subtotal, 0, ',', '.') }}</span></td>
                                 <td><span class="status-badge {{ $statusClass }}">{{ $statusText }}</span></td>
                                 <td>
                                     @if($status == 'pending')
-                                        <form action="{{ route('merchant.orders.update-status', $firstItem->id) }}" method="POST">
+                                        <form action="{{ route('merchant.orders.update-status', $orderItem->id) }}" method="POST">
                                             @csrf
                                             @method('PATCH')
                                             <input type="hidden" name="status" value="accepted">
                                             <button type="submit" class="btn btn-primary btn-sm">Terima</button>
                                         </form>
                                     @elseif($status == 'accepted')
-                                        <form action="{{ route('merchant.orders.update-status', $firstItem->id) }}" method="POST">
+                                        <form action="{{ route('merchant.orders.update-status', $orderItem->id) }}" method="POST">
                                             @csrf
                                             @method('PATCH')
                                             <input type="hidden" name="status" value="processing">
                                             <button type="submit" class="btn btn-primary btn-sm">Proses</button>
                                         </form>
                                     @elseif($status == 'processing')
-                                        <form action="{{ route('merchant.orders.update-status', $firstItem->id) }}" method="POST">
+                                        <form action="{{ route('merchant.orders.update-status', $orderItem->id) }}" method="POST">
                                             @csrf
                                             @method('PATCH')
                                             <input type="hidden" name="status" value="completed">
-                                            <button type="submit" class="btn btn-outline btn-sm">Selesai</button>
+                                            <button type="submit" class="btn btn-primary btn-sm">Selesai</button>
                                         </form>
                                     @endif
                                 </td>

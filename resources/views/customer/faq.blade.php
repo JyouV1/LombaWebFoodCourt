@@ -9,64 +9,36 @@
             'a' => 'FlavorLand adalah platform pemesanan makanan online untuk food court. Kamu bisa melihat menu dari beberapa merchant di satu food court, memesan dari meja, lalu mengambil pesanan tanpa mengantri di kasir.',
         ],
         [
-            'q' => 'Apakah saya perlu membuat akun untuk memesan?',
-            'a' => 'Tidak. Saat checkout kamu cukup mengisi nama, nomor meja, dan nomor telepon. Nomor pesanan dibuat otomatis setelah checkout selesai.',
+            'q' => 'Apakah saya harus membuat akun untuk memesan?',
+            'a' => 'Tidak, karena pemesanan dilakukan tanpa akun dan memesan sesuai meja yang ada, tapi tetap diharuskan mengisi nama dan nomor telepon sebagai identitas penerima makanan.',
         ],
         [
-            'q' => 'Siapa yang bisa saya hubungi jika ada kendala pesanan?',
-            'a' => 'Hubungi tim FlavorLand lewat halaman Kontak. Sertakan nomor pesananmu agar pengecekan bisa dilakukan lebih cepat.',
+            'q' => 'Apakah saya bisa memesan beberapa makanan dari gerai yang berbeda sekaligus dalam satu transaksi?',
+            'a' => 'Ya, bisa. Kamu dapat memilih berbagai menu dari gerai makanan yang berbeda-beda, memasukkannya ke keranjang, lalu melakukan pembayaran cukup satu kali.',
         ],
         [
-            'q' => 'Bagaimana cara memesan di FlavorLand?',
-            'a' => 'Pilih food court dari beranda, lalu pilih merchant yang ingin dipesan. Tambahkan menu ke keranjang, isi nama, nomor meja, dan nomor telepon, kemudian selesaikan checkout.',
+            'q' => 'Metode pembayaran apa saja yang tersedia?',
+            'a' => 'Kami menerima pembayaran melalui QRIS, e-wallet (Gopay, OVO, DANA, ShopeePay), dan transfer bank (Virtual Account).',
         ],
         [
-            'q' => 'Bisakah saya memesan dari beberapa merchant sekaligus?',
-            'a' => 'Bisa, selama merchant berada di food court yang sama. Keranjang disimpan per food court, jadi semua menu dari food court itu masuk ke satu pesanan.',
+            'q' => 'Apakah harga menu pada website sama dengan harga di tempat?',
+            'a' => 'Ya, harga menu yang ada pada webssite sama dengan harga masing masing gerai (belum termasuk pajak restoran atau biaya layanan)',
         ],
         [
-            'q' => 'Bagaimana cara memantau status pesanan?',
-            'a' => 'Setelah checkout, kamu diarahkan ke halaman pelacakan pesanan. Simpan nomor pesanan supaya halaman tersebut bisa dibuka lagi kapan saja.',
+            'q' => 'Bagaimana saya tahu jika pesanan saya sudah siap?',
+            'a' => 'Kamu bisa cek status pesanan pada website yang akan menyesuaikan kondisi pesanan anda seperti: menunggu pembayaran, menunggu antrean, pesanan sedang disiapkan, pesanan sedang diantarkan',
         ],
         [
             'q' => 'Apakah pesanan bisa diubah setelah checkout?',
             'a' => 'Tidak. Pesanan langsung diteruskan ke merchant, jadi periksa kembali keranjang sebelum menyelesaikan checkout.',
         ],
         [
-            'q' => 'Bagaimana pembayaran dilakukan?',
-            'a' => 'Pembayaran dilakukan satu kali saat checkout. Pada versi demo ini pembayaran disimulasikan berhasil, sehingga pesanan langsung masuk ke merchant.',
-        ],
-        [
-            'q' => 'Apakah harga yang tampil sudah final?',
-            'a' => 'Total di checkout dihitung dari harga menu dikali jumlah porsi. Pastikan jumlah porsi sudah benar sebelum menyelesaikan pesanan.',
+            'q' => 'Apakah makanan akan diantar ke meja atau harus diambil sendiri?',
+            'a' => 'Makanan yang sudah selesai disiapkan akan langsung di antar ke meja yang sudah dipilih pada halaman website',
         ],
         [
             'q' => 'Apakah saya menerima bukti pembayaran?',
             'a' => 'Konfirmasi tampil di halaman pelacakan pesanan setelah checkout, lengkap dengan nomor pesanan dan rincian menu.',
-        ],
-        [
-            'q' => 'Di mana pesanan saya diambil?',
-            'a' => 'Pesanan diambil di masing-masing merchant di dalam food court yang dipilih. Jika memesan dari beberapa merchant, ambil setiap item di merchant pembuatnya dan tunjukkan nomor pesanan.',
-        ],
-        [
-            'q' => 'Berapa lama pesanan saya disiapkan?',
-            'a' => 'Waktu penyiapan berbeda di tiap merchant. Pantau status pesanan di halaman pelacakan untuk melihat apakah pesanan masih diproses atau sudah siap.',
-        ],
-        [
-            'q' => 'Apakah saya bisa memesan untuk dibawa pulang?',
-            'a' => 'Bisa. Pesanan diambil langsung di merchant, jadi kamu bebas membawanya pulang atau memakannya di area food court.',
-        ],
-        [
-            'q' => 'Data apa saja yang saya isi saat checkout?',
-            'a' => 'Nama, nomor meja, dan nomor telepon. Data ini dipakai merchant untuk mencocokkan pesanan dengan meja dan menghubungimu jika ada kendala.',
-        ],
-        [
-            'q' => 'Apakah nomor telepon saya disimpan?',
-            'a' => 'Nomor telepon tercatat pada pesanan agar merchant bisa menghubungi kamu bila ada kendala dengan pesanan.',
-        ],
-        [
-            'q' => 'Bagaimana cara membuka pesanan lama?',
-            'a' => 'Buka halaman pelacakan pesanan dengan nomor pesanan yang kamu simpan. Tanpa nomor pesanan, pesanan tidak dapat dicari.',
         ],
     ];
 @endphp

@@ -474,10 +474,7 @@
 <div class="container">
     <div class="menu-section">
         <h2 class="section-title">
-            @if($merchant->logo)
-                <img src="{{ asset('storage/' . $merchant->logo) }}" alt="" width="36" height="36" style="border-radius: 8px; object-fit: cover; object-position: {{ $merchant->logo_position ?? '50% 50%' }};" aria-hidden="true">
-            @endif
-            Menu {{ $merchant->name }}
+            {{ $merchant->name }}
         </h2>
 
         <div class="menu-grid" role="list">
@@ -617,7 +614,7 @@
             toast = document.createElement('div');
             toast.id = 'cartToast';
             Object.assign(toast.style, {
-                position: 'fixed', bottom: '5.5rem', right: '2rem',
+                position: 'fixed', top: '80px', right: '2rem',
                 background: 'var(--color-primary)', color: 'white',
                 padding: '10px 18px', borderRadius: 'var(--radius-full)',
                 fontSize: '13px', fontWeight: '600',
@@ -669,7 +666,11 @@
 
         const action = document.getElementById('popupAction');
         if (item.is_available) {
-            action.innerHTML = `<button class="popup-add-btn" onclick="addToCart(${item.id}, ${JSON.stringify(item.name)}, ${item.price}, ${item.merchant_id}); closePopup()">Tambah ke Keranjang</button>`;
+            action.innerHTML = '<button class="popup-add-btn" type="button">Tambah ke Keranjang</button>';
+            action.querySelector('.popup-add-btn').addEventListener('click', function () {
+                addToCart(item.id, item.name, item.price, item.merchant_id);
+                closePopup();
+            });
         } else {
             action.innerHTML = `<p class="popup-unavailable-label">Menu ini sedang habis</p>`;
         }

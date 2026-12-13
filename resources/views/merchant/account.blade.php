@@ -48,7 +48,7 @@
 </div>
 @endif
 
-@if($errors->any())
+@if($errors->any() && ! $errors->hasAny(['current_password', 'new_password', 'new_password_confirmation']))
 <div class="alert alert-error">
     <ul style="margin: 0; padding-left: 1.5rem;">
         @foreach($errors->all() as $error)
@@ -144,7 +144,7 @@
                 <label for="current_password">Current Password *</label>
                 <div class="search-wrapper" style="position: relative;">
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted);"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M16.555 3.843l3.602 3.602a2.877 2.877 0 0 1 0 4.069l-2.643 2.643a2.877 2.877 0 0 1 -4.069 0l-.301 -.301l-6.558 6.558a2 2 0 0 1 -1.239 .578l-.175 .008h-1.172a1 1 0 0 1 -.993 -.883l-.007 -.117v-1.172a2 2 0 0 1 .467 -1.284l.119 -.13l.414 -.414h2v-2h2v-2l2.144 -2.144l-.301 -.301a2.877 2.877 0 0 1 0 -4.069l2.643 -2.643a2.877 2.877 0 0 1 4.069 0"/><path d="M15 9h.01"/></svg>
-                    <input type="password" id="current_password" name="current_password" required style="padding-left: 44px;">
+                    <input type="password" id="current_password" name="current_password" required class="@error('current_password') input-error @enderror" style="padding-left: 44px;">
                 </div>
             </div>
 
@@ -152,7 +152,7 @@
                 <label for="new_password">New Password *</label>
                 <div class="search-wrapper" style="position: relative;">
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted);"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M16.555 3.843l3.602 3.602a2.877 2.877 0 0 1 0 4.069l-2.643 2.643a2.877 2.877 0 0 1 -4.069 0l-.301 -.301l-6.558 6.558a2 2 0 0 1 -1.239 .578l-.175 .008h-1.172a1 1 0 0 1 -.993 -.883l-.007 -.117v-1.172a2 2 0 0 1 .467 -1.284l.119 -.13l.414 -.414h2v-2h2v-2l2.144 -2.144l-.301 -.301a2.877 2.877 0 0 1 0 -4.069l2.643 -2.643a2.877 2.877 0 0 1 4.069 0"/><path d="M15 9h.01"/></svg>
-                    <input type="password" id="new_password" name="new_password" required minlength="8" style="padding-left: 44px;">
+                    <input type="password" id="new_password" name="new_password" required minlength="8" class="@error('new_password') input-error @enderror" style="padding-left: 44px;">
                 </div>
                 <small>Minimum 8 characters</small>
             </div>
@@ -161,12 +161,12 @@
                 <label for="new_password_confirmation">Confirm New Password *</label>
                 <div class="search-wrapper" style="position: relative;">
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted);"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M16.555 3.843l3.602 3.602a2.877 2.877 0 0 1 0 4.069l-2.643 2.643a2.877 2.877 0 0 1 -4.069 0l-.301 -.301l-6.558 6.558a2 2 0 0 1 -1.239 .578l-.175 .008h-1.172a1 1 0 0 1 -.993 -.883l-.007 -.117v-1.172a2 2 0 0 1 .467 -1.284l.119 -.13l.414 -.414h2v-2h2v-2l2.144 -2.144l-.301 -.301a2.877 2.877 0 0 1 0 -4.069l2.643 -2.643a2.877 2.877 0 0 1 4.069 0"/><path d="M15 9h.01"/></svg>
-                    <input type="password" id="new_password_confirmation" name="new_password_confirmation" required minlength="8" style="padding-left: 44px;">
+                    <input type="password" id="new_password_confirmation" name="new_password_confirmation" required minlength="8" class="@error('new_password') input-error @enderror" style="padding-left: 44px;">
                 </div>
             </div>
 
             <div style="display: flex; gap: 1rem; margin-top: 2rem;">
-                <button type="submit" class="btn btn-warning" style="flex: 1;">Update Password</button>
+                <button type="submit" class="btn btn-primary" style="flex: 1;">Update Password</button>
             </div>
         </form>
     </div>

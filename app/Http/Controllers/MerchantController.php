@@ -20,8 +20,7 @@ class MerchantController extends Controller
             ->whereHas('order', function ($query) {
                 $query->whereDate('created_at', today());
             })
-            ->distinct('order_id')
-            ->count('order_id');
+            ->count();
 
         $todayRevenue = OrderItem::where('merchant_id', $merchant->id)
             ->whereHas('order', function ($query) {
@@ -32,11 +31,12 @@ class MerchantController extends Controller
 
         $recentOrders = OrderItem::where('merchant_id', $merchant->id)
             ->with(['order', 'menuItem'])
-            ->whereDate('created_at', today())
+            ->whereHas('order', function ($query) {
+                $query->whereDate('created_at', today());
+            })
             ->orderBy('created_at', 'desc')
             ->take(10)
-            ->get()
-            ->groupBy('order_id');
+            ->get();
 
         return view('merchant.dashboard', compact('merchant', 'todayOrders', 'todayRevenue', 'recentOrders'));
     }
@@ -217,6 +217,6 @@ class MerchantController extends Controller
             'password' => Hash::make($validated['new_password']),
         ]);
 
-        return back()->with('success', 'Password updated successfully!');
+        return back()->with('password_success', 'Your password has been changed successfully.');
     }
 }

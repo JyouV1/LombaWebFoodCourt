@@ -10,7 +10,7 @@
             --color-primary-medium: #007090;
             --color-primary-light: #01A7C2;
             --color-secondary: #A3BAC3;
-            --color-bg-primary: #EAEBED;
+            --color-bg-primary: #FDFEFD;
             --color-bg-secondary: #FFFFFF;
             --color-bg-tertiary: #F5F6F7;
             --color-text-primary: #1A1A2E;
@@ -661,6 +661,7 @@
         .stat-card {
             background: var(--color-bg-secondary);
             border: 1px solid var(--color-border-light);
+            box-shadow: var(--shadow-md);
             border-radius: var(--radius-xl);
             padding: 24px;
             display: flex;
@@ -730,6 +731,7 @@
         .card {
             background: var(--color-bg-secondary);
             border: 1px solid var(--color-border-light);
+            box-shadow: var(--shadow-md);
             border-radius: var(--radius-xl);
             overflow: hidden;
         }
@@ -737,6 +739,7 @@
         .content-card {
             background: var(--color-bg-secondary);
             border: 1px solid var(--color-border-light);
+            box-shadow: var(--shadow-md);
             border-radius: var(--radius-xl);
             overflow: hidden;
             margin-bottom: 24px;
@@ -969,6 +972,7 @@
         .menu-card-admin {
             background: var(--color-bg-secondary);
             border: 1px solid var(--color-border-light);
+            box-shadow: var(--shadow-md);
             border-radius: var(--radius-xl);
             overflow: hidden;
             transition: all var(--transition-base);
@@ -1110,6 +1114,7 @@
             background: var(--color-bg-secondary);
             border: 2px solid var(--color-border-light);
             border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-md);
             text-align: center;
             transition: all var(--transition-base);
             position: relative;
@@ -1195,6 +1200,7 @@
         .settings-card {
             background: var(--color-bg-secondary);
             border: 1px solid var(--color-border-light);
+            box-shadow: var(--shadow-md);
             border-radius: var(--radius-xl);
             overflow: hidden;
         }
@@ -1240,6 +1246,15 @@
             border-color: var(--color-primary-light);
             box-shadow: 0 0 0 3px #E0F4F9;
             outline: none;
+        }
+
+        .form-group input.input-error,
+        .form-group input.input-error:focus {
+            border-color: var(--color-error);
+        }
+
+        .form-group input.input-error:focus {
+            box-shadow: 0 0 0 3px #FEE2E2;
         }
 
         .form-group textarea {
@@ -1785,6 +1800,49 @@
 
     <!-- Toast Container -->
     <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Password change result popup -->
+    @if(session('password_success') || $errors->hasAny(['current_password', 'new_password', 'new_password_confirmation']))
+    @php($passwordFailed = ! session('password_success'))
+    <div class="modal" id="passwordResultModal" role="dialog" aria-modal="true" aria-labelledby="passwordResultTitle">
+        <div class="modal-overlay" data-close-password-modal></div>
+        <div class="modal-container">
+            <div class="modal-header">
+                <h2 id="passwordResultTitle" style="color: {{ $passwordFailed ? 'var(--color-error)' : 'var(--color-success)' }};">
+                    {{ $passwordFailed ? 'Failed to change password' : 'Password changed' }}
+                </h2>
+                <button type="button" class="modal-close" data-close-password-modal aria-label="Close">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                @if($passwordFailed)
+                    <p style="margin-bottom: 0.75rem; color: var(--color-text-secondary);">The password was not changed:</p>
+                    <ul style="margin: 0; padding-left: 1.25rem; color: var(--color-error);">
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                @else
+                    <p style="margin: 0; color: var(--color-text-secondary);">{{ session('password_success') }}</p>
+                @endif
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-close-password-modal>OK</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        (function () {
+            const modal = document.getElementById('passwordResultModal');
+            const close = () => modal.remove();
+            modal.querySelectorAll('[data-close-password-modal]').forEach(el => el.addEventListener('click', close));
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') close();
+            }, { once: true });
+        })();
+    </script>
+    @endif
 
     @stack('scripts')
     <script>
