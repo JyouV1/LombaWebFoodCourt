@@ -12,6 +12,8 @@ class Merchant extends Model
         'description',
         'logo',
         'logo_position',
+        'logo_zoom',
+        'logo_offset',
         'is_active',
     ];
 

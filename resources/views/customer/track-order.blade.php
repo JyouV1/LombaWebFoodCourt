@@ -4,15 +4,21 @@
 
 @push('styles')
 <style>
-    .header-bar {
-        background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
-        color: var(--color-white);
-        padding: 1.5rem 0;
+    body {
+        background: #FDFEFD;
+        padding-top: 64px;
     }
 
     .order-container {
         max-width: 800px;
         margin: 2rem auto;
+    }
+
+    .page-title {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--color-primary);
+        margin-bottom: 1.5rem;
     }
 
     .success-message {
@@ -26,10 +32,10 @@
     }
 
     .invoice-card {
-        background: var(--color-white);
+        background: #FFFFFF;
         padding: 2rem;
         border-radius: 12px;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
         margin-bottom: 2rem;
     }
 
@@ -113,10 +119,10 @@
     }
 
     .status-card {
-        background: var(--color-white);
+        background: #FFFFFF;
         padding: 2rem;
         border-radius: 12px;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
     }
 
     .status-badge {
@@ -191,14 +197,11 @@
 @endpush
 
 @section('content')
-<div class="header-bar">
-    <div class="container">
-        <h1 class="header-title">Order Confirmation</h1>
-    </div>
-</div>
+@include('partials.landing-navbar', ['solid' => true])
 
 <div class="container">
     <div class="order-container">
+        <h1 class="page-title">Order Confirmation</h1>
         @if(session('success'))
         <div class="success-message">
             ✓ {{ session('success') }}

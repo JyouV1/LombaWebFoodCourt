@@ -222,11 +222,11 @@
         }
 
         .footer-logo-flavor {
-            color: #0EB1D2;
+            color: #00B4D8;
         }
 
         .footer-logo-land {
-            color: #084C61;
+            color: #2EC4B6;
         }
 
         .footer-tagline {
@@ -316,17 +316,17 @@
         /* Active order floating button */
         .active-order-button {
             position: fixed;
-            left: 20px;
-            bottom: 20px;
+            left: 2rem;
+            bottom: 2rem;
             z-index: 90;
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            padding: 12px 18px;
+            padding: 0.75rem 1.25rem;
             border-radius: var(--radius-full);
             background: var(--color-primary-medium);
             color: var(--color-text-on-primary);
-            font-size: 13px;
+            font-size: 14px;
             font-weight: 600;
             box-shadow: var(--shadow-lg);
             transition: all var(--transition-fast);
@@ -339,6 +339,13 @@
         .active-order-button:hover {
             box-shadow: var(--shadow-xl);
             transform: translateY(-2px);
+        }
+
+        @media (max-width: 600px) {
+            .active-order-button {
+                left: 1.25rem;
+                bottom: 1.25rem;
+            }
         }
 
         @media (max-width: 768px) {
@@ -371,7 +378,7 @@
 <body>
     @yield('content')
 
-    <a href="#" id="active-order-button" class="active-order-button" hidden>🧾 Status Pesanan</a>
+    <a href="#" id="active-order-button" class="active-order-button" hidden><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-clipboard-text"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2" /><path d="M9 5a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2" /><path d="M9 12h6" /><path d="M9 16h6" /></svg> Status Pesanan</a>
 
     <script>
         // Floating shortcut back to the latest order while it is still in progress.
