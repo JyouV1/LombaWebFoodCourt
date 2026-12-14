@@ -70,18 +70,26 @@ Route::middleware(['auth', 'role:merchant'])->prefix('merchant')->name('merchant
 
 Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->group(function () {
     Route::get('/dashboard', [OwnerController::class, 'dashboard'])->name('dashboard');
+    Route::get('/overview', [OwnerController::class, 'overview'])->name('overview');
+
+    // Food Stall Directory (read-only monitoring)
+    Route::get('/stalls', [OwnerController::class, 'stallsIndex'])->name('stalls.index');
 
     // Food Court Management
     Route::get('/foodcourt/edit', [OwnerController::class, 'editFoodcourt'])->name('foodcourt.edit');
     Route::put('/foodcourt', [OwnerController::class, 'updateFoodcourt'])->name('foodcourt.update');
+
+    // Account security
+    Route::get('/account/password', [OwnerController::class, 'editPassword'])->name('account.password.edit');
     Route::put('/account/password', [OwnerController::class, 'updatePassword'])->name('account.password');
 
-    // Merchants Management
+    // Food Stalls Management
     Route::get('/merchants', [OwnerController::class, 'merchantsIndex'])->name('merchants.index');
     Route::get('/merchants/create', [OwnerController::class, 'merchantsCreate'])->name('merchants.create');
     Route::post('/merchants', [OwnerController::class, 'merchantsStore'])->name('merchants.store');
     Route::get('/merchants/{id}/edit', [OwnerController::class, 'merchantsEdit'])->name('merchants.edit');
     Route::put('/merchants/{id}', [OwnerController::class, 'merchantsUpdate'])->name('merchants.update');
+    Route::patch('/merchants/{id}/toggle', [OwnerController::class, 'merchantsToggle'])->name('merchants.toggle');
     Route::delete('/merchants/{id}', [OwnerController::class, 'merchantsDestroy'])->name('merchants.destroy');
 });
 

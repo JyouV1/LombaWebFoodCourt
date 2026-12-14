@@ -20,7 +20,7 @@
 <div class="sa-page-head">
     <div>
         <h2>{{ $foodcourt->name }}</h2>
-        <p>Review food court details and manage the login credentials for its admin and restaurant sub-users.</p>
+        <p>Review food court details and manage the login credentials for its admin and food stall sub-users.</p>
     </div>
 
     <div class="sa-actions">
@@ -159,8 +159,8 @@
 
                 <div class="sa-divider"></div>
 
-                <h3 class="sa-section-heading">Restaurant Sub-User Accounts</h3>
-                <p class="sa-section-copy">Login credentials for each restaurant account under this food court.</p>
+                <h3 class="sa-section-heading">Food Stall Sub-User Accounts</h3>
+                <p class="sa-section-copy">Login credentials for each food stall account under this food court.</p>
 
                 @if($foodcourt->merchants->count() > 0)
                     @foreach($foodcourt->merchants as $merchant)
@@ -205,13 +205,13 @@
                                     </div>
                                 </div>
                             @empty
-                                <p class="sa-hint">No sub-user account for this restaurant.</p>
+                                <p class="sa-hint">No sub-user account for this food stall.</p>
                             @endforelse
                         </div>
                     @endforeach
                 @else
                     <div class="sa-account-block">
-                        <p class="sa-hint" style="margin: 0;">No restaurants are registered in this food court yet.</p>
+                        <p class="sa-hint" style="margin: 0;">No food stalls are registered in this food court yet.</p>
                     </div>
                 @endif
 

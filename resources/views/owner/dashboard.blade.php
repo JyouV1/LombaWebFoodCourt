@@ -1,146 +1,272 @@
-@extends('layouts.dashboard')
+@extends('layouts.foodcourt')
 
-@section('title', 'Owner Dashboard - FoodCourt')
-
-@section('sidebar-icon', '🏢')
-
-@section('sidebar-nav')
-<a href="{{ route('owner.dashboard') }}" class="nav-item active">
-    <span class="nav-icon">
-        <img src="{{ asset('icons/Home.svg') }}" alt="Home" width="20" height="20">
-    </span>
-    <span>Home</span>
-</a>
-<a href="{{ route('owner.merchants.index') }}" class="nav-item">
-    <span class="nav-icon">
-        <img src="{{ asset('icons/Restaurant.svg') }}" alt="Merchants" width="20" height="20">
-    </span>
-    <span>Merchants</span>
-</a>
-<a href="{{ route('owner.foodcourt.edit') }}" class="nav-item">
-    <span class="nav-icon">
-        <img src="{{ asset('icons/edit.svg') }}" alt="Settings" width="20" height="20">
-    </span>
-    <span>Settings</span>
-</a>
-@endsection
+@section('title', 'Dashboard - Admin Food Court')
+@section('page-title', 'Dashboard')
+@section('breadcrumb', 'Dashboard')
+@section('search-placeholder', 'Search dashboard activity...')
 
 @section('content')
-<div class="page-header">
-    <h1 class="page-title">{{ $foodcourt->name }}</h1>
-    <div class="header-actions">
-        <div class="user-info" style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px;">
-            <span class="user-name" style="font-weight: 600; color: var(--text-primary);">{{ Auth::user()->name }}</span>
-            <span class="user-role" style="font-size: 12px; color: var(--text-muted);">Food Court Owner</span>
-        </div>
+<div class="sa-page-head">
+    <div>
+        <h2>Food Court Operations</h2>
+        <p>Monitor revenue, live orders, stall activity, and table availability for {{ $foodcourt->name }}.</p>
+    </div>
+
+    <div class="sa-actions">
+        <a href="{{ route('owner.overview') }}" class="sa-btn sa-btn-secondary">
+            <x-foodcourt.icon name="Food-Court" :size="18" />
+            Food Court Overview
+        </a>
+        <a href="{{ route('owner.merchants.index', ['create' => 1]) }}" class="sa-btn sa-btn-primary">
+            <x-foodcourt.icon name="Restaurant" :size="18" />
+            + Add New Food Stall
+        </a>
     </div>
 </div>
 
-@if(session('success'))
-<div class="alert alert-success">
-    {{ session('success') }}
-</div>
-@endif
+<div class="sa-kpi-grid">
+    <x-foodcourt.stat-card
+        label="Total Food Court Income"
+        :value="'Rp ' . number_format($totalRevenue, 0, ',', '.')"
+        icon="Income"
+        tone="primary"
+        :meta="'Rp ' . number_format($todayRevenue, 0, ',', '.') . ' paid today'"
+    />
 
-<div class="stats-grid">
-    <div class="stat-card">
-        <div class="stat-info">
-            <h3 class="stat-value">{{ $merchantsCount }}</h3>
-            <p class="stat-label">Total Merchants</p>
-        </div>
-        <div class="stat-icon stat-icon-primary">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 21l18 0"/><path d="M3 7v1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1h-18l2 -4h14l2 4"/><path d="M5 21l0 -10.15"/><path d="M19 21l0 -10.15"/><path d="M9 21v-4a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v4"/></svg>
-        </div>
-    </div>
+    <x-foodcourt.stat-card
+        label="Total Orders Today"
+        :value="number_format($todayOrders)"
+        icon="Order-List"
+        tone="accent"
+        :meta="number_format($totalOrders) . ' all-time orders · ' . number_format($activeOrders) . ' active now'"
+    />
 
-    <div class="stat-card">
-        <div class="stat-info">
-            <h3 class="stat-value">{{ $activeOrdersCount }}</h3>
-            <p class="stat-label">Active Orders</p>
-        </div>
-        <div class="stat-icon stat-icon-info">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-        </div>
-    </div>
+    <x-foodcourt.stat-card
+        label="Active Food Stalls / Tenants"
+        :value="number_format($activeStalls)"
+        icon="Restaurant"
+        tone="primary"
+        :meta="'of ' . number_format($totalStalls) . ' registered stall(s)'"
+    />
 
-    <div class="stat-card">
-        <div class="stat-info">
-            <h3 class="stat-value">Rp {{ number_format($todayRevenue, 0, ',', '.') }}</h3>
-            <p class="stat-label">Revenue Today</p>
-        </div>
-        <div class="stat-icon stat-icon-success">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-        </div>
-    </div>
+    <x-foodcourt.stat-card
+        label="Available / Occupied Tables"
+        :value="number_format($availableTables) . ' / ' . number_format($occupiedTables)"
+        icon="Table"
+        tone="accent"
+        :meta="number_format($totalTables) . ' total table(s) configured'"
+    />
 </div>
 
-<div class="card">
-    <div class="card-header">
-        <h2 class="card-title">Food Court Overview</h2>
-        <a href="{{ route('owner.foodcourt.edit') }}" class="btn btn-primary">Edit Food Court</a>
-    </div>
-    <div class="card-body">
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+<div class="sa-dashboard-grid">
+    <div class="sa-card">
+        <div class="sa-card-header">
             <div>
-                <h3 style="color: var(--primary-dark); margin-bottom: 1rem;">Information</h3>
-                <div style="color: var(--text-secondary); line-height: 2;">
-                    <p><strong style="color: var(--text-primary);">Name:</strong> {{ $foodcourt->name }}</p>
-                    <p><strong style="color: var(--text-primary);">Location:</strong> {{ $foodcourt->location }}</p>
-                    @if($foodcourt->address)
-                        <p><strong style="color: var(--text-primary);">Address:</strong> {{ $foodcourt->address }}</p>
-                    @endif
-                    <p><strong style="color: var(--text-primary);">Status:</strong> 
-                        <span class="badge {{ $foodcourt->is_active ? 'badge-success' : 'badge-error' }}">
-                            {{ $foodcourt->is_active ? 'Active' : 'Inactive' }}
-                        </span>
-                    </p>
-                </div>
+                <h3 class="sa-card-title">Revenue &amp; Order Trends</h3>
+                <p class="sa-card-subtitle">Last 7 days of food court activity</p>
             </div>
-
-            <div>
-                <h3 style="color: var(--primary-dark); margin-bottom: 1rem;">Banner Image</h3>
-                @if($foodcourt->banner_image)
-                    <img src="{{ asset('storage/' . $foodcourt->banner_image) }}" alt="{{ $foodcourt->name }}" style="width: 100%; border-radius: var(--radius-lg); box-shadow: var(--shadow-md);">
-                @else
-                    <div style="background: var(--bg-main); padding: 3rem; text-align: center; border-radius: var(--radius-lg); color: var(--text-muted); border: 1px solid var(--border-light);">
-                        No banner image uploaded
-                    </div>
-                @endif
-            </div>
+            <span class="fc-result-chip">
+                <x-foodcourt.icon name="Income" :size="14" />
+                Rp {{ number_format($weeklyRevenue, 0, ',', '.') }}
+            </span>
         </div>
-    </div>
-</div>
 
-<div class="card">
-    <div class="card-header">
-        <h2 class="card-title">Merchants</h2>
-        <a href="{{ route('owner.merchants.create') }}" class="btn btn-primary">+ Add Merchant</a>
-    </div>
-    <div class="card-body">
-        @if($foodcourt->merchants->count() > 0)
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.5rem;">
-            @foreach($foodcourt->merchants as $merchant)
-            <div style="background: var(--surface-white); border: 1px solid var(--border-light); border-radius: var(--radius-xl); padding: 1.5rem; transition: all var(--transition-base);" onmouseover="this.style.boxShadow='var(--shadow-lg)'; this.style.borderColor='#E0F4F9'" onmouseout="this.style.boxShadow='none'; this.style.borderColor='var(--border-light)'">
-                <div style="width: 100%; height: 120px; background: var(--bg-main); border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; margin-bottom: 1rem; overflow: hidden;">
-                    @if($merchant->logo)
-                        <img src="{{ asset('storage/' . $merchant->logo) }}" alt="{{ $merchant->name }}" style="width: 100%; height: 100%; object-fit: cover; object-position: {{ $merchant->logo_position ?? '50% 50%' }}; transform: translate({{ $merchant->logo_offset ?? '0% 0%' }}) scale({{ ($merchant->logo_zoom ?? 100) / 100 }}); border-radius: var(--radius-lg);">
-                    @else
-                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--neutral-slate);"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 21l18 0"/><path d="M3 7v1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1h-18l2 -4h14l2 4"/><path d="M5 21l0 -10.15"/><path d="M19 21l0 -10.15"/><path d="M9 21v-4a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v4"/></svg>
-                    @endif
-                </div>
-                <h3 style="color: var(--primary-dark); margin-bottom: 0.5rem; font-size: 16px;">{{ $merchant->name }}</h3>
-                <span class="badge {{ $merchant->is_active ? 'badge-success' : 'badge-error' }}">
-                    {{ $merchant->is_active ? 'Active' : 'Inactive' }}
+        <div class="sa-card-body">
+            <div class="sa-chart-legend">
+                <span class="sa-legend-item">
+                    <span class="sa-legend-dot sa-legend-dot-primary"></span>
+                    Revenue (paid)
                 </span>
-                <div style="margin-top: 1rem; display: flex; gap: 0.5rem;">
-                    <a href="{{ route('owner.merchants.edit', $merchant->id) }}" class="btn btn-primary btn-sm" style="flex: 1;">Edit</a>
+                <span class="sa-legend-item">
+                    <span class="sa-legend-dot sa-legend-dot-accent"></span>
+                    Orders
+                </span>
+            </div>
+
+            <div class="sa-chart" role="img" aria-label="Revenue and order chart for the last seven days">
+                @foreach($analytics as $point)
+                    <div class="sa-chart-col">
+                        <div class="sa-chart-bars">
+                            <div
+                                class="sa-chart-bar sa-chart-bar-primary"
+                                style="height: {{ $point['revenue_height'] }}%;"
+                                title="{{ $point['date'] }} - Revenue: Rp {{ number_format($point['revenue'], 0, ',', '.') }}"
+                            ></div>
+                            <div
+                                class="sa-chart-bar sa-chart-bar-accent"
+                                style="height: {{ $point['orders_height'] }}%;"
+                                title="{{ $point['date'] }} - {{ $point['orders'] }} order(s)"
+                            ></div>
+                        </div>
+                        <span class="sa-chart-label">
+                            {{ $point['label'] }}
+                            <span>{{ $point['date'] }}</span>
+                        </span>
+                    </div>
+                @endforeach
+            </div>
+
+            <div class="sa-chart-summary">
+                <div class="sa-chart-summary-item">
+                    <span>7-day paid revenue</span>
+                    <strong>Rp {{ number_format($weeklyRevenue, 0, ',', '.') }}</strong>
+                </div>
+                <div class="sa-chart-summary-item">
+                    <span>7-day orders</span>
+                    <strong>{{ number_format($weeklyOrders) }}</strong>
                 </div>
             </div>
-            @endforeach
         </div>
-        @else
-        <p style="text-align: center; color: var(--text-muted); padding: 2rem;">No merchants yet. <a href="{{ route('owner.merchants.create') }}" style="color: var(--primary-medium); font-weight: 600;">Add your first merchant</a></p>
-        @endif
     </div>
+
+    <div class="sa-card">
+        <div class="sa-card-header">
+            <div>
+                <h3 class="sa-card-title">Live Order Feed</h3>
+                <p class="sa-card-subtitle">Latest activity across all stalls</p>
+            </div>
+            <span class="sa-badge is-active">Live</span>
+        </div>
+
+        <div class="sa-card-body">
+            @if($recentOrders->count() > 0)
+                <div class="fc-live-list">
+                    @foreach($recentOrders as $order)
+                        @php
+                            $stallNames = $order->orderItems
+                                ->map(fn ($item) => $item->merchant?->name)
+                                ->filter()
+                                ->unique()
+                                ->take(2);
+                            $itemCount = $order->orderItems->sum('quantity');
+                        @endphp
+
+                        <div class="fc-live-item" data-search-item>
+                            <span class="fc-live-icon">
+                                <x-foodcourt.icon name="Order-List" :size="18" />
+                            </span>
+
+                            <div class="fc-live-body">
+                                <div class="fc-live-top">
+                                    <div style="min-width: 0;">
+                                        <strong>{{ $order->order_number }}</strong>
+                                        <small>{{ $order->customer_name }} &middot; Table {{ $order->table_number }}</small>
+                                    </div>
+                                    <span class="fc-live-amount">Rp {{ number_format($order->total_amount, 0, ',', '.') }}</span>
+                                </div>
+
+                                <div class="fc-live-meta">
+                                    <span>
+                                        <x-foodcourt.icon name="Time" :size="12" />
+                                        {{ $order->created_at->diffForHumans() }}
+                                    </span>
+                                    <span>
+                                        <x-foodcourt.icon name="Restaurant" :size="12" />
+                                        {{ $stallNames->isNotEmpty() ? $stallNames->implode(', ') : 'Food court order' }}
+                                    </span>
+                                    <span>{{ $itemCount }} item(s)</span>
+                                    <span class="fc-order-status is-{{ $order->order_status }}">{{ $order->order_status }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <div class="sa-empty">
+                    <span class="sa-empty-icon">
+                        <x-foodcourt.icon name="Order-List" :size="24" />
+                    </span>
+                    <strong>No orders yet</strong>
+                    <p>New customer orders will appear here in real time.</p>
+                </div>
+            @endif
+        </div>
+    </div>
+</div>
+
+<div class="sa-card" style="margin-top: 22px;">
+    <div class="sa-card-header">
+        <div>
+            <h3 class="sa-card-title">Recent Stall Orders</h3>
+            <p class="sa-card-subtitle">A scannable summary of the latest food court orders by stall.</p>
+        </div>
+        <a href="{{ route('owner.overview') }}" class="sa-btn sa-btn-secondary sa-btn-sm">
+            <x-foodcourt.icon name="Order-List" :size="15" />
+            View operations
+        </a>
+    </div>
+
+    @if($recentOrders->count() > 0)
+        <div class="sa-table-wrap">
+            <table class="sa-table fc-table" style="min-width: 900px;">
+                <thead>
+                    <tr>
+                        <th>Order</th>
+                        <th>Food Stalls</th>
+                        <th>Table</th>
+                        <th>Items</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Placed</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($recentOrders as $order)
+                        @php
+                            $stallNames = $order->orderItems
+                                ->map(fn ($item) => $item->merchant?->name)
+                                ->filter()
+                                ->unique()
+                                ->values();
+                        @endphp
+
+                        <tr data-search-item>
+                            <td>
+                                <span class="fc-code">{{ $order->order_number }}</span>
+                                <span class="sa-cell-sub">{{ $order->customer_name }}</span>
+                            </td>
+                            <td>
+                                <div class="fc-stall-tags">
+                                    @forelse($stallNames->take(3) as $stallName)
+                                        <span class="fc-stall-tag">{{ $stallName }}</span>
+                                    @empty
+                                        <span class="fc-meta-sub">No stall detail</span>
+                                    @endforelse
+                                    @if($stallNames->count() > 3)
+                                        <span class="fc-stall-tag">+{{ $stallNames->count() - 3 }}</span>
+                                    @endif
+                                </div>
+                            </td>
+                            <td>
+                                <span class="fc-meta">
+                                    <x-foodcourt.icon name="Table" :size="14" />
+                                    Table {{ $order->table_number }}
+                                </span>
+                            </td>
+                            <td>{{ $order->orderItems->sum('quantity') }} item(s)</td>
+                            <td><strong>Rp {{ number_format($order->total_amount, 0, ',', '.') }}</strong></td>
+                            <td>
+                                <span class="fc-order-status is-{{ $order->order_status }}">{{ $order->order_status }}</span>
+                            </td>
+                            <td>
+                                <span class="fc-meta">
+                                    <x-foodcourt.icon name="Time" :size="14" />
+                                    {{ $order->created_at->format('d M, H:i') }}
+                                </span>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    @else
+        <div class="sa-empty">
+            <span class="sa-empty-icon">
+                <x-foodcourt.icon name="Order-List" :size="26" />
+            </span>
+            <strong>No stall orders to show</strong>
+            <p>Orders placed by customers will be listed here.</p>
+        </div>
+    @endif
 </div>
 @endsection

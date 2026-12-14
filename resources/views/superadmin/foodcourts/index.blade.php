@@ -32,7 +32,7 @@
 <div class="sa-page-head">
     <div>
         <h2>Foodcourts Manage</h2>
-        <p>Manage registered food court locations, operating hours, tenant capacities, and admin accounts.</p>
+        <p>Manage registered food court locations, operating hours, food stall capacities, and admin accounts.</p>
     </div>
 
     <div class="sa-actions">
@@ -53,11 +53,11 @@
     />
 
     <x-superadmin.stat-card
-        label="Total Active Restaurants / Tenants"
+        label="Total Active Food Stalls"
         :value="number_format($summary['active_restaurants'])"
         icon="Restaurant"
         tone="accent"
-        meta="Active tenants across the platform"
+        meta="Active food stalls across the platform"
     />
 
     <x-superadmin.stat-card
@@ -145,7 +145,7 @@
                     <tr>
                         <th>Food Court Info</th>
                         <th>Location</th>
-                        <th>Capacity &amp; Tenants</th>
+                        <th>Capacity &amp; Food Stalls</th>
                         <th>Operating Hours</th>
                         <th>Food Court Admin</th>
                         <th>Status</th>
@@ -194,7 +194,7 @@
                                 <div class="fc-capacity">
                                     <span class="fc-cap-badge">
                                         <x-superadmin.icon name="Restaurant" :size="14" />
-                                        {{ number_format($foodcourt->merchants_count) }} restaurant{{ $foodcourt->merchants_count === 1 ? '' : 's' }}
+                                        {{ number_format($foodcourt->merchants_count) }} food stall{{ $foodcourt->merchants_count === 1 ? '' : 's' }}
                                     </span>
                                     <span class="fc-cap-badge">
                                         <x-superadmin.icon name="Table" :size="14" />
@@ -524,7 +524,7 @@
                         </span>
                         <div>
                             <h3>Assign Food Court Admin Account</h3>
-                            <p>This account can sign in to manage the food court and its tenants.</p>
+                            <p>This account can sign in to manage the food court and its food stalls.</p>
                         </div>
                     </div>
 

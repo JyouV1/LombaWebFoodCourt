@@ -17,7 +17,7 @@
             <x-superadmin.icon name="Food-Court" :size="18" />
             Manage Foodcourts
         </a>
-        <a href="{{ route('superadmin.banners.index') }}" class="sa-btn sa-btn-primary">
+        <a href="{{ route('superadmin.banners.index') }}" class="sa-btn sa-btn-secondary">
             <x-superadmin.icon name="photo" :size="18" />
             Manage Banners
         </a>
@@ -34,11 +34,11 @@
     />
 
     <x-superadmin.stat-card
-        label="Total Restaurants / Tenants"
+        label="Total Food Stalls"
         :value="number_format($totalRestaurants)"
         icon="Restaurant"
         tone="accent"
-        meta="Active tenants across all food courts"
+        meta="Active food stalls across all food courts"
     />
 
     <x-superadmin.stat-card
@@ -151,7 +151,7 @@
                                 <div class="sa-activity-meta">
                                     <span>
                                         <x-superadmin.icon name="Restaurant" :size="13" />
-                                        {{ $foodcourt->merchants_count }} tenants
+                                        {{ $foodcourt->merchants_count }} food stall{{ $foodcourt->merchants_count === 1 ? '' : 's' }}
                                     </span>
                                     <span>
                                         <x-superadmin.icon name="Order-List" :size="13" />
