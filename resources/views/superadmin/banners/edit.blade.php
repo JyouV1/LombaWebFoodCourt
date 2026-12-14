@@ -50,12 +50,18 @@
 
         <div class="form-group">
             <label for="image">Banner Image</label>
-            <div style="margin-bottom: 1rem;">
-                <img src="{{ asset('storage/' . $banner->image) }}" alt="{{ $banner->title ?: 'Landing banner' }}" style="max-width: 100%; max-height: 300px; border-radius: 12px;">
-                <p style="color: #666; font-size: 0.9rem; margin-top: 0.5rem;">Current banner. Upload a new one to replace.</p>
-            </div>
-            <input type="file" id="image" name="image" class="form-control" accept="image/*">
-            <small style="color: #666;">Recommended size: 1920x800px. Max 4MB, formats: JPG, PNG, GIF, WEBP.</small>
+            @include('partials.image-cropper', [
+                'cropperId' => 'bannerImageCropper',
+                'inputId' => 'image',
+                'inputName' => 'image',
+                'imageUrl' => $banner->image ? asset('storage/' . $banner->image) : null,
+                'alt' => ($banner->title ?: 'Landing banner') . ' image',
+                'aspect' => '16 / 9',
+                'maxWidth' => 1920,
+                'filePrefix' => 'landing-banner',
+                'help' => 'Drag to position, pinch or scroll to zoom, then save.',
+            ])
+            <small style="color: #666;">Max 4MB, formats: JPG, PNG, GIF, WEBP. The cropped image is saved when you click Update Banner.</small>
         </div>
 
         <div class="form-group">

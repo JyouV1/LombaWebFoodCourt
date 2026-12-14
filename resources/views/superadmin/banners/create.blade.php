@@ -49,8 +49,19 @@
 
         <div class="form-group">
             <label for="image">Banner Image *</label>
-            <input type="file" id="image" name="image" class="form-control" accept="image/*" required>
-            <small style="color: #666;">Recommended size: 1920x800px. Max 4MB, formats: JPG, PNG, GIF, WEBP.</small>
+            @include('partials.image-cropper', [
+                'cropperId' => 'bannerImageCropper',
+                'inputId' => 'image',
+                'inputName' => 'image',
+                'imageUrl' => null,
+                'alt' => 'Landing banner image',
+                'aspect' => '16 / 9',
+                'maxWidth' => 1920,
+                'filePrefix' => 'landing-banner',
+                'help' => 'Drag to position, pinch or scroll to zoom, then save.',
+                'required' => true,
+            ])
+            <small style="color: #666;">Max 4MB, formats: JPG, PNG, GIF, WEBP. The cropped image is saved when you add the banner.</small>
         </div>
 
         <div class="form-group">

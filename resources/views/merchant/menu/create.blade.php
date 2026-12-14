@@ -83,8 +83,18 @@
 
             <div class="form-group">
                 <label for="image">Image</label>
-                <input type="file" id="image" name="image" accept="image/*">
-                <small>Max 2MB, formats: JPG, PNG, GIF</small>
+                @include('partials.image-cropper', [
+                    'cropperId' => 'menuImageCropper',
+                    'inputId' => 'image',
+                    'inputName' => 'image',
+                    'imageUrl' => null,
+                    'alt' => 'Menu item image',
+                    'aspect' => '1 / 1',
+                    'maxWidth' => 1200,
+                    'filePrefix' => 'menu-item',
+                    'help' => 'Drag to position, pinch or scroll to zoom, then save.',
+                ])
+                <small>Max 2MB, formats: JPG, PNG, GIF. The cropped photo is saved when you create the menu item.</small>
             </div>
 
             <div class="form-group">

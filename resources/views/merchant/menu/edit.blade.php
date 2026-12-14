@@ -84,14 +84,18 @@
 
             <div class="form-group">
                 <label for="image">Image</label>
-                @if($menuItem->image)
-                    <div style="margin-bottom: 1rem;">
-                        <img src="{{ asset('storage/' . $menuItem->image) }}" alt="{{ $menuItem->name }}" style="max-width: 200px; border-radius: var(--radius-md);">
-                        <p style="color: var(--text-muted); font-size: 13px; margin-top: 0.5rem;">Current image. Upload a new one to replace.</p>
-                    </div>
-                @endif
-                <input type="file" id="image" name="image" accept="image/*">
-                <small>Max 2MB, formats: JPG, PNG, GIF</small>
+                @include('partials.image-cropper', [
+                    'cropperId' => 'menuImageCropper',
+                    'inputId' => 'image',
+                    'inputName' => 'image',
+                    'imageUrl' => $menuItem->image ? asset('storage/' . $menuItem->image) : null,
+                    'alt' => $menuItem->name . ' image',
+                    'aspect' => '1 / 1',
+                    'maxWidth' => 1200,
+                    'filePrefix' => 'menu-item',
+                    'help' => 'Drag to position, pinch or scroll to zoom, then save.',
+                ])
+                <small>Max 2MB, formats: JPG, PNG, GIF. The cropped photo is saved when you click Update Menu Item.</small>
             </div>
 
             <div class="form-group">
