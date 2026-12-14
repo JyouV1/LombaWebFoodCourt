@@ -30,6 +30,9 @@ class DatabaseSeeder extends Seeder
             'location' => 'Jakarta',
             'address' => 'Jl. Sudirman No. 123, Jakarta Pusat',
             'description' => 'Premier food court in the heart of Jakarta',
+            'open_time' => '10:00',
+            'close_time' => '22:00',
+            'total_tables' => 24,
             'is_active' => true,
         ]);
 
@@ -38,6 +41,9 @@ class DatabaseSeeder extends Seeder
             'location' => 'Jogja',
             'address' => 'Jl. Malioboro No. 45, Yogyakarta',
             'description' => 'Traditional and modern cuisine in Yogyakarta',
+            'open_time' => '09:00',
+            'close_time' => '21:00',
+            'total_tables' => 18,
             'is_active' => true,
         ]);
 

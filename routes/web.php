@@ -100,12 +100,15 @@ Route::middleware(['auth', 'role:superadmin'])->prefix('superadmin')->name('supe
     Route::post('/foodcourts', [SuperadminController::class, 'foodcourtsStore'])->name('foodcourts.store');
     Route::get('/foodcourts/{id}/edit', [SuperadminController::class, 'foodcourtsEdit'])->name('foodcourts.edit');
     Route::put('/foodcourts/{id}', [SuperadminController::class, 'foodcourtsUpdate'])->name('foodcourts.update');
+    Route::patch('/foodcourts/{id}/toggle', [SuperadminController::class, 'foodcourtsToggle'])->name('foodcourts.toggle');
     Route::delete('/foodcourts/{id}', [SuperadminController::class, 'foodcourtsDestroy'])->name('foodcourts.destroy');
 
     // Landing Page Banners Management
+    Route::get('/banners', [SuperadminController::class, 'bannersIndex'])->name('banners.index');
     Route::get('/banners/create', [SuperadminController::class, 'bannersCreate'])->name('banners.create');
     Route::post('/banners', [SuperadminController::class, 'bannersStore'])->name('banners.store');
     Route::get('/banners/{id}/edit', [SuperadminController::class, 'bannersEdit'])->name('banners.edit');
     Route::put('/banners/{id}', [SuperadminController::class, 'bannersUpdate'])->name('banners.update');
+    Route::patch('/banners/{id}/toggle', [SuperadminController::class, 'bannersToggle'])->name('banners.toggle');
     Route::delete('/banners/{id}', [SuperadminController::class, 'bannersDestroy'])->name('banners.destroy');
 });

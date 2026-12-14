@@ -1,129 +1,177 @@
-@extends('layouts.dashboard')
+@extends('layouts.superadmin')
 
-@section('title', 'Superadmin Dashboard - Court Order')
-
-@section('sidebar-icon')
-    <img src="{{ asset('icons/Administrator.svg') }}" alt="Admin" width="20" height="20">
-@endsection
-
-@section('sidebar-nav')
-<a href="{{ route('superadmin.dashboard') }}" class="nav-item active">
-    <span class="nav-icon">
-        <img src="{{ asset('icons/Home.svg') }}" alt="Home" width="20" height="20">
-    </span>
-    <span>Home</span>
-</a>
-<a href="{{ route('superadmin.foodcourts.index') }}" class="nav-item">
-    <span class="nav-icon">
-        <img src="{{ asset('icons/Food-Court.svg') }}" alt="Foodcourts" width="20" height="20" style="filter: brightness(0) invert(1);">
-    </span>
-    <span>Foodcourts</span>
-</a>
-@endsection
+@section('title', 'System Dashboard - Superadmin')
+@section('page-title', 'System Dashboard')
+@section('breadcrumb', 'System Dashboard')
+@section('search-placeholder', 'Search food court activity...')
 
 @section('content')
-<div class="header">
-    <h1 class="header-title">System Dashboard</h1>
-    <div class="header-info">
-        <div class="user-info">
-            <div class="user-name">{{ Auth::user()->name }}</div>
-            <div class="user-role">System Administrator</div>
-        </div>
+<div class="sa-page-head">
+    <div>
+        <h2>Platform Overview</h2>
+        <p>Monitor food court performance, order volume, and revenue across the platform.</p>
+    </div>
+
+    <div class="sa-actions">
+        <a href="{{ route('superadmin.foodcourts.index') }}" class="sa-btn sa-btn-secondary">
+            <x-superadmin.icon name="Food-Court" :size="18" />
+            Manage Foodcourts
+        </a>
+        <a href="{{ route('superadmin.banners.index') }}" class="sa-btn sa-btn-primary">
+            <x-superadmin.icon name="photo" :size="18" />
+            Manage Banners
+        </a>
     </div>
 </div>
 
-@if(session('success'))
-<div class="alert alert-success">
-    {{ session('success') }}
-</div>
-@endif
+<div class="sa-kpi-grid">
+    <x-superadmin.stat-card
+        label="Total Food Courts"
+        :value="number_format($totalFoodcourts)"
+        icon="Food-Court"
+        tone="primary"
+        :meta="$totalFoodcourts . ' registered locations'"
+    />
 
-<div class="stats-grid">
-    <div class="stat-card">
-        <div class="stat-info">
-            <h3>{{ $totalFoodcourts }}</h3>
-            <p>Total Food Courts</p>
-        </div>
-        <div class="stat-icon stat-icon-primary">
-            <img src="{{ asset('icons/Food-Court.svg') }}" alt="Food Courts" width="24" height="24" style="filter: brightness(0) invert(1);">
-        </div>
-    </div>
+    <x-superadmin.stat-card
+        label="Total Restaurants / Tenants"
+        :value="number_format($totalRestaurants)"
+        icon="Restaurant"
+        tone="accent"
+        meta="Active tenants across all food courts"
+    />
 
-    <div class="stat-card">
-        <div class="stat-info">
-            <h3>{{ $totalOwners }}</h3>
-            <p>Food Court Owners</p>
-        </div>
-        <div class="stat-icon stat-icon-success">
-            <img src="{{ asset('icons/User-Account.svg') }}" alt="Owners" width="24" height="24">
-        </div>
-    </div>
+    <x-superadmin.stat-card
+        label="Total Platform Orders"
+        :value="number_format($totalOrders)"
+        icon="Order-List"
+        tone="primary"
+        :meta="number_format($todayOrders) . ' order(s) today'"
+    />
 
-    <div class="stat-card">
-        <div class="stat-info">
-            <h3>{{ $totalMerchants }}</h3>
-            <p>Total Merchants</p>
-        </div>
-        <div class="stat-icon stat-icon-info">
-            <img src="{{ asset('icons/Restaurant.svg') }}" alt="Merchants" width="24" height="24">
-        </div>
-    </div>
+    <x-superadmin.stat-card
+        label="Total Platform Revenue"
+        :value="'Rp ' . number_format($totalRevenue, 0, ',', '.')"
+        icon="Income"
+        tone="accent"
+        :meta="'Rp ' . number_format($todayRevenue, 0, ',', '.') . ' paid today'"
+    />
 </div>
 
-<div class="content-card">
-    <div class="card-header">
-        <h2 class="card-title">Landing Page Banners</h2>
-        <a href="{{ route('superadmin.banners.create') }}" class="btn btn-primary btn-sm">+ Add Banner</a>
-    </div>
+<div class="sa-dashboard-grid">
+    <div class="sa-card">
+        <div class="sa-card-header">
+            <div>
+                <h3 class="sa-card-title">Revenue &amp; Order Analytics</h3>
+                <p class="sa-card-subtitle">Last 7 days of platform activity</p>
+            </div>
+        </div>
 
-    @if($banners->count() > 0)
-    <div style="overflow-x: auto;">
-        <table class="table">
-            <thead>
-                <tr>
-                    <th>Banner</th>
-                    <th>Title</th>
-                    <th>Subtitle</th>
-                    <th>Order</th>
-                    <th>Status</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($banners as $banner)
-                <tr>
-                    <td>
-                        <div style="width: 140px; height: 64px; border-radius: 8px; overflow: hidden; background: var(--color-bg-tertiary);">
-                            <img src="{{ asset('storage/' . $banner->image) }}" alt="{{ $banner->title ?: 'Landing banner' }}" style="width: 100%; height: 100%; object-fit: cover;">
+        <div class="sa-card-body">
+            <div class="sa-chart-legend">
+                <span class="sa-legend-item">
+                    <span class="sa-legend-dot sa-legend-dot-primary"></span>
+                    Revenue (paid)
+                </span>
+                <span class="sa-legend-item">
+                    <span class="sa-legend-dot sa-legend-dot-accent"></span>
+                    Orders
+                </span>
+            </div>
+
+            <div class="sa-chart" role="img" aria-label="Revenue and order chart for the last seven days">
+                @foreach($analytics as $point)
+                    <div class="sa-chart-col">
+                        <div class="sa-chart-bars">
+                            <div
+                                class="sa-chart-bar sa-chart-bar-primary"
+                                style="height: {{ $point['revenue_height'] }}%;"
+                                title="{{ $point['date'] }} - Revenue: Rp {{ number_format($point['revenue'], 0, ',', '.') }}"
+                            ></div>
+                            <div
+                                class="sa-chart-bar sa-chart-bar-accent"
+                                style="height: {{ $point['orders_height'] }}%;"
+                                title="{{ $point['date'] }} - {{ $point['orders'] }} order(s)"
+                            ></div>
                         </div>
-                    </td>
-                    <td><strong>{{ $banner->title ?: 'Discover' }}</strong></td>
-                    <td>{{ $banner->subtitle ? Str::limit($banner->subtitle, 60) : '-' }}</td>
-                    <td>{{ $banner->sort_order }}</td>
-                    <td>
-                        <span class="badge {{ $banner->is_active ? 'badge-success' : 'badge-danger' }}">
-                            {{ $banner->is_active ? 'Active' : 'Inactive' }}
+                        <span class="sa-chart-label">
+                            {{ $point['label'] }}
+                            <span>{{ $point['date'] }}</span>
                         </span>
-                    </td>
-                    <td>
-                        <div style="display: flex; gap: 0.5rem;">
-                            <a href="{{ route('superadmin.banners.edit', $banner->id) }}" class="btn btn-primary btn-sm" title="Edit" aria-label="Edit banner" style="width: 32px; height: 32px; padding: 0;">
-                                <img src="{{ asset('icons/edit.svg') }}" alt="" width="16" height="16" style="width: 16px; height: 16px;" aria-hidden="true">
-                            </a>
-                            <form action="{{ route('superadmin.banners.destroy', $banner->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this banner?')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-danger btn-sm" title="Delete" aria-label="Delete banner" style="width: 32px; height: 32px; padding: 0;">X</button>
-                            </form>
-                        </div>
-                    </td>
-                </tr>
+                    </div>
                 @endforeach
-            </tbody>
-        </table>
+            </div>
+
+            <div class="sa-chart-summary">
+                <div class="sa-chart-summary-item">
+                    <span>7-day paid revenue</span>
+                    <strong>Rp {{ number_format($weeklyRevenue, 0, ',', '.') }}</strong>
+                </div>
+                <div class="sa-chart-summary-item">
+                    <span>7-day orders</span>
+                    <strong>{{ number_format($weeklyOrders) }}</strong>
+                </div>
+            </div>
+        </div>
     </div>
-    @else
-    <p style="text-align: center; color: #666; padding: 2rem;">No banners yet. <a href="{{ route('superadmin.banners.create') }}">Add your first banner</a></p>
-    @endif
+
+    <div class="sa-card">
+        <div class="sa-card-header">
+            <div>
+                <h3 class="sa-card-title">Recent Food Courts Activity</h3>
+                <p class="sa-card-subtitle">Latest food courts and their activity</p>
+            </div>
+            <a href="{{ route('superadmin.foodcourts.index') }}" class="sa-btn sa-btn-secondary sa-btn-sm">View all</a>
+        </div>
+
+        <div class="sa-card-body">
+            @if($recentFoodcourts->count() > 0)
+                <div class="sa-activity-list">
+                    @foreach($recentFoodcourts as $foodcourt)
+                        <div class="sa-activity-item" data-search-item>
+                            <span class="sa-activity-thumb">
+                                @if($foodcourt->banner_image)
+                                    <img src="{{ asset('storage/' . $foodcourt->banner_image) }}" alt="{{ $foodcourt->name }}">
+                                @else
+                                    <x-superadmin.icon name="Food-Court" :size="20" />
+                                @endif
+                            </span>
+
+                            <div class="sa-activity-body">
+                                <div class="sa-activity-top">
+                                    <div style="min-width: 0;">
+                                        <strong>{{ $foodcourt->name }}</strong>
+                                        <small>{{ $foodcourt->location }}</small>
+                                    </div>
+                                    <span class="sa-badge {{ $foodcourt->is_active ? 'is-active' : 'is-inactive' }}">
+                                        {{ $foodcourt->is_active ? 'Active' : 'Inactive' }}
+                                    </span>
+                                </div>
+
+                                <div class="sa-activity-meta">
+                                    <span>
+                                        <x-superadmin.icon name="Restaurant" :size="13" />
+                                        {{ $foodcourt->merchants_count }} tenants
+                                    </span>
+                                    <span>
+                                        <x-superadmin.icon name="Order-List" :size="13" />
+                                        {{ $foodcourt->orders_count }} orders
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <div class="sa-empty">
+                    <span class="sa-empty-icon">
+                        <x-superadmin.icon name="Food-Court" :size="24" />
+                    </span>
+                    <strong>No food court activity yet</strong>
+                    <p>New food courts and orders will appear here.</p>
+                </div>
+            @endif
+        </div>
+    </div>
 </div>
 @endsection
