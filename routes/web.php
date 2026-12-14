@@ -101,4 +101,11 @@ Route::middleware(['auth', 'role:superadmin'])->prefix('superadmin')->name('supe
     Route::get('/foodcourts/{id}/edit', [SuperadminController::class, 'foodcourtsEdit'])->name('foodcourts.edit');
     Route::put('/foodcourts/{id}', [SuperadminController::class, 'foodcourtsUpdate'])->name('foodcourts.update');
     Route::delete('/foodcourts/{id}', [SuperadminController::class, 'foodcourtsDestroy'])->name('foodcourts.destroy');
+
+    // Landing Page Banners Management
+    Route::get('/banners/create', [SuperadminController::class, 'bannersCreate'])->name('banners.create');
+    Route::post('/banners', [SuperadminController::class, 'bannersStore'])->name('banners.store');
+    Route::get('/banners/{id}/edit', [SuperadminController::class, 'bannersEdit'])->name('banners.edit');
+    Route::put('/banners/{id}', [SuperadminController::class, 'bannersUpdate'])->name('banners.update');
+    Route::delete('/banners/{id}', [SuperadminController::class, 'bannersDestroy'])->name('banners.destroy');
 });

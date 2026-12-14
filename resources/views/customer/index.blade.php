@@ -705,7 +705,7 @@
 @push('scripts')
 <script>
     // Discover Banner Carousel
-    const foodcourts = @json($foodcourts);
+    const banners = @json($banners);
     const track = document.getElementById('discoverTrack');
     const dotsContainer = document.getElementById('discoverDots');
 
@@ -716,28 +716,36 @@
         'linear-gradient(135deg, #004d6e 0%, var(--accent-cta) 60%, var(--neutral-slate) 100%)',
     ];
 
-    const slides = foodcourts.length > 0 ? foodcourts : [{ name: null, description: null, banner_image: null }];
+    const slides = banners.length > 0 ? banners : [{ image: null, title: null, subtitle: null }];
     let currentIndex = 0;
     let autoTimer = null;
 
+    const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;',
+    })[char]);
+
     // Build slides
-    slides.forEach((fc, i) => {
+    slides.forEach((banner, i) => {
         const slide = document.createElement('div');
         slide.className = 'discover-slide';
-        if (fc.banner_image) {
-            slide.style.backgroundImage = `url(/storage/${fc.banner_image})`;
+        if (banner.image) {
+            slide.style.backgroundImage = `url(/storage/${banner.image})`;
             slide.style.backgroundSize = 'cover';
             slide.style.backgroundPosition = 'center';
         } else {
             slide.style.background = gradients[i % gradients.length];
         }
 
-        const name = 'Discover';
-        const desc = fc.description || 'Jelajahi food court terdekat dan temukan makanan favorit Anda';
+        const title = escapeHtml(banner.title || 'Discover');
+        const desc = escapeHtml(banner.subtitle || 'Jelajahi food court terdekat dan temukan makanan favorit Anda');
 
         slide.innerHTML = `
             <div class="discover-content">
-                <h2 class="discover-title">${name}</h2>
+                <h2 class="discover-title">${title}</h2>
                 <p class="discover-subtitle">${desc}</p>
                 <a href="#foodcourt-list" class="discover-btn">Lihat Semua Food Court</a>
             </div>`;

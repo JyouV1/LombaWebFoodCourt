@@ -138,12 +138,12 @@
     }
 
     .landing-navbar__logo-flavor {
-        color: #34E4EA;
+        color: #00B4D8;
         transition: color var(--transition-fast);
     }
 
     .landing-navbar__logo-land {
-        color: #00B8F1;
+        color: #2EC4B6;
         transition: color var(--transition-fast);
     }
 
@@ -154,11 +154,11 @@
     }
 
     .landing-navbar--scrolled .landing-navbar__logo-flavor {
-        color: #0EB1D2;
+        color: #00B4D8;
     }
 
     .landing-navbar--scrolled .landing-navbar__logo-land {
-        color: #084C61;
+        color: #2EC4B6;
     }
 
     /* Responsive adjustments */

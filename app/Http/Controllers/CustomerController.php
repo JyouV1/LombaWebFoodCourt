@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Banner;
 use App\Models\Foodcourt;
 use App\Models\MenuItem;
 use App\Models\Merchant;
@@ -18,7 +19,12 @@ class CustomerController extends Controller
             ->with('merchants')
             ->get();
 
-        return view('customer.index', compact('foodcourts'));
+        $banners = Banner::where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get();
+
+        return view('customer.index', compact('foodcourts', 'banners'));
     }
 
     public function about()

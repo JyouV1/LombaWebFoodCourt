@@ -29,6 +29,12 @@
     </div>
 </div>
 
+@if(session('success'))
+<div class="alert alert-success">
+    {{ session('success') }}
+</div>
+@endif
+
 @if($errors->any())
 <div class="alert alert-error">
     <ul style="margin: 0; padding-left: 1.5rem;">
@@ -44,85 +50,129 @@
         <h2 class="card-title">Food Court Information</h2>
     </div>
 
-    <form action="{{ route('superadmin.foodcourts.update', $foodcourt->id) }}" method="POST" enctype="multipart/form-data">
+    <div class="card-body">
+        @if($foodcourt->banner_image)
+            <div style="margin-bottom: 1.5rem;">
+                <img src="{{ asset('storage/' . $foodcourt->banner_image) }}" alt="{{ $foodcourt->name }}" style="max-width: 100%; max-height: 240px; border-radius: 12px;">
+            </div>
+        @endif
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Food Court Name</label>
+                <p style="margin: 0; font-weight: 600;">{{ $foodcourt->name }}</p>
+            </div>
+
+            <div class="form-group">
+                <label>Location</label>
+                <p style="margin: 0;">{{ $foodcourt->location }}</p>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Full Address</label>
+            <p style="margin: 0;">{{ $foodcourt->address ?: '-' }}</p>
+        </div>
+
+        <div class="form-group">
+            <label>Description</label>
+            <p style="margin: 0;">{{ $foodcourt->description ?: '-' }}</p>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+            <label>Status</label>
+            <span class="badge {{ $foodcourt->is_active ? 'badge-success' : 'badge-danger' }}">
+                {{ $foodcourt->is_active ? 'Active' : 'Inactive' }}
+            </span>
+        </div>
+
+        <p style="color: #666; font-size: 0.9rem; margin: 1.5rem 0 0;">
+            Food court information is managed by the food court owner and can no longer be edited here.
+        </p>
+    </div>
+</div>
+
+<div class="content-card">
+    <div class="card-header">
+        <h2 class="card-title">Account Credentials</h2>
+    </div>
+
+    <form action="{{ route('superadmin.foodcourts.update', $foodcourt->id) }}" method="POST">
         @csrf
         @method('PUT')
-        
-        <div class="form-group">
-            <label for="name">Food Court Name *</label>
-            <input type="text" id="name" name="name" class="form-control" value="{{ old('name', $foodcourt->name) }}" required>
-        </div>
 
-        <div class="form-group">
-            <label for="location">Location *</label>
-            <input type="text" id="location" name="location" class="form-control" value="{{ old('location', $foodcourt->location) }}" required>
-            <small style="color: #666;">e.g., Jakarta, Jogja, Surabaya</small>
-        </div>
+        <h3 style="color: var(--color-primary); margin-bottom: 0.5rem;">Food Court Account</h3>
+        <p style="color: #666; margin-bottom: 1.5rem;">Update the login email and password for the food court account. Leave the password blank to keep the current one.</p>
 
-        <div class="form-group">
-            <label for="address">Full Address</label>
-            <textarea id="address" name="address" class="form-control">{{ old('address', $foodcourt->address) }}</textarea>
-        </div>
+        @forelse($foodcourt->owners as $owner)
+        <div style="padding: 1.25rem; margin-bottom: 1rem; background: var(--color-bg-tertiary); border-radius: var(--radius-lg);">
+            <p style="margin: 0 0 1rem; font-weight: 600;">{{ $owner->name }}</p>
 
-        <div class="form-group">
-            <label for="description">Description</label>
-            <textarea id="description" name="description" class="form-control">{{ old('description', $foodcourt->description) }}</textarea>
-        </div>
+            <div class="form-group">
+                <label for="owner-{{ $owner->id }}-email">Email *</label>
+                <input type="email" id="owner-{{ $owner->id }}-email" name="owners[{{ $owner->id }}][email]" class="form-control" value="{{ old("owners.{$owner->id}.email", $owner->email) }}" required>
+                @error("owners.{$owner->id}.email")
+                    <small style="color: var(--color-error);">{{ $message }}</small>
+                @enderror
+            </div>
 
-        <div class="form-group">
-            <label for="banner_image">Banner Image</label>
-            @if($foodcourt->banner_image)
-                <div style="margin-bottom: 1rem;">
-                    <img src="{{ asset('storage/' . $foodcourt->banner_image) }}" alt="{{ $foodcourt->name }}" style="max-width: 100%; max-height: 300px; border-radius: 12px;">
-                    <p style="color: #666; font-size: 0.9rem; margin-top: 0.5rem;">Current banner. Upload a new one to replace.</p>
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="owner-{{ $owner->id }}-password">New Password</label>
+                <input type="password" id="owner-{{ $owner->id }}-password" name="owners[{{ $owner->id }}][password]" class="form-control" minlength="8" autocomplete="new-password">
+                <small style="color: #666;">Leave blank to keep the current password. Minimum 8 characters.</small>
+                @error("owners.{$owner->id}.password")
+                    <small style="color: var(--color-error);">{{ $message }}</small>
+                @enderror
+            </div>
+        </div>
+        @empty
+            <p style="color: #666;">No food court account found.</p>
+        @endforelse
+
+        <hr style="margin: 2rem 0; border: none; border-top: 2px solid var(--color-light);">
+
+        <h3 style="color: var(--color-primary); margin-bottom: 0.5rem;">Restaurant Accounts</h3>
+        <p style="color: #666; margin-bottom: 1.5rem;">Update the login email and password for each restaurant sub user. Leave the password blank to keep the current one.</p>
+
+        @if($foodcourt->merchants->count() > 0)
+            @foreach($foodcourt->merchants as $merchant)
+            <div style="padding: 1.25rem; margin-bottom: 1rem; background: var(--color-bg-tertiary); border-radius: var(--radius-lg);">
+                <p style="margin: 0 0 1rem; font-weight: 600;">{{ $merchant->name }}</p>
+
+                @forelse($merchant->users as $user)
+                <div style="padding-bottom: 1rem; margin-bottom: 1rem; border-bottom: 1px solid var(--color-border-light);">
+                    <p style="margin: 0 0 0.75rem; color: var(--color-text-secondary);">{{ $user->name }}</p>
+
+                    <div class="form-group">
+                        <label for="merchant-user-{{ $user->id }}-email">Email *</label>
+                        <input type="email" id="merchant-user-{{ $user->id }}-email" name="merchant_users[{{ $user->id }}][email]" class="form-control" value="{{ old("merchant_users.{$user->id}.email", $user->email) }}" required>
+                        @error("merchant_users.{$user->id}.email")
+                            <small style="color: var(--color-error);">{{ $message }}</small>
+                        @enderror
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="merchant-user-{{ $user->id }}-password">New Password</label>
+                        <input type="password" id="merchant-user-{{ $user->id }}-password" name="merchant_users[{{ $user->id }}][password]" class="form-control" minlength="8" autocomplete="new-password">
+                        <small style="color: #666;">Leave blank to keep the current password. Minimum 8 characters.</small>
+                        @error("merchant_users.{$user->id}.password")
+                            <small style="color: var(--color-error);">{{ $message }}</small>
+                        @enderror
+                    </div>
                 </div>
-            @endif
-            <input type="file" id="banner_image" name="banner_image" class="form-control" accept="image/*">
-            <small style="color: #666;">Recommended size: 1200x400px. Max 2MB, formats: JPG, PNG, GIF</small>
-        </div>
-
-        <div class="form-group">
-            <label>
-                <input type="checkbox" name="is_active" value="1" {{ old('is_active', $foodcourt->is_active) ? 'checked' : '' }}>
-                Active (Visible to customers)
-            </label>
-        </div>
+                @empty
+                    <p style="margin: 0; color: #666;">No sub user account for this restaurant.</p>
+                @endforelse
+            </div>
+            @endforeach
+        @else
+            <p style="color: #666;">No restaurants registered in this food court yet.</p>
+        @endif
 
         <div style="display: flex; gap: 1rem; margin-top: 2rem;">
-            <button type="submit" class="btn btn-primary" style="flex: 1;">Update Food Court</button>
+            <button type="submit" class="btn btn-primary" style="flex: 1;">Update Accounts</button>
             <a href="{{ route('superadmin.foodcourts.index') }}" class="btn btn-secondary" style="flex: 1;">Cancel</a>
         </div>
     </form>
 </div>
-
-@if($foodcourt->owners->count() > 0)
-<div class="content-card">
-    <div class="card-header">
-        <h2 class="card-title">Food Court Owners</h2>
-    </div>
-
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Status</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach($foodcourt->owners as $owner)
-            <tr>
-                <td>{{ $owner->name }}</td>
-                <td>{{ $owner->email }}</td>
-                <td>
-                    <span class="badge {{ $owner->is_active ? 'badge-success' : 'badge-danger' }}">
-                        {{ $owner->is_active ? 'Active' : 'Inactive' }}
-                    </span>
-                </td>
-            </tr>
-            @endforeach
-        </tbody>
-    </table>
-</div>
-@endif
 @endsection

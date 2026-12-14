@@ -1,0 +1,91 @@
+@extends('layouts.dashboard')
+
+@section('title', 'Edit Landing Banner - Superadmin')
+
+@section('sidebar-icon')
+    <img src="{{ asset('icons/Administrator.svg') }}" alt="Admin" width="20" height="20">
+@endsection
+
+@section('sidebar-nav')
+<a href="{{ route('superadmin.dashboard') }}" class="nav-item active">
+    <span class="nav-icon">
+        <img src="{{ asset('icons/Home.svg') }}" alt="Home" width="20" height="20">
+    </span>
+    <span>Home</span>
+</a>
+<a href="{{ route('superadmin.foodcourts.index') }}" class="nav-item">
+    <span class="nav-icon">
+        <img src="{{ asset('icons/Food-Court.svg') }}" alt="Foodcourts" width="20" height="20" style="filter: brightness(0) invert(1);">
+    </span>
+    <span>Foodcourts</span>
+</a>
+@endsection
+
+@section('content')
+<div class="header">
+    <h1 class="header-title">Edit Landing Banner</h1>
+    <div class="header-info">
+        <a href="{{ route('superadmin.dashboard') }}" class="btn btn-secondary">← Back to Dashboard</a>
+    </div>
+</div>
+
+@if($errors->any())
+<div class="alert alert-error">
+    <ul style="margin: 0; padding-left: 1.5rem;">
+        @foreach($errors->all() as $error)
+            <li>{{ $error }}</li>
+        @endforeach
+    </ul>
+</div>
+@endif
+
+<div class="content-card">
+    <div class="card-header">
+        <h2 class="card-title">Banner Information</h2>
+    </div>
+
+    <form action="{{ route('superadmin.banners.update', $banner->id) }}" method="POST" enctype="multipart/form-data">
+        @csrf
+        @method('PUT')
+
+        <div class="form-group">
+            <label for="image">Banner Image</label>
+            <div style="margin-bottom: 1rem;">
+                <img src="{{ asset('storage/' . $banner->image) }}" alt="{{ $banner->title ?: 'Landing banner' }}" style="max-width: 100%; max-height: 300px; border-radius: 12px;">
+                <p style="color: #666; font-size: 0.9rem; margin-top: 0.5rem;">Current banner. Upload a new one to replace.</p>
+            </div>
+            <input type="file" id="image" name="image" class="form-control" accept="image/*">
+            <small style="color: #666;">Recommended size: 1920x800px. Max 4MB, formats: JPG, PNG, GIF, WEBP.</small>
+        </div>
+
+        <div class="form-group">
+            <label for="title">Title</label>
+            <input type="text" id="title" name="title" class="form-control" value="{{ old('title', $banner->title) }}" placeholder="Discover">
+            <small style="color: #666;">Leave blank to use "Discover".</small>
+        </div>
+
+        <div class="form-group">
+            <label for="subtitle">Subtitle</label>
+            <textarea id="subtitle" name="subtitle" class="form-control" rows="3" placeholder="Jelajahi food court terdekat dan temukan makanan favorit Anda">{{ old('subtitle', $banner->subtitle) }}</textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="sort_order">Display Order</label>
+            <input type="number" id="sort_order" name="sort_order" class="form-control" value="{{ old('sort_order', $banner->sort_order) }}" min="0">
+            <small style="color: #666;">Lower numbers appear first in the carousel.</small>
+        </div>
+
+        <div class="form-group">
+            <label>
+                <input type="checkbox" name="is_active" value="1" {{ old('is_active', $banner->is_active) ? 'checked' : '' }}>
+                Active (visible on the landing page)
+            </label>
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <button type="submit" class="btn btn-primary" style="flex: 1;">Update Banner</button>
+            <a href="{{ route('superadmin.dashboard') }}" class="btn btn-secondary" style="flex: 1;">Cancel</a>
+        </div>
+    </form>
+</div>
+@endsection
