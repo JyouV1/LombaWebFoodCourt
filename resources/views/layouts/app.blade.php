@@ -313,6 +313,34 @@
             color: var(--color-primary);
         }
 
+        /* Active order floating button */
+        .active-order-button {
+            position: fixed;
+            left: 20px;
+            bottom: 20px;
+            z-index: 90;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 18px;
+            border-radius: var(--radius-full);
+            background: var(--color-primary-medium);
+            color: var(--color-text-on-primary);
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: var(--shadow-lg);
+            transition: all var(--transition-fast);
+        }
+
+        .active-order-button[hidden] {
+            display: none;
+        }
+
+        .active-order-button:hover {
+            box-shadow: var(--shadow-xl);
+            transform: translateY(-2px);
+        }
+
         @media (max-width: 768px) {
             .footer-grid {
                 grid-template-columns: 1fr;
@@ -342,6 +370,39 @@
 </head>
 <body>
     @yield('content')
+
+    <a href="#" id="active-order-button" class="active-order-button" hidden>🧾 Status Pesanan</a>
+
+    <script>
+        // Floating shortcut back to the latest order while it is still in progress.
+        (function () {
+            const button = document.getElementById('active-order-button');
+            const orderNumber = localStorage.getItem('active_order_number');
+
+            if (!button || !orderNumber) {
+                return;
+            }
+
+            const orderUrl = '{{ url('/order') }}/' + encodeURIComponent(orderNumber);
+
+            if (window.location.pathname === new URL(orderUrl).pathname) {
+                return;
+            }
+
+            fetch(orderUrl + '/status')
+                .then(response => response.ok ? response.json() : { active: false })
+                .then(data => {
+                    if (!data.active) {
+                        localStorage.removeItem('active_order_number');
+                        return;
+                    }
+
+                    button.href = orderUrl;
+                    button.hidden = false;
+                })
+                .catch(() => {});
+        })();
+    </script>
 
     @stack('scripts')
 </body>

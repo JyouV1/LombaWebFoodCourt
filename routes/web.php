@@ -23,6 +23,7 @@ Route::get('/foodcourt/{foodcourtId}/merchant/{merchantId}', [CustomerController
 Route::get('/checkout', [CustomerController::class, 'checkout'])->name('customer.checkout');
 Route::post('/checkout', [CustomerController::class, 'processCheckout'])->name('customer.checkout.process');
 Route::get('/order/{orderNumber}', [CustomerController::class, 'trackOrder'])->name('customer.order.track');
+Route::get('/order/{orderNumber}/status', [CustomerController::class, 'orderStatus'])->name('customer.order.status');
 
 /*
 |--------------------------------------------------------------------------

@@ -604,7 +604,7 @@
 <section id="cara-memesan" class="features" aria-labelledby="features-title">
     <div class="container">
         <header class="section-header reveal">
-            <h2 id="how-it-works-title" class="section-title">Cara Menggunakan FlavorLand</h2>
+            <h2 id="how-it-works-title" class="section-title">Cara Pesan Menggunakan FlavorLand</h2>
             <p class="section-subtitle">Pesan makanan favorit Anda hanya dalam 5 langkah mudah</p>
         </header>
         <div class="steps-container">

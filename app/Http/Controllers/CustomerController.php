@@ -168,4 +168,14 @@ class CustomerController extends Controller
 
         return view('customer.track-order', compact('order'));
     }
+
+    public function orderStatus(string $orderNumber)
+    {
+        $order = Order::where('order_number', $orderNumber)->first();
+
+        $isActive = $order !== null
+            && $order->orderItems()->where('status', '!=', 'completed')->exists();
+
+        return response()->json(['active' => $isActive]);
+    }
 }

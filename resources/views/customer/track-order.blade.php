@@ -164,6 +164,24 @@
         margin-bottom: 0.5rem;
     }
 
+    .item-status-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        font-size: 0.9rem;
+        color: #666;
+        padding: 0.5rem 0;
+        border-top: 1px solid var(--color-white);
+    }
+
+    .item-status-row .status-badge {
+        margin-bottom: 0;
+        padding: 0.3rem 0.9rem;
+        font-size: 0.85rem;
+    }
+
     .action-buttons {
         display: flex;
         gap: 1rem;
@@ -254,28 +272,27 @@
                 @foreach($groupedItems as $merchantId => $items)
                     @php
                         $merchant = $items->first()->merchant;
-                        $status = $items->first()->status;
                     @endphp
                     
                     <div class="merchant-order-card">
                         <div class="merchant-name-header">{{ $merchant->name }}</div>
-                        <span class="status-badge status-{{ $status }}">
-                            @if($status == 'pending')
-                                ⏳ Waiting for confirmation
-                            @elseif($status == 'accepted')
-                                ✓ Order Accepted
-                            @elseif($status == 'processing')
-                                👨‍🍳 Being Prepared
-                            @elseif($status == 'completed')
-                                ✓ Ready to Serve
-                            @endif
-                        </span>
                         
-                        <div style="margin-top: 0.5rem; font-size: 0.9rem; color: #666;">
-                            @foreach($items as $item)
+                        @foreach($items as $item)
+                            <div class="item-status-row">
                                 <div>• {{ $item->menu_name }} ({{ $item->quantity }}x)</div>
-                            @endforeach
-                        </div>
+                                <span class="status-badge status-{{ $item->status }}">
+                                    @if($item->status == 'pending')
+                                        ⏳ Waiting for confirmation
+                                    @elseif($item->status == 'accepted')
+                                        ✓ Order Accepted
+                                    @elseif($item->status == 'processing')
+                                        👨‍🍳 Being Prepared
+                                    @elseif($item->status == 'completed')
+                                        ✓ Ready to Serve
+                                    @endif
+                                </span>
+                            </div>
+                        @endforeach
                     </div>
                 @endforeach
             </div>
@@ -293,6 +310,7 @@
     // Clear cart after successful order
     const foodcourtId = {{ $order->foodcourt_id }};
     localStorage.removeItem('cart_' + foodcourtId);
+    localStorage.setItem('active_order_number', '{{ $order->order_number }}');
     
     // Auto refresh every 10 seconds to update status
     setTimeout(() => {
