@@ -310,14 +310,30 @@
 
 @push('scripts')
 <script>
-    // Clear cart after successful order
+    // Clear the cart only on the redirect right after checkout, never on later status refreshes.
+    @if(session('success'))
     const foodcourtId = {{ $order->foodcourt_id }};
     localStorage.removeItem('cart_' + foodcourtId);
-    localStorage.setItem('active_order_number', '{{ $order->order_number }}');
-    
-    // Auto refresh every 10 seconds to update status
+    @endif
+
+    // Track every order still in progress, newest first.
+    const orderNumber = '{{ $order->order_number }}';
+    const activeOrderNumbers = JSON.parse(localStorage.getItem('active_order_numbers') || '[]')
+        .filter(number => number !== orderNumber);
+    activeOrderNumbers.unshift(orderNumber);
+    localStorage.setItem('active_order_numbers', JSON.stringify(activeOrderNumbers.slice(0, 20)));
+    localStorage.removeItem('active_order_number');
+
+    // Refresh status while the order is still in progress, then stop so an open tab cannot wipe a new cart.
     setTimeout(() => {
-        location.reload();
+        fetch('{{ route('customer.order.status', $order->order_number) }}')
+            .then(response => response.ok ? response.json() : { active: false })
+            .then(data => {
+                if (data.active) {
+                    location.reload();
+                }
+            })
+            .catch(() => {});
     }, 10000);
 </script>
 @endpush

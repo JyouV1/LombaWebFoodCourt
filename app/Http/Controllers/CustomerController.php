@@ -184,4 +184,36 @@ class CustomerController extends Controller
 
         return response()->json(['active' => $isActive]);
     }
+
+    /**
+     * Active orders for the floating "Status Pesanan" list, in the order the customer placed them.
+     */
+    public function activeOrders(Request $request)
+    {
+        $orderNumbers = array_slice(
+            array_values(array_filter(explode(',', (string) $request->query('numbers')))),
+            0,
+            20
+        );
+
+        $orders = Order::with(['orderItems:id,order_id,status', 'foodcourt:id,name'])
+            ->whereIn('order_number', $orderNumbers)
+            ->get()
+            ->keyBy('order_number');
+
+        $activeOrders = collect($orderNumbers)
+            ->map(fn (string $orderNumber) => $orders->get($orderNumber))
+            ->filter(fn (?Order $order) => $order !== null && $order->orderItems->contains('status', '!=', 'completed'))
+            ->map(fn (Order $order) => [
+                'order_number' => $order->order_number,
+                'foodcourt_name' => $order->foodcourt?->name,
+                'customer_name' => $order->customer_name,
+                'table_number' => $order->table_number,
+                'phone_number' => $order->phone_number,
+                'url' => route('customer.order.track', $order->order_number),
+            ])
+            ->values();
+
+        return response()->json(['orders' => $activeOrders]);
+    }
 }

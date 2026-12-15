@@ -313,7 +313,7 @@
             color: var(--color-primary);
         }
 
-        /* Active order floating button */
+        /* Active order floating button + list */
         .active-order-button {
             position: fixed;
             left: 2rem;
@@ -332,7 +332,8 @@
             transition: all var(--transition-fast);
         }
 
-        .active-order-button[hidden] {
+        .active-order-button[hidden],
+        .active-order-panel[hidden] {
             display: none;
         }
 
@@ -341,10 +342,100 @@
             transform: translateY(-2px);
         }
 
+        .active-order-panel {
+            position: fixed;
+            left: 2rem;
+            bottom: 5.5rem;
+            z-index: 91;
+            width: min(360px, calc(100vw - 2.5rem));
+            max-height: min(60vh, 480px);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 1rem;
+            background: var(--color-bg-secondary);
+            border: 1px solid var(--color-border-light);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .active-order-panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 14px;
+            color: var(--color-text-primary);
+        }
+
+        .active-order-close {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: var(--radius-full);
+            color: var(--color-text-muted);
+            font-size: 14px;
+            line-height: 1;
+        }
+
+        .active-order-close:hover {
+            background: var(--color-bg-tertiary);
+            color: var(--color-text-primary);
+        }
+
+        .active-order-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            overflow-y: auto;
+        }
+
+        .active-order-card {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            padding: 12px 14px;
+            background: var(--color-bg-tertiary);
+            border: 1px solid var(--color-border-light);
+            border-radius: var(--radius-md);
+            transition: all var(--transition-fast);
+        }
+
+        .active-order-card:hover {
+            background: #E0F4F9;
+            border-color: var(--color-primary-light);
+        }
+
+        .active-order-card-name {
+            font-weight: 600;
+            color: var(--color-text-primary);
+        }
+
+        .active-order-card-meta {
+            font-size: 13px;
+            color: var(--color-text-muted);
+        }
+
+        .active-order-card-foodcourt {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--color-primary-medium);
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
         @media (max-width: 600px) {
             .active-order-button {
                 left: 1.25rem;
                 bottom: 1.25rem;
+            }
+
+            .active-order-panel {
+                left: 1.25rem;
+                bottom: 4.75rem;
+                width: calc(100vw - 2.5rem);
             }
         }
 
@@ -378,39 +469,135 @@
 <body>
     @yield('content')
 
-    <a href="#" id="active-order-button" class="active-order-button" hidden><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-clipboard-text"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2" /><path d="M9 5a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2" /><path d="M9 12h6" /><path d="M9 16h6" /></svg> Status Pesanan</a>
-
-    <script>
-        // Floating shortcut back to the latest order while it is still in progress.
-        (function () {
-            const button = document.getElementById('active-order-button');
-            const orderNumber = localStorage.getItem('active_order_number');
-
-            if (!button || !orderNumber) {
-                return;
-            }
-
-            const orderUrl = '{{ url('/order') }}/' + encodeURIComponent(orderNumber);
-
-            if (window.location.pathname === new URL(orderUrl).pathname) {
-                return;
-            }
-
-            fetch(orderUrl + '/status')
-                .then(response => response.ok ? response.json() : { active: false })
-                .then(data => {
-                    if (!data.active) {
-                        localStorage.removeItem('active_order_number');
-                        return;
-                    }
-
-                    button.href = orderUrl;
-                    button.hidden = false;
-                })
-                .catch(() => {});
-        })();
-    </script>
+    @unless (request()->routeIs('login'))
+    <button type="button" id="active-order-button" class="active-order-button" aria-expanded="false" aria-controls="active-order-panel" hidden><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-clipboard-text"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2" /><path d="M9 5a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2" /><path d="M9 12h6" /><path d="M9 16h6" /></svg> Status Pesanan</button>
+    <div id="active-order-panel" class="active-order-panel" role="region" aria-label="Daftar pesanan aktif" hidden>
+        <div class="active-order-panel-header">
+            <strong>Pesanan Aktif</strong>
+            <button type="button" id="active-order-close" class="active-order-close" aria-label="Tutup daftar pesanan">✕</button>
+        </div>
+        <div id="active-order-list" class="active-order-list"></div>
+    </div>
+    @endunless
 
     @stack('scripts')
+
+    <script>
+        // Floating shortcut listing every order still in progress.
+        (function () {
+            const button = document.getElementById('active-order-button');
+            const panel = document.getElementById('active-order-panel');
+            const list = document.getElementById('active-order-list');
+            const closeButton = document.getElementById('active-order-close');
+            const storageKey = 'active_order_numbers';
+
+            if (!button || !panel || !list) {
+                return;
+            }
+
+            // Older builds stored a single order number; fold it into the list.
+            const legacyOrderNumber = localStorage.getItem('active_order_number');
+            const storedOrderNumbers = JSON.parse(localStorage.getItem(storageKey) || '[]');
+            const orderNumbers = [...new Set([
+                ...(Array.isArray(storedOrderNumbers) ? storedOrderNumbers : []),
+                ...(legacyOrderNumber ? [legacyOrderNumber] : []),
+            ])];
+            localStorage.removeItem('active_order_number');
+            localStorage.setItem(storageKey, JSON.stringify(orderNumbers));
+
+            if (!orderNumbers.length) {
+                return;
+            }
+
+            const setOpen = (open) => {
+                panel.hidden = !open;
+                button.setAttribute('aria-expanded', String(open));
+            };
+
+            const renderOrders = (orders) => {
+                list.replaceChildren();
+
+                orders.forEach(order => {
+                    const card = document.createElement('a');
+                    card.className = 'active-order-card';
+                    card.href = order.url;
+
+                    const foodcourt = document.createElement('span');
+                    foodcourt.className = 'active-order-card-foodcourt';
+                    foodcourt.textContent = order.foodcourt_name || 'Foodcourt';
+
+                    const name = document.createElement('span');
+                    name.className = 'active-order-card-name';
+                    name.textContent = order.customer_name;
+
+                    const meta = document.createElement('span');
+                    meta.className = 'active-order-card-meta';
+                    meta.textContent = `Meja ${order.table_number} · ${order.phone_number}`;
+
+                    card.append(foodcourt, name, meta);
+                    list.append(card);
+                });
+            };
+
+            const loadOrders = () => {
+                const numbers = JSON.parse(localStorage.getItem(storageKey) || '[]');
+
+                if (!numbers.length) {
+                    button.hidden = true;
+                    setOpen(false);
+                    return Promise.resolve([]);
+                }
+
+                return fetch('{{ route('customer.orders.status') }}?numbers=' + encodeURIComponent(numbers.join(',')))
+                    .then(response => response.ok ? response.json() : { orders: [] })
+                    .then(data => {
+                        const orders = Array.isArray(data.orders) ? data.orders : [];
+                        const activeNumbers = orders.map(order => order.order_number);
+
+                        // Merge: keep numbers added after fetch started (not in original `numbers`),
+                        // then the active numbers in the order they were requested.
+                        const current = JSON.parse(localStorage.getItem(storageKey) || '[]');
+                        const requestedSet = new Set(numbers);
+                        const newlyAdded = current.filter(n => !requestedSet.has(n));
+                        const merged = [...newlyAdded, ...activeNumbers];
+
+                        if (merged.length) {
+                            localStorage.setItem(storageKey, JSON.stringify(merged.slice(0, 20)));
+                        } else {
+                            localStorage.removeItem(storageKey);
+                        }
+
+                        renderOrders(orders);
+                        button.hidden = orders.length === 0;
+
+                        if (!orders.length) {
+                            setOpen(false);
+                        }
+
+                        return orders;
+                    })
+                    .catch(() => []);
+            };
+
+            button.addEventListener('click', () => {
+                if (!panel.hidden) {
+                    setOpen(false);
+                    return;
+                }
+
+                loadOrders().then(orders => setOpen(orders.length > 0));
+            });
+
+            closeButton.addEventListener('click', () => setOpen(false));
+
+            document.addEventListener('keydown', event => {
+                if (event.key === 'Escape') {
+                    setOpen(false);
+                }
+            });
+
+            loadOrders();
+        })();
+    </script>
 </body>
 </html>

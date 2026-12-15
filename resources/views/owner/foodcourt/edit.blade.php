@@ -276,23 +276,6 @@
             </div>
         </div>
 
-        <div class="sa-card">
-            <div class="sa-card-body">
-                <div class="fc-section-title" style="margin-bottom: 12px;">
-                    <span class="fc-section-icon">
-                        <x-foodcourt.icon name="Password" :size="19" />
-                    </span>
-                    <div>
-                        <h3>Account Security</h3>
-                        <p>Keep your admin account protected.</p>
-                    </div>
-                </div>
-                <a href="{{ route('owner.account.password.edit') }}" class="sa-btn sa-btn-secondary" style="width: 100%;">
-                    <x-foodcourt.icon name="Password" :size="16" />
-                    Change Password
-                </a>
-            </div>
-        </div>
     </div>
 </div>
 @endsection

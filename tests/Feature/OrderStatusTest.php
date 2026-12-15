@@ -60,3 +60,81 @@ test('unknown order number is reported as not active', function () {
         ->assertOk()
         ->assertJson(['active' => false]);
 });
+
+test('active orders endpoint lists only in-progress orders in the requested order', function () {
+    $foodcourt = Foodcourt::create(['name' => 'FlavorLand', 'location' => 'Jakarta']);
+    $merchant = Merchant::create(['foodcourt_id' => $foodcourt->id, 'name' => 'Gerai']);
+    $menuItem = MenuItem::create(['merchant_id' => $merchant->id, 'name' => 'Nasi Goreng', 'price' => 20000]);
+
+    $pending = Order::create([
+        'foodcourt_id' => $foodcourt->id,
+        'customer_name' => 'Budi',
+        'table_number' => '12',
+        'phone_number' => '08123456789',
+        'total_amount' => 20000,
+    ]);
+    OrderItem::create([
+        'order_id' => $pending->id,
+        'merchant_id' => $merchant->id,
+        'menu_item_id' => $menuItem->id,
+        'menu_name' => $menuItem->name,
+        'price' => $menuItem->price,
+        'quantity' => 1,
+        'subtotal' => $menuItem->price,
+        'status' => 'pending',
+    ]);
+
+    $completed = Order::create([
+        'foodcourt_id' => $foodcourt->id,
+        'customer_name' => 'Budi',
+        'table_number' => '13',
+        'phone_number' => '08123456789',
+        'total_amount' => 20000,
+    ]);
+    OrderItem::create([
+        'order_id' => $completed->id,
+        'merchant_id' => $merchant->id,
+        'menu_item_id' => $menuItem->id,
+        'menu_name' => $menuItem->name,
+        'price' => $menuItem->price,
+        'quantity' => 1,
+        'subtotal' => $menuItem->price,
+        'status' => 'completed',
+    ]);
+
+    $processing = Order::create([
+        'foodcourt_id' => $foodcourt->id,
+        'customer_name' => 'Budi',
+        'table_number' => '14',
+        'phone_number' => '08123456789',
+        'total_amount' => 20000,
+    ]);
+    OrderItem::create([
+        'order_id' => $processing->id,
+        'merchant_id' => $merchant->id,
+        'menu_item_id' => $menuItem->id,
+        'menu_name' => $menuItem->name,
+        'price' => $menuItem->price,
+        'quantity' => 1,
+        'subtotal' => $menuItem->price,
+        'status' => 'processing',
+    ]);
+
+    $this->getJson(route('customer.orders.status', [
+        'numbers' => implode(',', [
+            $pending->order_number,
+            $completed->order_number,
+            'ORD-UNKNOWN',
+            $processing->order_number,
+        ]),
+    ]))
+        ->assertOk()
+        ->assertJsonCount(2, 'orders')
+        ->assertJsonPath('orders.0.order_number', $pending->order_number)
+        ->assertJsonPath('orders.0.foodcourt_name', 'FlavorLand')
+        ->assertJsonPath('orders.0.customer_name', 'Budi')
+        ->assertJsonPath('orders.0.table_number', '12')
+        ->assertJsonPath('orders.0.phone_number', '08123456789')
+        ->assertJsonPath('orders.1.order_number', $processing->order_number)
+        ->assertJsonPath('orders.1.foodcourt_name', 'FlavorLand');
+});
