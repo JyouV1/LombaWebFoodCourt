@@ -41,20 +41,13 @@ function makeOrder(string ...$itemStatuses): Order
     return $order;
 }
 
-<<<<<<< HEAD
 test('merchant bulk status advances only items in the expected state', function () {
     $order = makeOrder('pending', 'accepted');
     $merchant = Merchant::first();
-=======
-test('merchant status updates keep the order status in sync with its items', function () {
-    $order = makeOrder('pending', 'pending');
-    $items = $order->orderItems()->orderBy('id')->get();
->>>>>>> 33d8db0f4bac48f4e4237911321105f869f458e2
 
     $user = User::create([
         'name' => 'Manager',
         'email' => 'manager@example.com',
-<<<<<<< HEAD
         'password' => Hash::make('password'),
         'role' => 'merchant',
         'merchant_id' => $merchant->id,
@@ -66,6 +59,31 @@ test('merchant status updates keep the order status in sync with its items', fun
 
     expect($order->orderItems()->where('status', 'accepted')->count())->toBe(2)
         ->and($order->orderItems()->where('status', 'pending')->count())->toBe(0);
+});
+
+test('merchant status updates keep the order status in sync with its items', function () {
+    $order = makeOrder('pending', 'pending');
+    $items = $order->orderItems()->orderBy('id')->get();
+
+    $user = User::create([
+        'name' => 'Manager',
+        'email' => 'manager@example.com',
+        'password' => 'password',
+        'role' => 'merchant',
+        'merchant_id' => $items->first()->merchant_id,
+    ]);
+
+    $this->actingAs($user)
+        ->patch(route('merchant.orders.update-status', $items[0]->id), ['status' => 'completed'])
+        ->assertRedirect();
+
+    expect($order->fresh()->order_status)->toBe('pending');
+
+    $this->actingAs($user)
+        ->patch(route('merchant.orders.update-status', $items[1]->id), ['status' => 'completed'])
+        ->assertRedirect();
+
+    expect($order->fresh()->order_status)->toBe('completed');
 });
 
 test('cancelled order appears in the cancelled tab only', function () {
@@ -90,24 +108,6 @@ test('cancelled order appears in the cancelled tab only', function () {
         ->get(route('merchant.orders', ['status' => 'pending']))
         ->assertOk()
         ->assertDontSee($order->order_number);
-=======
-        'password' => 'password',
-        'role' => 'merchant',
-        'merchant_id' => $items->first()->merchant_id,
-    ]);
-
-    $this->actingAs($user)
-        ->patch(route('merchant.orders.update-status', $items[0]->id), ['status' => 'completed'])
-        ->assertRedirect();
-
-    expect($order->fresh()->order_status)->toBe('pending');
-
-    $this->actingAs($user)
-        ->patch(route('merchant.orders.update-status', $items[1]->id), ['status' => 'completed'])
-        ->assertRedirect();
-
-    expect($order->fresh()->order_status)->toBe('completed');
->>>>>>> 33d8db0f4bac48f4e4237911321105f869f458e2
 });
 
 test('order is still active while any item is not completed', function () {

@@ -116,6 +116,12 @@ class MerchantController extends Controller
 
         $query->update(['status' => $validated['status']]);
 
+        // Sync order status after bulk update
+        $order = Order::find($orderId);
+        if ($order) {
+            $order->syncOrderStatus();
+        }
+
         return back()->with('success', 'Order status updated successfully!');
     }
 
