@@ -17,13 +17,6 @@
         <h2>Food Court Overview</h2>
         <p>Your public-facing identity, operating capacity, and tenant performance in one place.</p>
     </div>
-
-    <div class="sa-actions">
-        <a href="{{ route('owner.foodcourt.edit') }}" class="sa-btn sa-btn-primary">
-            <x-foodcourt.icon name="edit" :size="18" />
-            Edit Food Court Details
-        </a>
-    </div>
 </div>
 
 <section class="fc-hero" data-search-item>
@@ -87,17 +80,6 @@
                     <strong>{{ number_format($activeStalls) }} active of {{ number_format($totalStalls) }}</strong>
                 </span>
             </div>
-        </div>
-
-        <div class="fc-hero-actions">
-            <a href="{{ route('owner.foodcourt.edit') }}" class="sa-btn sa-btn-secondary">
-                <x-foodcourt.icon name="edit" :size="16" />
-                Update details
-            </a>
-            <a href="{{ route('owner.stalls.index') }}" class="sa-btn sa-btn-ghost">
-                Browse food stalls
-                <span aria-hidden="true">&rarr;</span>
-            </a>
         </div>
     </div>
 </section>
@@ -211,29 +193,6 @@
                     <p>Add your first tenant to start monitoring performance.</p>
                 </div>
             @endif
-        </div>
-    </div>
-
-    <div class="fc-shortcut-card" data-search-item>
-        <div class="fc-shortcut-main">
-            <span class="fc-shortcut-icon">
-                <x-foodcourt.icon name="edit" :size="22" />
-            </span>
-            <span>
-                <strong>Keep your food court details current</strong>
-                <p>Update your cover photo, address, operating hours, and table capacity from Settings.</p>
-            </span>
-        </div>
-
-        <div class="fc-shortcut-actions">
-            <a href="{{ route('owner.merchants.index') }}" class="sa-btn sa-btn-secondary">
-                <x-foodcourt.icon name="Restaurant" :size="16" />
-                Manage stalls
-            </a>
-            <a href="{{ route('owner.foodcourt.edit') }}" class="sa-btn sa-btn-primary">
-                <x-foodcourt.icon name="edit" :size="16" />
-                Edit food court information
-            </a>
         </div>
     </div>
 </div>

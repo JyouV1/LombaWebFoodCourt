@@ -314,30 +314,10 @@ class OwnerController extends Controller
         }
 
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
-            'is_active' => 'nullable|boolean',
             'user_name' => 'required|string|max:255',
             'user_email' => ['required', 'email', $emailRule],
             'user_password' => [$manager ? 'nullable' : 'required', 'string', 'min:8'],
         ]);
-
-        $merchantData = [
-            'name' => $validated['name'],
-            'description' => $validated['description'] ?? null,
-            'is_active' => $request->boolean('is_active'),
-        ];
-
-        if ($request->hasFile('logo')) {
-            if ($merchant->logo) {
-                Storage::disk('public')->delete($merchant->logo);
-            }
-
-            $merchantData['logo'] = $request->file('logo')->store('merchants', 'public');
-        }
-
-        $merchant->update($merchantData);
 
         if ($manager) {
             $manager->name = $validated['user_name'];

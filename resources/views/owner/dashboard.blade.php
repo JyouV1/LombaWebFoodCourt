@@ -11,17 +11,6 @@
         <h2>Food Court Operations</h2>
         <p>Monitor revenue, live orders, stall activity, and table availability for {{ $foodcourt->name }}.</p>
     </div>
-
-    <div class="sa-actions">
-        <a href="{{ route('owner.overview') }}" class="sa-btn sa-btn-secondary">
-            <x-foodcourt.icon name="Food-Court" :size="18" />
-            Food Court Overview
-        </a>
-        <a href="{{ route('owner.merchants.index', ['create' => 1]) }}" class="sa-btn sa-btn-primary">
-            <x-foodcourt.icon name="Restaurant" :size="18" />
-            + Add New Food Stall
-        </a>
-    </div>
 </div>
 
 <div class="sa-kpi-grid">

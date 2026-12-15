@@ -11,13 +11,6 @@
         <h2>Change Password</h2>
         <p>Update the sign-in password for your Food Court Admin account.</p>
     </div>
-
-    <div class="sa-actions">
-        <a href="{{ route('owner.foodcourt.edit') }}" class="sa-btn sa-btn-secondary">
-            <x-foodcourt.icon name="Back-Button" :size="17" />
-            Back to Food Court Information
-        </a>
-    </div>
 </div>
 
 <div class="fc-password-wrap">
@@ -117,35 +110,6 @@
                     <a href="{{ route('owner.foodcourt.edit') }}" class="sa-btn sa-btn-secondary">Cancel</a>
                 </div>
             </form>
-        </div>
-    </div>
-
-    <div class="sa-card" style="margin-top: 22px;">
-        <div class="sa-card-body">
-            <div class="fc-section-title" style="margin-bottom: 12px;">
-                <span class="fc-section-icon">
-                    <x-foodcourt.icon name="Administrator" :size="19" />
-                </span>
-                <div>
-                    <h3>Password safety tips</h3>
-                    <p>Simple habits that keep your food court dashboard secure.</p>
-                </div>
-            </div>
-
-            <div class="fc-check-list">
-                <div class="fc-check-item">
-                    <x-foodcourt.icon name="Password" :size="15" />
-                    <span>Use a unique password that is not shared with other accounts.</span>
-                </div>
-                <div class="fc-check-item">
-                    <x-foodcourt.icon name="Password" :size="15" />
-                    <span>Sign out after using a shared or public device.</span>
-                </div>
-                <div class="fc-check-item">
-                    <x-foodcourt.icon name="Password" :size="15" />
-                    <span>Change the initial password provided by the platform administrator.</span>
-                </div>
-            </div>
         </div>
     </div>
 </div>

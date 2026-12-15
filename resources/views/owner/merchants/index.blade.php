@@ -21,17 +21,6 @@
         <h2>Food Stall Management</h2>
         <p>Add, update, and monitor all food stalls operating inside {{ $foodcourt->name }}.</p>
     </div>
-
-    <div class="sa-actions">
-        <a href="{{ route('owner.stalls.index') }}" class="sa-btn sa-btn-secondary">
-            <x-foodcourt.icon name="Order-List" :size="18" />
-            Stall Directory
-        </a>
-        <a href="{{ route('owner.merchants.index', ['create' => 1]) }}" class="sa-btn sa-btn-primary">
-            <x-foodcourt.icon name="Restaurant" :size="18" />
-            + Add New Food Stall
-        </a>
-    </div>
 </div>
 
 <div class="fc-summary">
@@ -61,7 +50,7 @@
 </div>
 
 <div class="sa-card fc-filter-card">
-    <form method="GET" action="{{ route('owner.merchants.index') }}" class="fc-filter-form">
+    <form method="GET" action="{{ route('owner.merchants.index') }}" class="fc-filter-form" id="fcStallFilterForm">
         @if($status !== 'all')
             <input type="hidden" name="status" value="{{ $status }}">
         @endif
@@ -88,14 +77,12 @@
 
         <div class="fc-status-pills" aria-label="Filter by status">
             <span class="fc-filter-label">Status</span>
-            <a href="{{ $statusUrl('all') }}" class="fc-pill {{ $status === 'all' ? 'is-active' : '' }}">All</a>
-            <a href="{{ $statusUrl('active') }}" class="fc-pill {{ $status === 'active' ? 'is-active' : '' }}">Active</a>
-            <a href="{{ $statusUrl('inactive') }}" class="fc-pill {{ $status === 'inactive' ? 'is-active' : '' }}">Inactive</a>
+            <a href="{{ $statusUrl('all') }}" class="fc-pill {{ $status === 'all' ? 'is-active' : '' }}" data-status="all">All</a>
+            <a href="{{ $statusUrl('active') }}" class="fc-pill {{ $status === 'active' ? 'is-active' : '' }}" data-status="active">Active</a>
+            <a href="{{ $statusUrl('inactive') }}" class="fc-pill {{ $status === 'inactive' ? 'is-active' : '' }}" data-status="inactive">Inactive</a>
         </div>
 
         <div class="fc-filter-actions">
-            <button type="submit" class="sa-btn sa-btn-secondary">Apply</button>
-            <a href="{{ route('owner.merchants.index') }}" class="sa-btn sa-btn-ghost">Reset</a>
             <a href="{{ route('owner.merchants.index', ['create' => 1]) }}" class="sa-btn sa-btn-primary">
                 <x-foodcourt.icon name="Restaurant" :size="17" />
                 + Add New Food Stall
@@ -112,12 +99,12 @@
         </div>
         <span class="fc-result-chip">
             <x-foodcourt.icon name="Restaurant" :size="14" />
-            {{ $stalls->count() }} result{{ $stalls->count() === 1 ? '' : 's' }}
+            <span id="fcStallResultCount">{{ $stalls->count() }} result{{ $stalls->count() === 1 ? '' : 's' }}</span>
         </span>
     </div>
 
     @if($stalls->count() > 0)
-        <div class="sa-table-wrap">
+        <div class="sa-table-wrap" id="fcStallTableWrap">
             <table class="sa-table fc-table">
                 <thead>
                     <tr>
@@ -129,14 +116,14 @@
                         <th>Actions</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody id="fcStallTableBody">
                     @foreach($stalls as $stall)
                         @php
                             $manager = $stall->users->sortBy('id')->first();
                             $todayOrders = (int) $todayOrdersByMerchant->get($stall->id, 0);
                         @endphp
 
-                        <tr data-search-item>
+                        <tr data-search-item data-search-text="{{ \Illuminate\Support\Str::lower($stall->name . ' ' . $stall->description) }}">
                             <td>
                                 <div class="fc-info">
                                     <span class="fc-thumb">
@@ -233,6 +220,14 @@
                 </tbody>
             </table>
         </div>
+
+        <div class="sa-empty" id="fcStallNoResults" hidden>
+            <span class="sa-empty-icon">
+                <x-foodcourt.icon name="Restaurant" :size="26" />
+            </span>
+            <strong>No food stalls found</strong>
+            <p>No food stalls match your search. Try a different keyword.</p>
+        </div>
     @else
         <div class="sa-empty">
             <span class="sa-empty-icon">
@@ -277,85 +272,83 @@
 
                 <div class="fc-drawer-title">
                     <h2 id="fcDrawerTitle">{{ $isEditing ? 'Edit Food Stall' : 'Add New Food Stall' }}</h2>
-                    <p>{{ $isEditing ? 'Update the stall identity, status, and manager account.' : 'Register a new tenant and its manager login account.' }}</p>
+                    <p>{{ $isEditing ? 'Update the stall manager account.' : 'Register a new tenant and its manager login account.' }}</p>
                 </div>
 
                 <a href="{{ $closeDrawerUrl }}" class="fc-drawer-close" aria-label="Close panel">&times;</a>
             </header>
 
             <div class="fc-drawer-body">
-                <section class="fc-form-section">
-                    <div class="fc-section-title">
-                        <span class="fc-section-icon">
-                            <x-foodcourt.icon name="photo" :size="19" />
-                        </span>
-                        <div>
-                            <h3>Stall Identity &amp; Photo</h3>
-                            <p>Use a clear stall name and an appetizing thumbnail for customers.</p>
-                        </div>
-                    </div>
-
-                    <label class="fc-upload" for="fcLogoInput">
-                        <span class="fc-upload-preview" id="fcLogoPreview">
-                            @if($isEditing && $drawerStall->logo)
-                                <img src="{{ asset('storage/' . $drawerStall->logo) }}" alt="{{ $drawerStall->name }}">
-                            @else
-                                <x-foodcourt.icon name="photo" :size="28" />
-                            @endif
-                        </span>
-                        <span class="fc-upload-copy">
-                            <strong>Upload stall photo</strong>
-                            <small>JPG, PNG, GIF, or WEBP. Maximum 2MB. Recommended square or landscape image.</small>
-                        </span>
-                        <input type="file" id="fcLogoInput" name="logo" accept="image/*" hidden>
-                    </label>
-
-                    <div class="fc-form-grid" style="margin-top: 18px;">
-                        <div class="sa-field">
-                            <label for="fcStallName">Stall Name <span class="fc-required">*</span></label>
-                            <div class="fc-input-icon">
-                                <x-foodcourt.icon name="Restaurant" :size="17" />
-                                <input
-                                    type="text"
-                                    id="fcStallName"
-                                    name="name"
-                                    class="sa-input"
-                                    value="{{ old('name', $drawerStall?->name) }}"
-                                    placeholder="e.g., KFC"
-                                    required
-                                >
+                @if(! $isEditing)
+                    <section class="fc-form-section">
+                        <div class="fc-section-title">
+                            <span class="fc-section-icon">
+                                <x-foodcourt.icon name="photo" :size="19" />
+                            </span>
+                            <div>
+                                <h3>Stall Identity &amp; Photo</h3>
+                                <p>Use a clear stall name and an appetizing thumbnail for customers.</p>
                             </div>
-                            @error('name')
-                                <span class="fc-field-error">{{ $message }}</span>
-                            @enderror
                         </div>
 
-                        <div class="sa-field">
-                            <label for="fcStallDescription">Description</label>
-                            <textarea
-                                id="fcStallDescription"
-                                name="description"
-                                class="sa-textarea fc-textarea-sm"
-                                placeholder="Short description of the stall's menu or specialty..."
-                            >{{ old('description', $drawerStall?->description) }}</textarea>
-                            @error('description')
-                                <span class="fc-field-error">{{ $message }}</span>
-                            @enderror
-                        </div>
-                    </div>
+                        <label class="fc-upload" for="fcLogoInput">
+                            <span class="fc-upload-preview" id="fcLogoPreview">
+                                <x-foodcourt.icon name="photo" :size="28" />
+                            </span>
+                            <span class="fc-upload-copy">
+                                <strong>Upload stall photo</strong>
+                                <small>JPG, PNG, GIF, or WEBP. Maximum 2MB. Recommended square or landscape image.</small>
+                            </span>
+                            <input type="file" id="fcLogoInput" name="logo" accept="image/*" hidden>
+                        </label>
 
-                    <label class="sa-checkbox-row fc-active-check" for="fcStallActive">
-                        <input type="hidden" name="is_active" value="0">
-                        <input
-                            type="checkbox"
-                            id="fcStallActive"
-                            name="is_active"
-                            value="1"
-                            @checked(old('is_active', $drawerStall?->is_active ?? true))
-                        >
-                        Show this food stall as active and open for orders
-                    </label>
-                </section>
+                        <div class="fc-form-grid" style="margin-top: 18px;">
+                            <div class="sa-field">
+                                <label for="fcStallName">Stall Name <span class="fc-required">*</span></label>
+                                <div class="fc-input-icon">
+                                    <x-foodcourt.icon name="Restaurant" :size="17" />
+                                    <input
+                                        type="text"
+                                        id="fcStallName"
+                                        name="name"
+                                        class="sa-input"
+                                        value="{{ old('name', $drawerStall?->name) }}"
+                                        placeholder="e.g., KFC"
+                                        required
+                                    >
+                                </div>
+                                @error('name')
+                                    <span class="fc-field-error">{{ $message }}</span>
+                                @enderror
+                            </div>
+
+                            <div class="sa-field">
+                                <label for="fcStallDescription">Description</label>
+                                <textarea
+                                    id="fcStallDescription"
+                                    name="description"
+                                    class="sa-textarea fc-textarea-sm"
+                                    placeholder="Short description of the stall's menu or specialty..."
+                                >{{ old('description', $drawerStall?->description) }}</textarea>
+                                @error('description')
+                                    <span class="fc-field-error">{{ $message }}</span>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <label class="sa-checkbox-row fc-active-check" for="fcStallActive">
+                            <input type="hidden" name="is_active" value="0">
+                            <input
+                                type="checkbox"
+                                id="fcStallActive"
+                                name="is_active"
+                                value="1"
+                                @checked(old('is_active', $drawerStall?->is_active ?? true))
+                            >
+                            Show this food stall as active and open for orders
+                        </label>
+                    </section>
+                @endif
 
                 <section class="fc-form-section">
                     <div class="fc-section-title">
@@ -442,7 +435,7 @@
                 <a href="{{ $closeDrawerUrl }}" class="sa-btn fc-btn-cancel">Cancel</a>
                 <button type="submit" class="sa-btn sa-btn-primary">
                     <x-foodcourt.icon name="Restaurant" :size="17" />
-                    Save Food Stall
+                    {{ $isEditing ? 'Save Manager Account' : 'Save Food Stall' }}
                 </button>
             </footer>
         </form>
@@ -452,6 +445,69 @@
 
 @push('scripts')
 <script>
+    (() => {
+        const filterForm = document.getElementById('fcStallFilterForm');
+        const searchInput = document.getElementById('fcStallSearch');
+        const tableWrap = document.getElementById('fcStallTableWrap');
+        const noResults = document.getElementById('fcStallNoResults');
+        const resultCount = document.getElementById('fcStallResultCount');
+        const rows = Array.from(document.querySelectorAll('#fcStallTableBody tr[data-search-item]'));
+        const statusLinks = Array.from(document.querySelectorAll('.fc-status-pills .fc-pill[data-status]'));
+        const baseUrl = @json(route('owner.merchants.index'));
+
+        if (!filterForm || !searchInput) {
+            return;
+        }
+
+        filterForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+        });
+
+        const filterStalls = () => {
+            const query = searchInput.value.trim().toLowerCase();
+            let visibleCount = 0;
+
+            rows.forEach((row) => {
+                const haystack = (row.dataset.searchText || row.textContent).toLowerCase();
+                const matches = query === '' || haystack.includes(query);
+                row.hidden = !matches;
+
+                if (matches) {
+                    visibleCount++;
+                }
+            });
+
+            if (resultCount) {
+                resultCount.textContent = `${visibleCount} result${visibleCount === 1 ? '' : 's'}`;
+            }
+
+            if (tableWrap && noResults) {
+                tableWrap.hidden = visibleCount === 0;
+                noResults.hidden = visibleCount > 0;
+            }
+
+            statusLinks.forEach((link) => {
+                const url = new URL(baseUrl, window.location.origin);
+                const status = link.dataset.status;
+
+                if (status && status !== 'all') {
+                    url.searchParams.set('status', status);
+                }
+
+                if (searchInput.value.trim() !== '') {
+                    url.searchParams.set('q', searchInput.value.trim());
+                }
+
+                link.href = url.toString();
+            });
+        };
+
+        searchInput.addEventListener('input', filterStalls);
+        searchInput.addEventListener('search', filterStalls);
+
+        filterStalls();
+    })();
+
     (() => {
         const drawer = document.getElementById('fcDrawer');
         const overlay = document.getElementById('fcDrawerOverlay');
