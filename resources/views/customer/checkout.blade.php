@@ -13,7 +13,7 @@
         color: var(--color-primary);
         font-size: 30px;
         font-weight: 700;
-        margin: 3rem 0 0;
+        margin: 1rem 0 0;
         text-align: center;
     }
 
@@ -50,6 +50,7 @@
     .checkout-container {
         display: grid;
         grid-template-columns: 1fr 400px;
+        align-items: start;
         gap: 2rem;
         margin: 2rem 0;
     }

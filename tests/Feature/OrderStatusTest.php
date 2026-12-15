@@ -5,6 +5,7 @@ use App\Models\MenuItem;
 use App\Models\Merchant;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -38,6 +39,31 @@ function makeOrder(string ...$itemStatuses): Order
 
     return $order;
 }
+
+test('merchant status updates keep the order status in sync with its items', function () {
+    $order = makeOrder('pending', 'pending');
+    $items = $order->orderItems()->orderBy('id')->get();
+
+    $user = User::create([
+        'name' => 'Manager',
+        'email' => 'manager@example.com',
+        'password' => 'password',
+        'role' => 'merchant',
+        'merchant_id' => $items->first()->merchant_id,
+    ]);
+
+    $this->actingAs($user)
+        ->patch(route('merchant.orders.update-status', $items[0]->id), ['status' => 'completed'])
+        ->assertRedirect();
+
+    expect($order->fresh()->order_status)->toBe('pending');
+
+    $this->actingAs($user)
+        ->patch(route('merchant.orders.update-status', $items[1]->id), ['status' => 'completed'])
+        ->assertRedirect();
+
+    expect($order->fresh()->order_status)->toBe('completed');
+});
 
 test('order is still active while any item is not completed', function () {
     $order = makeOrder('completed', 'processing');

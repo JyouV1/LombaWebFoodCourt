@@ -81,7 +81,7 @@
 
             <div class="form-group">
                 <label for="merchant_logo">Restaurant Icon / Logo</label>
-                <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 0.5rem;">
+                <p style="color: var(--text-secondary, var(--sa-muted)); font-size: 13px; margin-bottom: 0.5rem;">
                     Drag to position, pinch or scroll to zoom, then save.
                 </p>
 
@@ -89,19 +89,19 @@
                      role="img"
                      tabindex="0"
                      aria-label="Logo preview, drag to reposition and scroll to zoom"
-                     style="position: relative; width: 100%; max-width: 460px; aspect-ratio: 2 / 1; overflow: hidden; border-radius: var(--radius-md); background: var(--color-bg-tertiary); box-shadow: var(--shadow-sm); cursor: grab; touch-action: none; user-select: none; {{ ($merchant->logo_original ?: $merchant->logo) ? '' : 'display: none;' }}">
+                     style="position: relative; width: 100%; max-width: 460px; aspect-ratio: 2 / 1; overflow: hidden; border-radius: var(--radius-md, var(--sa-radius-md)); background: var(--color-bg-tertiary, var(--sa-surface-soft)); box-shadow: var(--shadow-sm, var(--sa-shadow-sm)); cursor: grab; touch-action: none; user-select: none; {{ ($merchant->logo_original ?: $merchant->logo) ? '' : 'display: none;' }}">
                     <img id="logoCropperImage"
                          src="{{ ($merchant->logo_original ?: $merchant->logo) ? asset('storage/' . ($merchant->logo_original ?: $merchant->logo)) : '' }}"
                          alt="{{ $merchant->name }} logo"
                          draggable="false"
-                         style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; user-select: none; -webkit-user-drag: none;">
+                         style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; pointer-events: none; user-select: none; -webkit-user-drag: none;">
                 </div>
 
                 <div id="logoZoomWrapper" style="display: {{ ($merchant->logo_original ?: $merchant->logo) ? 'flex' : 'none' }}; align-items: center; gap: 0.75rem; max-width: 460px; margin-top: 0.75rem;">
-                    <label for="logoZoom" style="margin: 0; font-size: 13px; color: var(--text-secondary); white-space: nowrap;">Zoom</label>
+                    <label for="logoZoom" style="margin: 0; font-size: 13px; color: var(--text-secondary, var(--sa-muted)); white-space: nowrap;">Zoom</label>
                     <input type="range" id="logoZoom" min="100" max="300" step="5" value="{{ old('logo_crop_zoom', $merchant->logo_crop_zoom ?? 100) }}"
-                           style="flex: 1; padding: 0; border: none; background: transparent; box-shadow: none; height: auto; cursor: pointer; accent-color: var(--color-primary-medium);">
-                    <span id="logoZoomValue" style="font-size: 13px; color: var(--text-secondary); min-width: 44px; text-align: right;">{{ old('logo_crop_zoom', $merchant->logo_crop_zoom ?? 100) }}%</span>
+                           style="flex: 1; padding: 0; border: none; background: transparent; box-shadow: none; height: auto; cursor: pointer; accent-color: var(--color-primary-medium, var(--sa-primary));">
+                    <span id="logoZoomValue" style="font-size: 13px; color: var(--text-secondary, var(--sa-muted)); min-width: 44px; text-align: right;">{{ old('logo_crop_zoom', $merchant->logo_crop_zoom ?? 100) }}%</span>
                 </div>
 
                 <input type="hidden" name="logo_position" id="logoPosition" value="{{ old('logo_position', $merchant->logo_position ?? '50% 50%') }}">

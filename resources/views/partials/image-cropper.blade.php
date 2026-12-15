@@ -18,25 +18,25 @@
     $cropY = old($cropYName, $cropY ?? 50);
 @endphp
 
-<p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 0.5rem;">{{ $help }}</p>
+<p style="color: var(--text-secondary, var(--sa-muted)); font-size: 13px; margin-bottom: 0.5rem;">{{ $help }}</p>
 
 <div id="{{ $cropperId }}"
      role="img"
      tabindex="0"
      aria-label="{{ $alt }}, drag to reposition and scroll to zoom"
-     style="position: relative; width: 100%; max-width: 460px; aspect-ratio: {{ $aspect }}; overflow: hidden; border-radius: var(--radius-md); background: var(--color-bg-tertiary); box-shadow: var(--shadow-sm); cursor: grab; touch-action: none; user-select: none; {{ $imageUrl ? '' : 'display: none;' }}">
+     style="position: relative; width: 100%; max-width: 460px; aspect-ratio: {{ $aspect }}; overflow: hidden; border-radius: var(--radius-md, var(--sa-radius-md)); background: var(--color-bg-tertiary, var(--sa-surface-soft)); box-shadow: var(--shadow-sm, var(--sa-shadow-sm)); cursor: grab; touch-action: none; user-select: none; {{ $imageUrl ? '' : 'display: none;' }}">
     <img id="{{ $cropperId }}Image"
          @if($imageUrl) src="{{ $imageUrl }}" @endif
          alt="{{ $alt }}"
          draggable="false"
-         style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; user-select: none; -webkit-user-drag: none;">
+         style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; pointer-events: none; user-select: none; -webkit-user-drag: none;">
 </div>
 
 <div id="{{ $cropperId }}ZoomWrapper" style="display: {{ $imageUrl ? 'flex' : 'none' }}; align-items: center; gap: 0.75rem; max-width: 460px; margin-top: 0.75rem;">
-    <label for="{{ $cropperId }}Zoom" style="margin: 0; font-size: 13px; color: var(--text-secondary); white-space: nowrap;">Zoom</label>
+    <label for="{{ $cropperId }}Zoom" style="margin: 0; font-size: 13px; color: var(--text-secondary, var(--sa-muted)); white-space: nowrap;">Zoom</label>
     <input type="range" id="{{ $cropperId }}Zoom" min="100" max="300" step="5" value="100"
-           style="flex: 1; padding: 0; border: none; background: transparent; box-shadow: none; height: auto; cursor: pointer; accent-color: var(--color-primary-medium);">
-    <span id="{{ $cropperId }}ZoomValue" style="font-size: 13px; color: var(--text-secondary); min-width: 44px; text-align: right;">100%</span>
+           style="flex: 1; padding: 0; border: none; background: transparent; box-shadow: none; height: auto; cursor: pointer; accent-color: var(--color-primary-medium, var(--sa-primary));">
+    <span id="{{ $cropperId }}ZoomValue" style="font-size: 13px; color: var(--text-secondary, var(--sa-muted)); min-width: 44px; text-align: right;">100%</span>
 </div>
 
 <input type="file" id="{{ $inputId }}" name="{{ $inputName }}" accept="image/*" @if($required) required @endif>
