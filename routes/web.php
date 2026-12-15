@@ -44,10 +44,12 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::middleware(['auth', 'role:merchant'])->prefix('merchant')->name('merchant.')->group(function () {
     Route::get('/dashboard', [MerchantController::class, 'dashboard'])->name('dashboard');
+    Route::patch('/status', [MerchantController::class, 'toggleStatus'])->name('status');
 
     // Orders
     Route::get('/orders', [MerchantController::class, 'orders'])->name('orders');
     Route::patch('/orders/{id}/status', [MerchantController::class, 'updateOrderStatus'])->name('orders.update-status');
+    Route::patch('/orders/{orderId}/bulk-status', [MerchantController::class, 'updateOrderBulkStatus'])->name('orders.bulk-status');
 
     // Menu Management
     Route::get('/menu', [MerchantController::class, 'menuIndex'])->name('menu.index');
@@ -60,15 +62,15 @@ Route::middleware(['auth', 'role:merchant'])->prefix('merchant')->name('merchant
     // Account Settings
     Route::get('/account', [MerchantController::class, 'account'])->name('account');
     Route::put('/account', [MerchantController::class, 'updateAccount'])->name('account.update');
-    
+
     // Account - Foodstall Information
     Route::get('/account/info', [MerchantController::class, 'accountInfo'])->name('account.info');
     Route::put('/account/info', [MerchantController::class, 'updateAccountInfo'])->name('account.info.update');
-    
+
     // Account - Password
     Route::get('/account/password', [MerchantController::class, 'accountPassword'])->name('account.password');
     Route::put('/account/password', [MerchantController::class, 'updatePassword'])->name('account.password.update');
-    
+
     // Menu - Toggle Availability
     Route::patch('/menu/{id}/toggle-availability', [MerchantController::class, 'toggleMenuAvailability'])->name('menu.toggle-availability');
 });

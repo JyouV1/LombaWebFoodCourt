@@ -53,3 +53,27 @@ test('merchant account update rejects an out of range logo zoom', function () {
         'logo_zoom' => 500,
     ])->assertSessionHasErrors('logo_zoom');
 });
+
+test('merchant portal pages render with the foodstall layout', function () {
+    [$user] = makeMerchantManager();
+
+    $this->actingAs($user)->get(route('merchant.dashboard'))
+        ->assertOk()
+        ->assertSee('Admin Foodstall')
+        ->assertSee('Order masuk hari ini')
+        ->assertSee('stroke="currentColor"', false)
+        ->assertDontSee('stroke="#ffffff"', false);
+
+    $this->actingAs($user)->get(route('merchant.orders'))
+        ->assertOk()
+        ->assertSee('Order management');
+
+    $this->actingAs($user)->get(route('merchant.menu.index'))
+        ->assertOk()
+        ->assertSee('Add New Menu')
+        ->assertSee('Menu management');
+
+    $this->actingAs($user)->get(route('merchant.account'))
+        ->assertOk()
+        ->assertSee('Save Profile');
+});

@@ -403,7 +403,7 @@
                     <div class="role-icon">
                         <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M12 3c1.918 0 3.52 1.35 3.91 3.151a4 4 0 0 1 2.09 7.723l0 7.126h-12v-7.126a4 4 0 1 1 2.092 -7.723a4 4 0 0 1 3.908 -3.151"/><path d="M6.161 17.009l11.839 -.009"/></svg>
                     </div>
-                    <div class="role-name">Restoran</div>
+                    <div class="role-name">Foodstall</div>
                     <div class="role-desc">Kelola menu, pesanan, dan laporan penjualan</div>
                 </div>
 
@@ -475,7 +475,7 @@
         </div>
         <ul class="info-box-list">
             <li>Customer tidak perlu login untuk memesan makanan</li>
-            <li>Akun Restoran & Food Court hanya bisa dibuat oleh Administrator</li>
+            <li>Akun Foodstall & Food Court hanya bisa dibuat oleh Administrator</li>
             <li>Akun Administrator sudah tersedia di database (tidak bisa didaftarkan)</li>
             <li>Gunakan kredensial demo di bawah untuk testing</li>
         </ul>

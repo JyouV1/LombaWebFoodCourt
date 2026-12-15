@@ -5,7 +5,9 @@ use App\Models\MenuItem;
 use App\Models\Merchant;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 
 uses(RefreshDatabase::class);
 
@@ -38,6 +40,50 @@ function makeOrder(string ...$itemStatuses): Order
 
     return $order;
 }
+
+test('merchant bulk status advances only items in the expected state', function () {
+    $order = makeOrder('pending', 'accepted');
+    $merchant = Merchant::first();
+
+    $user = User::create([
+        'name' => 'Manager',
+        'email' => 'manager@example.com',
+        'password' => Hash::make('password'),
+        'role' => 'merchant',
+        'merchant_id' => $merchant->id,
+    ]);
+
+    $this->actingAs($user)
+        ->patch(route('merchant.orders.bulk-status', $order->id), ['status' => 'accepted'])
+        ->assertRedirect();
+
+    expect($order->orderItems()->where('status', 'accepted')->count())->toBe(2)
+        ->and($order->orderItems()->where('status', 'pending')->count())->toBe(0);
+});
+
+test('cancelled order appears in the cancelled tab only', function () {
+    $order = makeOrder('pending');
+    $order->update(['order_status' => 'cancelled']);
+    $merchant = $order->orderItems()->first()->merchant;
+
+    $user = User::create([
+        'name' => 'Manager',
+        'email' => 'manager@example.com',
+        'password' => Hash::make('password'),
+        'role' => 'merchant',
+        'merchant_id' => $merchant->id,
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('merchant.orders', ['status' => 'cancelled']))
+        ->assertOk()
+        ->assertSee($order->order_number);
+
+    $this->actingAs($user)
+        ->get(route('merchant.orders', ['status' => 'pending']))
+        ->assertOk()
+        ->assertDontSee($order->order_number);
+});
 
 test('order is still active while any item is not completed', function () {
     $order = makeOrder('completed', 'processing');

@@ -3,10 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\MenuItem;
+use App\Models\Order;
 use App\Models\OrderItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\Password;
 
 class MerchantController extends Controller
@@ -19,7 +22,8 @@ class MerchantController extends Controller
             ->whereHas('order', function ($query) {
                 $query->whereDate('created_at', today());
             })
-            ->count();
+            ->distinct('order_id')
+            ->count('order_id');
 
         $todayRevenue = OrderItem::where('merchant_id', $merchant->id)
             ->whereHas('order', function ($query) {
@@ -28,28 +32,55 @@ class MerchantController extends Controller
             })
             ->sum('subtotal');
 
-        $recentOrders = OrderItem::where('merchant_id', $merchant->id)
-            ->with(['order', 'menuItem'])
-            ->whereHas('order', function ($query) {
-                $query->whereDate('created_at', today());
-            })
+        $recentOrders = Order::whereHas('orderItems', fn ($query) => $query->where('merchant_id', $merchant->id))
+            ->with(['orderItems' => fn ($query) => $query->where('merchant_id', $merchant->id)->orderBy('id')])
+            ->whereDate('created_at', today())
+            ->where('order_status', '!=', 'cancelled')
             ->orderBy('created_at', 'desc')
             ->take(10)
             ->get();
 
-        return view('merchant.dashboard', compact('merchant', 'todayOrders', 'todayRevenue', 'recentOrders'));
+        $activeOrders = OrderItem::where('merchant_id', $merchant->id)
+            ->whereIn('status', ['pending', 'accepted', 'processing'])
+            ->whereHas('order', function ($query) {
+                $query->whereDate('created_at', today())
+                    ->where('order_status', '!=', 'cancelled');
+            })
+            ->distinct('order_id')
+            ->count('order_id');
+
+        return view('merchant.dashboard', compact('merchant', 'todayOrders', 'todayRevenue', 'recentOrders', 'activeOrders'));
     }
 
-    public function orders()
+    public function orders(Request $request)
     {
         $merchant = Auth::user()->merchant;
+        $status = $request->query('status', '');
+        $search = trim((string) $request->query('q', ''));
 
-        $orders = OrderItem::where('merchant_id', $merchant->id)
-            ->with(['order', 'menuItem'])
+        $orders = Order::query()
+            ->whereHas('orderItems', fn ($query) => $query->where('merchant_id', $merchant->id))
+            ->with(['orderItems' => fn ($query) => $query->where('merchant_id', $merchant->id)->orderBy('id')])
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($query) use ($search) {
+                    $query->where('order_number', 'like', '%'.$search.'%')
+                        ->orWhere('customer_name', 'like', '%'.$search.'%')
+                        ->orWhere('table_number', 'like', '%'.$search.'%');
+                });
+            })
+            ->when($status === 'cancelled', fn ($query) => $query->where('order_status', 'cancelled'))
+            ->when($status === 'pending', fn ($query) => $query->where('order_status', '!=', 'cancelled')
+                ->whereHas('orderItems', fn ($itemQuery) => $itemQuery->where('merchant_id', $merchant->id)->where('status', 'pending')))
+            ->when($status === 'preparing', fn ($query) => $query->where('order_status', '!=', 'cancelled')
+                ->whereHas('orderItems', fn ($itemQuery) => $itemQuery->where('merchant_id', $merchant->id)->whereIn('status', ['accepted', 'processing'])))
+            ->when($status === 'completed', fn ($query) => $query->where('order_status', '!=', 'cancelled')
+                ->whereHas('orderItems', fn ($itemQuery) => $itemQuery->where('merchant_id', $merchant->id)->where('status', 'completed'))
+                ->whereDoesntHave('orderItems', fn ($itemQuery) => $itemQuery->where('merchant_id', $merchant->id)->where('status', '!=', 'completed')))
             ->orderBy('created_at', 'desc')
-            ->paginate(20);
+            ->paginate(20)
+            ->withQueryString();
 
-        return view('merchant.orders', compact('orders'));
+        return view('merchant.orders', compact('orders', 'status', 'search'));
     }
 
     public function updateOrderStatus(Request $request, $orderItemId)
@@ -66,24 +97,70 @@ class MerchantController extends Controller
         return back()->with('success', 'Order status updated successfully!');
     }
 
-    public function menuIndex()
+    public function updateOrderBulkStatus(Request $request, $orderId)
+    {
+        $validated = $request->validate([
+            'status' => 'required|in:accepted,processing,completed',
+        ]);
+
+        $query = OrderItem::where('merchant_id', Auth::user()->merchant_id)
+            ->where('order_id', $orderId)
+            ->whereHas('order', fn ($orderQuery) => $orderQuery->where('order_status', '!=', 'cancelled'));
+
+        match ($validated['status']) {
+            'accepted' => $query->where('status', 'pending'),
+            'processing' => $query->where('status', 'accepted'),
+            'completed' => $query->where('status', 'processing'),
+        };
+
+        $query->update(['status' => $validated['status']]);
+
+        return back()->with('success', 'Order status updated successfully!');
+    }
+
+    public function toggleStatus(Request $request)
     {
         $merchant = Auth::user()->merchant;
+
+        $validated = $request->validate([
+            'is_active' => 'required|boolean',
+        ]);
+
+        $merchant->update(['is_active' => $validated['is_active']]);
+
+        return back()->with('success', $merchant->is_active ? 'Foodstall is now open.' : 'Foodstall is now closed.');
+    }
+
+    public function menuIndex(Request $request)
+    {
+        $merchant = Auth::user()->merchant;
+        $search = trim((string) $request->query('q', ''));
+        $category = (string) $request->query('category', '');
+
         $menuItems = MenuItem::where('merchant_id', $merchant->id)
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($query) use ($search) {
+                    $query->where('name', 'like', '%'.$search.'%')
+                        ->orWhere('description', 'like', '%'.$search.'%');
+                });
+            })
+            ->when($category !== '', fn ($query) => $query->where('category', $category))
             ->orderBy('created_at', 'desc')
             ->get();
 
-        return view('merchant.menu.index', compact('menuItems'));
+        $categories = ['makanan', 'minuman', 'snack', 'dessert'];
+
+        return view('merchant.menu.index', compact('menuItems', 'categories', 'search', 'category'));
     }
 
     public function menuCreate()
     {
-        return view('merchant.menu.create');
+        return redirect()->route('merchant.menu.index', ['create' => 1]);
     }
 
     public function menuStore(Request $request)
     {
-        $validated = $request->validate([
+        $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'price' => 'required|numeric|min:0',
@@ -96,6 +173,14 @@ class MerchantController extends Controller
             'is_available' => 'boolean',
             'is_bestseller' => 'boolean',
         ]);
+
+        if ($validator->fails()) {
+            return redirect()->route('merchant.menu.index', ['create' => 1])
+                ->withErrors($validator)
+                ->withInput();
+        }
+
+        $validated = $validator->validated();
 
         $validated['merchant_id'] = Auth::user()->merchant_id;
 
@@ -113,12 +198,12 @@ class MerchantController extends Controller
         $menuItem = MenuItem::where('merchant_id', Auth::user()->merchant_id)
             ->findOrFail($id);
 
-        return view('merchant.menu.edit', compact('menuItem'));
+        return redirect()->route('merchant.menu.index', ['edit' => $menuItem->id]);
     }
 
     public function menuUpdate(Request $request, $id)
     {
-        $validated = $request->validate([
+        $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'price' => 'required|numeric|min:0',
@@ -131,6 +216,14 @@ class MerchantController extends Controller
             'is_available' => 'boolean',
             'is_bestseller' => 'boolean',
         ]);
+
+        if ($validator->fails()) {
+            return redirect()->route('merchant.menu.index', ['edit' => $id])
+                ->withErrors($validator)
+                ->withInput();
+        }
+
+        $validated = $validator->validated();
 
         $menuItem = MenuItem::where('merchant_id', Auth::user()->merchant_id)
             ->findOrFail($id);
@@ -200,14 +293,17 @@ class MerchantController extends Controller
 
         $merchantData = [
             'name' => $validated['merchant_name'],
-            'description' => $validated['merchant_description'],
+            'description' => $validated['merchant_description'] ?? null,
             'location' => $validated['location'] ?? null,
             'booth_number' => $validated['booth_number'] ?? null,
             'address' => $validated['address'] ?? null,
             'open_time' => $validated['open_time'] ?? null,
             'close_time' => $validated['close_time'] ?? null,
-            'is_active' => $request->boolean('is_active'),
         ];
+
+        if ($request->has('is_active')) {
+            $merchantData['is_active'] = $request->boolean('is_active');
+        }
 
         if (! empty($validated['logo_position'])) {
             $merchantData['logo_position'] = $validated['logo_position'];
@@ -264,7 +360,7 @@ class MerchantController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:users,email,'.$user->id,
-            'merchant_name' => 'required|string|max:255',
+            'merchant_name' => 'nullable|string|max:255',
             'merchant_description' => 'nullable|string',
             'merchant_logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
             'logo_original' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
@@ -281,10 +377,12 @@ class MerchantController extends Controller
             'email' => $validated['email'],
         ]);
 
-        $merchantData = [
-            'name' => $validated['merchant_name'],
-            'description' => $validated['merchant_description'],
-        ];
+        $merchantData = [];
+
+        if (! empty($validated['merchant_name'])) {
+            $merchantData['name'] = $validated['merchant_name'];
+            $merchantData['description'] = $validated['merchant_description'] ?? null;
+        }
 
         if (! empty($validated['logo_position'])) {
             $merchantData['logo_position'] = $validated['logo_position'];

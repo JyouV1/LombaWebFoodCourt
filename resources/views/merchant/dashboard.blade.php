@@ -1,8 +1,8 @@
 @extends('layouts.merchant')
 
-@section('title', 'Admin Foodstall - Dashboard')
-@section('page-title', 'Dashboard')
-@section('breadcrumb', 'Home')
+@section('title', 'Admin Foodstall - Home')
+@section('page-title', 'Home')
+@section('breadcrumb', 'Order masuk hari ini')
 
 @section('content')
 <div class="sa-page-head">
@@ -12,128 +12,172 @@
     </div>
 </div>
 
-<div class="sa-kpi-grid">
+<div class="sa-kpi-grid is-3">
     <div class="sa-stat-card">
         <div class="sa-stat-icon sa-stat-icon-primary">
-            <img src="{{ asset('icons/Order-List.svg') }}" alt="Orders" width="24" height="24">
+            <x-icon name="Order-List" :size="24" />
         </div>
         <div class="sa-stat-content">
             <span class="sa-stat-value">{{ $todayOrders }}</span>
-            <span class="sa-stat-label">Order Masuk Hari Ini</span>
+            <span class="sa-stat-label">Orders Today</span>
         </div>
     </div>
 
     <div class="sa-stat-card">
         <div class="sa-stat-icon sa-stat-icon-primary">
-            <img src="{{ asset('icons/Income.svg') }}" alt="Income" width="24" height="24">
+            <x-icon name="Income" :size="24" />
         </div>
         <div class="sa-stat-content">
             <span class="sa-stat-value">Rp {{ number_format($todayRevenue, 0, ',', '.') }}</span>
-            <span class="sa-stat-label">Total Pemasukan Hari Ini</span>
+            <span class="sa-stat-label">Today's Foodstall Income</span>
         </div>
     </div>
 
     <div class="sa-stat-card">
-        <div class="sa-stat-icon sa-stat-icon-accent">
-            <img src="{{ asset('icons/Time.svg') }}" alt="Time" width="24" height="24">
+        <div class="sa-stat-icon sa-stat-icon-primary">
+            <x-icon name="Time" :size="24" />
         </div>
         <div class="sa-stat-content">
-            <span class="sa-stat-value">{{ $activeOrders ?? 0 }}</span>
+            <span class="sa-stat-value">{{ $activeOrders }}</span>
             <span class="sa-stat-label">Active / Pending Orders</span>
         </div>
     </div>
 </div>
 
-<div class="sa-card">
+<div class="sa-card" id="todays-orders">
     <div class="sa-card-header">
-        <h2 class="sa-card-title">Order Masuk Hari Ini</h2>
+        <div>
+            <h2 class="sa-card-title">Order masuk hari ini</h2>
+            <p class="sa-card-subtitle">Live order queue for your foodstall.</p>
+        </div>
     </div>
     <div class="sa-card-body is-flush">
         @if($recentOrders->count() > 0)
-        <div class="sa-table-wrap">
-            <table class="sa-table">
-                <thead>
-                    <tr>
-                        <th>Customer</th>
-                        <th>Meja</th>
-                        <th>Waktu</th>
-                        <th>Pesanan</th>
-                        <th>Nominal</th>
-                        <th>Status</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($recentOrders as $orderItem)
-                        @php
-                            $order = $orderItem->order;
-                            $status = $orderItem->status;
-                            $statusClass = match($status) {
-                                'pending' => 'sa-badge-order-new',
-                                'accepted' => 'sa-badge-order-preparing',
-                                'processing' => 'sa-badge-order-preparing',
-                                'completed' => 'sa-badge-order-completed',
-                                default => 'sa-badge-order-new',
-                            };
-                            $statusText = match($status) {
-                                'pending' => 'Pending',
-                                'accepted' => 'Diterima',
-                                'processing' => 'Diproses',
-                                'completed' => 'Selesai',
-                                default => 'Pending',
-                            };
-                        @endphp
-                        <tr>
-                            <td>{{ $order->customer_name }}</td>
-                            <td>
-                                <span class="sa-badge is-plain">
-                                    <img src="{{ asset('icons/Table.svg') }}" alt="Table" width="12" height="12" style="margin-right: 4px;">
-                                    {{ $order->table_number }}
-                                </span>
-                            </td>
-                            <td>{{ $order->created_at->format('H:i') }}</td>
-                            <td>
-                                <div style="font-size: 12px;">{{ $orderItem->menu_name }} ({{ $orderItem->quantity }}x)</div>
-                            </td>
-                            <td><span style="font-weight: 600; color: var(--sa-text);">Rp {{ number_format($orderItem->subtotal, 0, ',', '.') }}</span></td>
-                            <td><span class="sa-badge {{ $statusClass }}">{{ $statusText }}</span></td>
-                            <td>
-                                @if($status == 'pending')
-                                <form action="{{ route('merchant.orders.update-status', $orderItem->id) }}" method="POST">
-                                    @csrf
-                                    @method('PATCH')
-                                    <input type="hidden" name="status" value="accepted">
-                                    <button type="submit" class="sa-btn sa-btn-primary sa-btn-sm">Terima</button>
-                                </form>
-                                @elseif($status == 'accepted')
-                                <form action="{{ route('merchant.orders.update-status', $orderItem->id) }}" method="POST">
-                                    @csrf
-                                    @method('PATCH')
-                                    <input type="hidden" name="status" value="processing">
-                                    <button type="submit" class="sa-btn sa-btn-primary sa-btn-sm">Proses</button>
-                                </form>
-                                @elseif($status == 'processing')
-                                <form action="{{ route('merchant.orders.update-status', $orderItem->id) }}" method="POST">
-                                    @csrf
-                                    @method('PATCH')
-                                    <input type="hidden" name="status" value="completed">
-                                    <button type="submit" class="sa-btn sa-btn-primary sa-btn-sm">Selesai</button>
-                                </form>
+            <div class="sa-order-queue">
+                @foreach($recentOrders as $order)
+                    @php
+                        $orderItems = $order->orderItems;
+                        $statuses = $orderItems->pluck('status');
+                        $hasPending = $statuses->contains('pending');
+                        $hasAccepted = $statuses->contains('accepted');
+                        $allCompleted = $orderItems->isNotEmpty() && $statuses->every(fn ($value) => $value === 'completed');
+                        $hasProcessing = $statuses->contains('processing');
+                        $allAccepted = $orderItems->isNotEmpty() && $statuses->every(fn ($value) => $value === 'accepted');
+                        $orderTotal = $orderItems->sum('subtotal');
+
+                        if ($hasPending) {
+                            $cardStatusClass = 'sa-badge-order-new';
+                            $cardStatusText = 'New';
+                        } elseif ($allCompleted) {
+                            $cardStatusClass = 'sa-badge-order-completed';
+                            $cardStatusText = 'Completed';
+                        } elseif ($allAccepted) {
+                            $cardStatusClass = 'sa-badge-order-preparing';
+                            $cardStatusText = 'Accepted';
+                        } else {
+                            $cardStatusClass = 'sa-badge-order-preparing';
+                            $cardStatusText = 'Preparing';
+                        }
+                    @endphp
+                    <article class="sa-order-card">
+                        <div class="sa-order-card-head">
+                            <div>
+                                <strong class="sa-order-card-id">{{ $order->order_number }}</strong>
+                                <div class="sa-order-meta">
+                                    <span>
+                                        <x-icon name="Table" :size="14" />
+                                        Table {{ $order->table_number }}
+                                    </span>
+                                    <span>
+                                        <x-icon name="Time" :size="14" />
+                                        {{ $order->created_at->format('H:i') }}
+                                    </span>
+                                </div>
+                            </div>
+                            <span class="sa-badge {{ $cardStatusClass }}">{{ $cardStatusText }}</span>
+                        </div>
+
+                        <ul class="sa-order-items">
+                            @foreach($orderItems as $item)
+                                @php
+                                    $itemStatusClass = match($item->status) {
+                                        'pending' => 'sa-badge-order-new',
+                                        'accepted', 'processing' => 'sa-badge-order-preparing',
+                                        'completed' => 'sa-badge-order-completed',
+                                        default => 'sa-badge-order-new',
+                                    };
+                                    $itemStatusText = match($item->status) {
+                                        'pending' => 'Pending',
+                                        'accepted' => 'Accepted',
+                                        'processing' => 'Preparing',
+                                        'completed' => 'Completed',
+                                        default => 'Pending',
+                                    };
+                                @endphp
+                                <li class="sa-order-item">
+                                    <span>
+                                        <strong>{{ $item->menu_name }}</strong>
+                                        <span class="sa-order-item-qty">&times; {{ $item->quantity }}</span>
+                                    </span>
+                                    <span>
+                                        Rp {{ number_format($item->subtotal, 0, ',', '.') }}
+                                        <span class="sa-badge {{ $itemStatusClass }}" style="margin-left: 8px;">{{ $itemStatusText }}</span>
+                                    </span>
+                                </li>
+                            @endforeach
+                        </ul>
+
+                        <div class="sa-order-foot">
+                            <div class="sa-order-total">
+                                <span>Total</span>
+                                <strong>Rp {{ number_format($orderTotal, 0, ',', '.') }}</strong>
+                            </div>
+
+                            <div class="sa-order-actions">
+                                @if($hasPending)
+                                    <form action="{{ route('merchant.orders.bulk-status', $order->id) }}" method="POST">
+                                        @csrf
+                                        @method('PATCH')
+                                        <input type="hidden" name="status" value="accepted">
+                                        <button type="submit" class="sa-btn sa-btn-primary sa-btn-sm">
+                                            <x-icon name="Order-List" :size="15" />
+                                            Accept Order
+                                        </button>
+                                    </form>
+                                @elseif($hasAccepted)
+                                    <form action="{{ route('merchant.orders.bulk-status', $order->id) }}" method="POST">
+                                        @csrf
+                                        @method('PATCH')
+                                        <input type="hidden" name="status" value="processing">
+                                        <button type="submit" class="sa-btn sa-btn-accent sa-btn-sm">
+                                            <x-icon name="Time" :size="15" />
+                                            Start Preparing
+                                        </button>
+                                    </form>
+                                @elseif($hasProcessing)
+                                    <form action="{{ route('merchant.orders.bulk-status', $order->id) }}" method="POST">
+                                        @csrf
+                                        @method('PATCH')
+                                        <input type="hidden" name="status" value="completed">
+                                        <button type="submit" class="sa-btn sa-btn-accent sa-btn-sm">
+                                            <x-icon name="Time" :size="15" />
+                                            Mark Ready
+                                        </button>
+                                    </form>
                                 @endif
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
+                            </div>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
         @else
-        <div class="sa-empty">
-            <span class="sa-empty-icon">
-                <img src="{{ asset('icons/Order-List.svg') }}" alt="No orders" width="26" height="26">
-            </span>
-            <strong>Belum ada order hari ini</strong>
-            <p>Order yang masuk akan muncul di sini secara otomatis.</p>
-        </div>
+            <div class="sa-empty">
+                <span class="sa-empty-icon">
+                    <x-icon name="Order-List" :size="26" />
+                </span>
+                <strong>No orders yet today</strong>
+                <p>New incoming orders will appear here automatically.</p>
+            </div>
         @endif
     </div>
 </div>

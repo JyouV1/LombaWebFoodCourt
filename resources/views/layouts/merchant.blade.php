@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Admin Foodstall')</title>
     <style>
         :root {
@@ -30,12 +31,29 @@
             --sa-sidebar-width: 268px;
             --sa-topbar-height: 76px;
             --sa-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            /* Aliases kept for shared partials that still use the legacy token names. */
+            --text-secondary: #475569;
+            --radius-md: 12px;
+            --color-bg-tertiary: #F1F5F9;
+            --color-primary-medium: #006989;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
         }
 
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+        }
+
+        button,
+        input,
+        select,
+        textarea {
+            font-family: inherit;
+        }
+
+        [hidden] {
+            display: none !important;
         }
 
         html {
@@ -100,10 +118,79 @@
             display: flex;
             align-items: center;
             gap: 12px;
-            height: var(--sa-topbar-height);
-            padding: 0 22px;
+            min-height: var(--sa-topbar-height);
+            padding: 12px 18px 12px 22px;
             border-bottom: 1px solid var(--sa-border-soft);
             flex-shrink: 0;
+        }
+
+        .sa-brand-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .sa-brand-status {
+            flex-shrink: 0;
+        }
+
+        .sa-brand-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 5px 8px;
+            border-radius: var(--sa-radius-full);
+            border: 1px solid var(--sa-border);
+            background: var(--sa-surface);
+            color: var(--sa-muted);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            transition: border-color 160ms ease, color 160ms ease, background 160ms ease;
+        }
+
+        .sa-brand-toggle:hover {
+            border-color: var(--sa-accent);
+            color: var(--sa-primary);
+            background: #F0FAFC;
+        }
+
+        .sa-brand-toggle-track {
+            position: relative;
+            width: 28px;
+            height: 16px;
+            border-radius: var(--sa-radius-full);
+            background: #CBD5E1;
+            transition: background 160ms ease;
+        }
+
+        .sa-brand-toggle-track::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.2);
+            transition: transform 160ms ease;
+        }
+
+        .sa-brand-toggle.is-on {
+            border-color: rgba(1, 167, 194, 0.4);
+            color: var(--sa-primary);
+            background: #F0FAFC;
+        }
+
+        .sa-brand-toggle.is-on .sa-brand-toggle-track {
+            background: var(--sa-accent);
+        }
+
+        .sa-brand-toggle.is-on .sa-brand-toggle-track::after {
+            transform: translateX(12px);
         }
 
         .sa-brand-icon {
@@ -122,6 +209,7 @@
             display: flex;
             flex-direction: column;
             line-height: 1.2;
+            min-width: 0;
         }
 
         .sa-brand-text strong {
@@ -129,6 +217,9 @@
             font-weight: 700;
             color: var(--sa-primary);
             letter-spacing: -0.01em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .sa-brand-text small {
@@ -179,7 +270,7 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            color: var(--sa-muted);
+            color: var(--sa-body);
             background: var(--sa-surface-soft);
             transition: background 160ms ease, color 160ms ease;
         }
@@ -474,712 +565,805 @@
         .sa-profile-icon {
             width: 34px;
             height: 34px;
-            border-radius: 8px.
+            border-radius: 8px;
             background: rgba(0, 105, 137, 0.1);
             color: var(--sa-primary);
             display: inline-flex;
             align-items: center;
-            justify-content: center.
+            justify-content: center;
             flex-shrink: 0;
         }
 
         .sa-profile-copy {
             display: flex;
-            flex-direction: column.
-            line-height: 1.25.
+            flex-direction: column;
+            line-height: 1.25;
         }
 
         .sa-profile-copy strong {
-            font-size: 12px.
-            font-weight: 600.
-            color: var(--sa-text).
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--sa-text);
         }
 
         .sa-profile-copy small {
-            font-size: 10px.
-            color: var(--sa-muted).
+            font-size: 10px;
+            color: var(--sa-muted);
         }
 
         .sa-content {
             width: 100%;
             max-width: 1560px;
             margin: 0 auto;
-            padding: 28px;
+            padding: 24px;
             flex: 1;
         }
 
         /* Page header */
         .sa-page-head {
-            display: flex.
-            align-items: flex-start.
-            justify-content: space-between.
-            gap: 16px.
-            flex-wrap: wrap.
-            margin-bottom: 22px.
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
         }
 
         .sa-page-head h2 {
-            font-size: 17px.
-            font-weight: 700.
-            color: var(--sa-text).
-            line-height: 1.3.
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--sa-text);
+            line-height: 1.3;
         }
 
         .sa-page-head p {
-            margin-top: 4px.
-            font-size: 13px.
-            color: var(--sa-muted).
-            max-width: 640px.
+            margin-top: 4px;
+            font-size: 13px;
+            color: var(--sa-muted);
+            max-width: 640px;
         }
 
         .sa-actions {
-            display: flex.
-            align-items: center.
-            gap: 10px.
-            flex-wrap: wrap.
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
         }
 
         /* Alerts */
         .sa-alert {
-            display: flex.
-            align-items: flex-start.
-            gap: 10px.
-            padding: 13px 16px.
-            border-radius: 10px.
-            border: 1px solid.
-            margin-bottom: 20px.
-            font-size: 13px.
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 13px 16px;
+            border-radius: 10px;
+            border: 1px solid;
+            margin-bottom: 20px;
+            font-size: 13px;
         }
 
         .sa-alert ul {
             margin: 0;
-            padding-left: 18px.
+            padding-left: 18px;
         }
 
         .sa-alert-success {
-            background: #ECFDF5.
-            border-color: #A7F3D0.
-            color: #065F46.
+            background: #ECFDF5;
+            border-color: #A7F3D0;
+            color: #065F46;
         }
 
         .sa-alert-error {
-            background: #FEF2F2.
-            border-color: #FECACA.
-            color: #991B1B.
+            background: #FEF2F2;
+            border-color: #FECACA;
+            color: #991B1B;
         }
 
         /* Cards */
         .sa-card {
-            background: var(--sa-surface).
-            border: 1px solid var(--sa-border).
-            border-radius: var(--sa-radius-md).
-            box-shadow: var(--sa-shadow-sm).
-            overflow: hidden.
+            background: var(--sa-surface);
+            border: 1px solid var(--sa-border);
+            border-radius: var(--sa-radius-md);
+            box-shadow: var(--sa-shadow-sm);
+            overflow: hidden;
         }
 
         .sa-card-header {
-            display: flex.
-            align-items: center.
-            justify-content: space-between.
-            gap: 14px.
-            flex-wrap: wrap.
-            padding: 18px 24px.
-            border-bottom: 1px solid var(--sa-border-soft).
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--sa-border-soft);
         }
 
         .sa-card-title {
-            font-size: 15px.
-            font-weight: 700.
-            color: var(--sa-text).
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--sa-text);
         }
 
         .sa-card-subtitle {
-            margin-top: 2px.
-            font-size: 12px.
-            color: var(--sa-muted).
+            margin-top: 2px;
+            font-size: 12px;
+            color: var(--sa-muted);
         }
 
         .sa-card-body {
-            padding: 24px.
+            padding: 24px;
         }
 
         .sa-card-body.is-flush {
-            padding: 0.
+            padding: 0;
         }
 
         /* Buttons */
         .sa-btn {
-            display: inline-flex.
-            align-items: center.
-            justify-content: center.
-            gap: 8px.
-            height: 40px.
-            padding: 0 16px.
-            border: 1px solid transparent.
-            border-radius: var(--sa-radius-sm).
-            font-size: 13px.
-            font-weight: 600.
-            line-height: 1.
-            white-space: nowrap.
-            cursor: pointer.
-            transition: background 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms ease.
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            height: 40px;
+            padding: 0 16px;
+            border: 1px solid transparent;
+            border-radius: var(--sa-radius-sm);
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms ease;
         }
 
         .sa-btn:active {
-            transform: translateY(1px).
+            transform: translateY(1px);
         }
 
         .sa-btn-primary {
-            background: var(--sa-primary).
-            color: #FFFFFF.
+            background: var(--sa-primary);
+            color: #FFFFFF;
         }
 
         .sa-btn-primary:hover {
-            background: var(--sa-accent).
-            color: #FFFFFF.
+            background: var(--sa-accent);
+            color: #FFFFFF;
+        }
+
+        .sa-btn-accent {
+            background: var(--sa-accent);
+            color: #FFFFFF;
+        }
+
+        .sa-btn-accent:hover {
+            background: var(--sa-primary);
+            color: #FFFFFF;
+        }
+
+        .sa-btn-accent .sa-icon {
+            color: #FFFFFF;
         }
 
         .sa-btn-secondary {
-            background: var(--sa-surface).
-            color: var(--sa-primary).
-            border-color: var(--sa-border).
+            background: var(--sa-surface);
+            color: var(--sa-primary);
+            border-color: var(--sa-border);
         }
 
         .sa-btn-secondary:hover {
-            background: #F0FAFC.
-            border-color: var(--sa-accent).
-            color: var(--sa-primary).
+            background: #F0FAFC;
+            border-color: var(--sa-accent);
+            color: var(--sa-primary);
         }
 
         .sa-btn-ghost {
-            background: transparent.
-            color: var(--sa-muted).
+            background: transparent;
+            color: var(--sa-muted);
         }
 
         .sa-btn-ghost:hover {
-            background: var(--sa-surface-soft).
-            color: var(--sa-primary).
+            background: var(--sa-surface-soft);
+            color: var(--sa-primary);
         }
 
         .sa-btn-danger {
-            background: var(--sa-surface).
-            color: var(--sa-danger).
-            border-color: #FECACA.
+            background: var(--sa-surface);
+            color: var(--sa-danger);
+            border-color: #FECACA;
         }
 
         .sa-btn-danger:hover {
-            background: #FEF2F2.
-            border-color: var(--sa-danger).
+            background: #FEF2F2;
+            border-color: var(--sa-danger);
         }
 
         .sa-btn-danger-solid {
-            background: var(--sa-danger).
-            color: #FFFFFF.
+            background: var(--sa-danger);
+            color: #FFFFFF;
         }
 
         .sa-btn-danger-solid:hover {
-            background: #B91C1C.
+            background: #B91C1C;
         }
 
         .sa-btn-sm {
-            height: 34px.
-            padding: 0 12px.
-            font-size: 12px.
+            height: 34px;
+            padding: 0 12px;
+            font-size: 12px;
         }
 
         .sa-btn-icon {
-            width: 36px.
-            height: 36px.
-            padding: 0.
-            flex-shrink: 0.
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            flex-shrink: 0;
         }
 
         .sa-btn-icon.sa-btn-sm {
-            width: 34px.
-            height: 34px.
+            width: 34px;
+            height: 34px;
         }
 
         .sa-btn-primary .sa-icon,
         .sa-btn-danger-solid .sa-icon {
-            color: #FFFFFF.
+            color: #FFFFFF;
         }
 
         .sa-back-link {
-            display: inline-flex.
-            align-items: center.
-            gap: 8px.
-            margin-bottom: 16px.
-            font-size: 13px.
-            font-weight: 600.
-            color: var(--sa-primary).
-            transition: color 160ms ease.
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--sa-primary);
+            transition: color 160ms ease;
         }
 
         .sa-back-link:hover {
-            color: var(--sa-accent).
+            color: var(--sa-accent);
         }
 
         /* Forms */
         .sa-form-grid {
-            display: grid.
-            grid-template-columns: repeat(2, minmax(0, 1fr)).
-            gap: 18px.
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
         }
 
         .sa-field {
-            display: flex.
-            flex-direction: column.
-            gap: 7px.
-            margin-bottom: 18px.
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            margin-bottom: 18px;
         }
 
         .sa-form-grid .sa-field {
-            margin-bottom: 0.
+            margin-bottom: 0;
         }
 
         .sa-field > label,
         .sa-field-label {
-            display: block.
-            font-size: 13px.
-            font-weight: 600.
-            color: var(--sa-text).
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--sa-text);
+        }
+
+        .sa-field > label.sa-switch-wrap {
+            display: inline-flex;
+            align-self: flex-start;
+            font-weight: 500;
         }
 
         .sa-input,
         .sa-select,
         .sa-textarea {
-            width: 100%.
-            border: 1px solid var(--sa-border).
-            border-radius: var(--sa-radius-sm).
-            background: var(--sa-surface).
-            color: var(--sa-text).
-            padding: 10px 12px.
-            font-size: 14px.
-            line-height: 1.4.
-            transition: border-color 160ms ease, box-shadow 160ms ease.
+            width: 100%;
+            border: 1px solid var(--sa-border);
+            border-radius: var(--sa-radius-sm);
+            background: var(--sa-surface);
+            color: var(--sa-text);
+            padding: 10px 12px;
+            font-size: 14px;
+            line-height: 1.4;
+            transition: border-color 160ms ease, box-shadow 160ms ease;
         }
 
         .sa-input:focus,
         .sa-select:focus,
         .sa-textarea:focus {
-            outline: none.
-            border-color: var(--sa-accent).
-            box-shadow: 0 0 0 3px rgba(1, 167, 194, 0.16).
+            outline: none;
+            border-color: var(--sa-accent);
+            box-shadow: 0 0 0 3px rgba(1, 167, 194, 0.16);
         }
 
         .sa-input::placeholder,
         .sa-textarea::placeholder {
-            color: #94A3B8.
+            color: #94A3B8;
         }
 
         .sa-textarea {
-            min-height: 112px.
-            resize: vertical.
+            min-height: 112px;
+            resize: vertical;
         }
 
         .sa-hint {
-            font-size: 12px.
-            color: var(--sa-muted).
+            font-size: 12px;
+            color: var(--sa-muted);
         }
 
         .sa-file-input {
-            width: 100%.
-            border: 1px dashed var(--sa-border).
-            border-radius: var(--sa-radius-sm).
-            padding: 10px 12px.
-            font-size: 13px.
-            background: var(--sa-surface-soft).
-            color: var(--sa-text).
+            width: 100%;
+            border: 1px dashed var(--sa-border);
+            border-radius: var(--sa-radius-sm);
+            padding: 10px 12px;
+            font-size: 13px;
+            background: var(--sa-surface-soft);
+            color: var(--sa-text);
         }
 
         .sa-file-input:focus {
-            outline: none.
-            border-color: var(--sa-accent).
-            box-shadow: 0 0 0 3px rgba(1, 167, 194, 0.16).
+            outline: none;
+            border-color: var(--sa-accent);
+            box-shadow: 0 0 0 3px rgba(1, 167, 194, 0.16);
         }
 
         .sa-checkbox-row {
-            display: inline-flex.
-            align-items: center.
-            gap: 10px.
-            font-size: 13px.
-            font-weight: 500.
-            color: var(--sa-text).
-            cursor: pointer.
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--sa-text);
+            cursor: pointer;
         }
 
         .sa-checkbox-row input[type="checkbox"] {
-            width: 17px.
-            height: 17px.
-            accent-color: var(--sa-primary).
-            cursor: pointer.
+            width: 17px;
+            height: 17px;
+            accent-color: var(--sa-primary);
+            cursor: pointer;
         }
 
         .sa-form-actions {
-            display: flex.
-            align-items: center.
-            gap: 12px.
-            flex-wrap: wrap.
-            margin-top: 8px.
-            padding-top: 20px.
-            border-top: 1px solid var(--sa-border-soft).
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+            padding-top: 20px;
+            border-top: 1px solid var(--sa-border-soft);
         }
 
         /* KPI cards */
         .sa-kpi-grid {
-            display: grid.
-            grid-template-columns: repeat(4, minmax(0, 1fr)).
-            gap: 20px.
-            margin-bottom: 22px.
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .sa-kpi-grid.is-3 {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
         }
 
         .sa-stat-card {
-            display: flex.
-            align-items: flex-start.
-            gap: 14px.
-            padding: 20px.
-            background: var(--sa-surface).
-            border: 1px solid var(--sa-border).
-            border-radius: var(--sa-radius-md).
-            box-shadow: var(--sa-shadow-sm).
-            min-width: 0.
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 20px;
+            background: var(--sa-surface);
+            border: 1px solid var(--sa-border);
+            border-radius: var(--sa-radius-md);
+            box-shadow: var(--sa-shadow-sm);
+            min-width: 0;
         }
 
         .sa-stat-icon {
-            width: 46px.
-            height: 46px.
-            border-radius: 10px.
-            display: inline-flex.
-            align-items: center.
-            justify-content: center.
-            flex-shrink: 0.
+            width: 44px;
+            height: 44px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
         }
 
         .sa-stat-icon-primary {
-            background: rgba(0, 105, 137, 0.1).
-            color: var(--sa-primary).
+            background: rgba(0, 105, 137, 0.12);
+            color: var(--sa-primary);
         }
 
         .sa-stat-icon-accent {
-            background: rgba(1, 167, 194, 0.13).
-            color: var(--sa-accent).
+            background: rgba(1, 167, 194, 0.13);
+            color: var(--sa-accent);
         }
 
         .sa-stat-icon-neutral {
-            background: #F1F5F9.
-            color: var(--sa-muted).
+            background: #F1F5F9;
+            color: var(--sa-muted);
         }
 
         .sa-stat-content {
-            min-width: 0.
+            min-width: 0;
         }
 
         .sa-stat-label {
-            display: block.
-            font-size: 12px.
-            font-weight: 500.
-            color: var(--sa-muted).
+            display: block;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--sa-muted);
         }
 
         .sa-stat-value {
-            display: block.
-            margin: 3px 0.
-            font-size: 24px.
-            font-weight: 700.
-            line-height: 1.25.
-            letter-spacing: -0.01em.
-            color: var(--sa-text).
-            white-space: nowrap.
-            overflow: hidden.
-            text-overflow: ellipsis.
+            display: block;
+            margin: 3px 0;
+            font-size: 24px;
+            font-weight: 700;
+            line-height: 1.25;
+            letter-spacing: -0.01em;
+            color: var(--sa-text);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .sa-stat-meta {
-            display: block.
-            font-size: 11px.
-            color: var(--sa-muted).
+            display: block;
+            font-size: 11px;
+            color: var(--sa-muted);
         }
 
         /* Tables */
         .sa-table-wrap {
-            width: 100%.
-            overflow-x: auto.
+            width: 100%;
+            overflow-x: auto;
         }
 
         .sa-table {
-            width: 100%.
-            border-collapse: collapse.
-            font-size: 13px.
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
         }
 
         .sa-table th {
-            padding: 12px 20px.
-            text-align: left.
-            font-size: 10px.
-            font-weight: 700.
-            letter-spacing: 0.06em.
-            text-transform: uppercase.
-            color: var(--sa-muted).
-            background: var(--sa-surface-soft).
-            border-bottom: 1px solid var(--sa-border).
-            white-space: nowrap.
+            padding: 12px 20px;
+            text-align: left;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--sa-muted);
+            background: var(--sa-surface-soft);
+            border-bottom: 1px solid var(--sa-border);
+            white-space: nowrap;
         }
 
         .sa-table td {
-            padding: 15px 20px.
-            vertical-align: middle.
-            color: var(--sa-text).
-            border-bottom: 1px solid var(--sa-border-soft).
+            padding: 15px 20px;
+            vertical-align: middle;
+            color: var(--sa-text);
+            border-bottom: 1px solid var(--sa-border-soft);
         }
 
         .sa-table tbody tr:last-child td {
-            border-bottom: none.
+            border-bottom: none;
         }
 
         .sa-table tbody tr {
-            transition: background 140ms ease.
+            transition: background 140ms ease;
         }
 
         .sa-table tbody tr:hover {
-            background: #F8FBFC.
+            background: #F8FBFC;
         }
 
         .sa-cell {
-            display: flex.
-            align-items: center.
-            gap: 12px.
-            min-width: 0.
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
         }
 
         .sa-cell-title {
-            display: block.
-            font-weight: 600.
-            color: var(--sa-text).
+            display: block;
+            font-weight: 600;
+            color: var(--sa-text);
         }
 
         .sa-cell-sub {
-            display: block.
-            margin-top: 2px.
-            font-size: 11px.
-            color: var(--sa-muted).
+            display: block;
+            margin-top: 2px;
+            font-size: 11px;
+            color: var(--sa-muted);
         }
 
         .sa-thumb {
-            width: 64px.
-            height: 44px.
-            border-radius: 8px.
-            overflow: hidden.
-            background: #F1F5F9.
-            border: 1px solid var(--sa-border-soft).
-            color: var(--sa-primary).
-            display: inline-flex.
-            align-items: center.
-            justify-content: center.
-            flex-shrink: 0.
+            width: 64px;
+            height: 44px;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #F1F5F9;
+            border: 1px solid var(--sa-border-soft);
+            color: var(--sa-primary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
         }
 
         .sa-thumb img {
-            width: 100%.
-            height: 100%.
-            object-fit: cover.
-            display: block.
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
         }
 
         .sa-meta-inline {
-            display: inline-flex.
-            align-items: center.
-            gap: 7px.
-            color: var(--sa-text).
-            white-space: nowrap.
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            color: var(--sa-text);
+            white-space: nowrap;
         }
 
         .sa-meta-inline .sa-icon {
-            color: var(--sa-muted).
+            color: var(--sa-muted);
         }
 
         .sa-row-actions {
-            display: flex.
-            align-items: center.
-            gap: 8px.
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
         /* Filter bar */
         .sa-filter-bar {
-            display: flex.
-            align-items: flex-end.
-            gap: 14px.
-            flex-wrap: wrap.
-            padding: 18px 20px.
+            display: flex;
+            align-items: flex-end;
+            gap: 14px;
+            flex-wrap: wrap;
+            padding: 18px 20px;
         }
 
         .sa-filter-field {
-            flex: 1.
-            min-width: 190px.
-            display: flex.
-            flex-direction: column.
-            gap: 6px.
+            flex: 1;
+            min-width: 190px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
         }
 
         .sa-filter-field label {
-            font-size: 12px.
-            font-weight: 600.
-            color: var(--sa-muted).
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--sa-muted);
         }
 
         .sa-filter-field .sa-input,
         .sa-filter-field .sa-select {
-            height: 40px.
-            padding: 0 12px.
+            height: 40px;
+            padding: 0 12px;
         }
 
         .sa-filter-actions {
-            display: flex.
-            align-items: center.
-            gap: 10px.
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Filter pills */
+        .sa-pills {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .sa-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 34px;
+            padding: 0 15px;
+            border: 1px solid var(--sa-border);
+            border-radius: var(--sa-radius-full);
+            background: var(--sa-surface);
+            color: var(--sa-muted);
+            font-size: 12px;
+            font-weight: 600;
+            transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+        }
+
+        .sa-pill:hover {
+            border-color: var(--sa-accent);
+            color: var(--sa-primary);
+            background: #F0FAFC;
+        }
+
+        .sa-pill.is-active {
+            border-color: var(--sa-primary);
+            background: var(--sa-primary);
+            color: #FFFFFF;
+        }
+
+        /* Menu control bar */
+        .sa-control-bar {
+            display: flex;
+            align-items: flex-end;
+            gap: 14px;
+            flex-wrap: wrap;
+            padding: 18px 20px;
+        }
+
+        .sa-control-bar .sa-field {
+            margin-bottom: 0;
+        }
+
+        .sa-control-grow {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .sa-control-select {
+            min-width: 180px;
+        }
+
+        .sa-control-actions {
+            margin-left: auto;
         }
 
         /* Badges */
         .sa-badge {
-            display: inline-flex.
-            align-items: center.
-            gap: 6px.
-            padding: 4px 10px.
-            border-radius: 999px.
-            font-size: 11px.
-            font-weight: 700.
-            white-space: nowrap.
-            line-height: 1.3.
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+            line-height: 1.3;
         }
 
         .sa-badge::before {
-            content: ''.
-            width: 6px.
-            height: 6px.
-            border-radius: 50%.
-            background: currentColor.
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
         }
 
         .sa-badge.is-active {
-            background: rgba(1, 167, 194, 0.13).
-            color: var(--sa-primary).
+            background: rgba(1, 167, 194, 0.13);
+            color: var(--sa-primary);
         }
 
         .sa-badge.is-inactive {
-            background: #F1F5F9.
-            color: var(--sa-muted).
+            background: #F1F5F9;
+            color: var(--sa-muted);
         }
 
         .sa-badge.is-plain {
-            background: var(--sa-surface-soft).
-            color: var(--sa-muted).
-            border: 1px solid var(--sa-border-soft).
+            background: var(--sa-surface-soft);
+            color: var(--sa-muted);
+            border: 1px solid var(--sa-border-soft);
         }
 
         .sa-badge.is-plain::before {
-            display: none.
+            display: none;
         }
 
         .sa-badge-order-new {
-            background: #E0F2FE.
-            color: #006989.
-            border: none.
+            background: #E0F2FE;
+            color: #006989;
+            border: none;
         }
 
         .sa-badge-order-new::before {
-            background: #006989.
+            background: #006989;
         }
 
         .sa-badge-order-preparing {
-            background: #FEF3C7.
-            color: #92400E.
-            border: none.
+            background: #FEF3C7;
+            color: #92400E;
+            border: none;
         }
 
         .sa-badge-order-preparing::before {
-            background: #92400E.
+            background: #92400E;
         }
 
         .sa-badge-order-completed {
-            background: #DCFCE7.
-            color: #166534.
-            border: none.
+            background: #DCFCE7;
+            color: #166534;
+            border: none;
         }
 
         .sa-badge-order-completed::before {
-            background: #166534.
+            background: #166534;
         }
 
         .sa-badge-order-cancelled {
-            background: #FEE2E2.
-            color: #991B1B.
-            border: none.
+            background: #FEE2E2;
+            color: #991B1B;
+            border: none;
         }
 
         .sa-badge-order-cancelled::before {
-            background: #991B1B.
+            background: #991B1B;
+        }
+
+        .sa-input-icon {
+            color: var(--sa-muted);
+        }
+
+        .sa-photo-icon {
+            color: var(--sa-muted);
         }
 
         /* Menu Grid */
         .fc-menu-grid {
-            display: grid.
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)).
-            gap: 20px.
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 24px;
         }
 
         .fc-menu-card {
-            background: var(--sa-surface).
-            border: 1px solid var(--sa-border).
-            border-radius: var(--sa-radius-lg).
-            overflow: hidden.
-            transition: all 180ms ease.
+            background: var(--sa-surface);
+            border: 1px solid var(--sa-border);
+            border-radius: var(--sa-radius-lg);
+            overflow: hidden;
+            transition: all 180ms ease;
         }
 
         .fc-menu-card:hover {
-            box-shadow: var(--sa-shadow-md).
-            transform: translateY(-2px).
+            box-shadow: var(--sa-shadow-md);
+            transform: translateY(-2px);
         }
 
         .fc-menu-image {
-            height: 160px.
-            background: var(--sa-surface-soft).
-            display: flex.
-            align-items: center.
-            justify-content: center.
-            color: var(--sa-muted).
-            position: relative.
-            overflow: hidden.
+            height: 160px;
+            background: var(--sa-surface-soft);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--sa-muted);
+            position: relative;
+            overflow: hidden;
         }
 
         .fc-menu-image img {
-            width: 100%.
-            height: 100%.
-            object-fit: cover.
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
         }
 
         .fc-menu-content {
-            padding: 20px.
+            padding: 20px;
         }
 
         .fc-menu-header {
-            display: flex.
-            align-items: flex-start.
-            justify-content: space-between.
-            gap: 12px.
-            margin-bottom: 8px.
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 8px;
         }
 
         .fc-menu-title {
-            font-size: 15px.
-            font-weight: 600.
-            color: var(--sa-text).
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--sa-text);
         }
 
         .fc-menu-category {
-            font-size: 11px.
-            font-weight: 600.
-            padding: 2px 8px.
-            border-radius: var(--sa-radius-full).
-            text-transform: capitalize.
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: var(--sa-radius-full);
+            text-transform: capitalize;
         }
 
         .category-makanan { background: rgba(0, 105, 137, 0.1); color: var(--sa-primary); }
@@ -1188,286 +1372,633 @@
         .category-dessert { background: rgba(236, 72, 153, 0.1); color: #EC4899; }
 
         .fc-menu-desc {
-            font-size: 13px.
-            color: var(--sa-body).
-            margin-bottom: 12px.
-            display: -webkit-box.
-            -webkit-line-clamp: 2.
-            -webkit-box-orient: vertical.
-            overflow: hidden.
+            font-size: 13px;
+            color: var(--sa-body);
+            margin-bottom: 12px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
         }
 
         .fc-menu-footer {
-            display: flex.
-            align-items: center.
-            justify-content: space-between.
-            padding-top: 12px.
-            border-top: 1px solid var(--sa-border-soft).
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 12px;
+            border-top: 1px solid var(--sa-border-soft);
         }
 
         .fc-menu-price {
-            font-size: 17px.
-            font-weight: 700.
-            color: var(--sa-primary).
-            font-family: 'JetBrains Mono', monospace.
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--sa-primary);
         }
 
         .fc-menu-actions {
-            display: flex.
-            gap: 8px.
+            display: flex;
+            gap: 8px;
         }
 
         .fc-menu-action-btn {
-            width: 36px.
-            height: 36px.
-            display: flex.
-            align-items: center.
-            justify-content: center.
-            color: var(--sa-muted).
-            border-radius: var(--sa-radius-sm).
-            transition: all 140ms ease.
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--sa-primary);
+            border-radius: var(--sa-radius-sm);
+            transition: all 140ms ease;
         }
 
         .fc-menu-action-btn:hover {
-            background: var(--sa-surface-soft).
-            color: var(--sa-text).
+            background: var(--sa-bg);
+            color: var(--sa-primary);
         }
 
         .fc-menu-action-btn.delete:hover {
-            background: #FEF2F2.
-            color: var(--sa-danger).
+            background: #FEF2F2;
+            color: var(--sa-danger);
         }
 
         /* Toggle Switch */
         .sa-switch {
-            position: relative.
-            width: 42px.
-            height: 24px.
-            padding: 0.
-            border-radius: 999px.
-            background: #CBD5E1.
-            transition: background 180ms ease.
-            flex-shrink: 0.
+            position: relative;
+            width: 42px;
+            height: 24px;
+            padding: 0;
+            border-radius: 999px;
+            background: #CBD5E1;
+            transition: background 180ms ease;
+            flex-shrink: 0;
         }
 
         .sa-switch::after {
-            content: ''.
-            position: absolute.
-            top: 3px.
-            left: 3px.
-            width: 18px.
-            height: 18px.
-            border-radius: 50%.
-            background: #FFFFFF.
-            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.2).
-            transition: transform 180ms ease.
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #FFFFFF;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.2);
+            transition: transform 180ms ease;
         }
 
         .sa-switch.is-on {
-            background: var(--sa-accent).
+            background: var(--sa-accent);
         }
 
         .sa-switch.is-on::after {
-            transform: translateX(18px).
+            transform: translateX(18px);
         }
 
         .sa-switch-label {
-            font-size: 12px.
-            font-weight: 600.
-            color: var(--sa-muted).
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--sa-muted);
+        }
+
+        .sa-switch-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .sa-switch-input {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .sa-switch-input:checked + .sa-switch {
+            background: var(--sa-accent);
+        }
+
+        .sa-switch-input:checked + .sa-switch::after {
+            transform: translateX(18px);
+        }
+
+        .sa-switch-input:focus-visible + .sa-switch {
+            box-shadow: 0 0 0 3px rgba(1, 167, 194, 0.24);
+        }
+
+        .sa-switch-text-on,
+        .sa-switch-text-off {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--sa-muted);
+            white-space: nowrap;
+        }
+
+        .sa-switch-text-off {
+            color: var(--sa-body);
+        }
+
+        .sa-switch-text-on {
+            display: none;
+            color: var(--sa-primary);
+        }
+
+        .sa-switch-input:checked ~ .sa-switch-text-on {
+            display: inline;
+        }
+
+        .sa-switch-input:checked ~ .sa-switch-text-off {
+            display: none;
+        }
+
+        /* Incoming order queue */
+        .sa-order-queue {
+            display: grid;
+            gap: 14px;
+            padding: 20px;
+        }
+
+        .sa-order-card {
+            border: 1px solid var(--sa-border);
+            border-radius: var(--sa-radius-md);
+            background: var(--sa-surface);
+            padding: 16px;
+        }
+
+        .sa-order-card-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .sa-order-card-id {
+            display: block;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--sa-text);
+        }
+
+        .sa-order-meta {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 6px;
+            font-size: 12px;
+            color: var(--sa-muted);
+        }
+
+        .sa-order-meta span {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .sa-order-items {
+            list-style: none;
+            display: grid;
+            gap: 8px;
+            margin: 14px 0;
+            padding: 12px 0;
+            border-top: 1px dashed var(--sa-border);
+            border-bottom: 1px dashed var(--sa-border);
+        }
+
+        .sa-order-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 13px;
+            color: var(--sa-body);
+        }
+
+        .sa-order-item strong {
+            color: var(--sa-text);
+            font-weight: 600;
+        }
+
+        .sa-order-item-qty {
+            color: var(--sa-muted);
+            font-size: 12px;
+        }
+
+        .sa-order-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .sa-order-total {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--sa-muted);
+        }
+
+        .sa-order-total strong {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--sa-text);
+        }
+
+        .sa-order-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Modal */
+        .sa-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 500;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(15, 23, 42, 0.55);
+        }
+
+        .sa-modal.is-open {
+            display: flex;
+        }
+
+        .sa-modal-dialog {
+            width: 100%;
+            max-width: 640px;
+            max-height: calc(100vh - 40px);
+            overflow: auto;
+            background: var(--sa-surface);
+            border-radius: var(--sa-radius-lg);
+            box-shadow: var(--sa-shadow-lg);
+        }
+
+        .sa-modal-head {
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 18px 22px;
+            background: var(--sa-surface);
+            border-bottom: 1px solid var(--sa-border-soft);
+        }
+
+        .sa-modal-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--sa-text);
+        }
+
+        .sa-modal-close {
+            width: 38px;
+            height: 38px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--sa-border);
+            border-radius: var(--sa-radius-sm);
+            background: var(--sa-surface);
+            color: var(--sa-text);
+            transition: border-color 160ms ease, color 160ms ease, background 160ms ease;
+        }
+
+        .sa-modal-close:hover {
+            border-color: var(--sa-accent);
+            color: var(--sa-primary);
+            background: #F0FAFC;
+        }
+
+        .sa-modal-body {
+            padding: 22px;
+        }
+
+        .sa-modal-foot {
+            position: sticky;
+            bottom: 0;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 10px;
+            padding: 16px 22px;
+            background: var(--sa-surface);
+            border-top: 1px solid var(--sa-border-soft);
+        }
+
+        .sa-modal-foot .sa-btn {
+            min-width: 124px;
+        }
+
+        /* Photo input */
+        .sa-photo-field {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+        }
+
+        .sa-photo-preview {
+            width: 96px;
+            height: 96px;
+            border-radius: var(--sa-radius-md);
+            border: 1px dashed var(--sa-border);
+            background: var(--sa-surface-soft);
+            color: var(--sa-muted);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .sa-photo-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .sa-photo-field-body {
+            flex: 1;
+            min-width: 0;
+        }
+
+        /* Profile */
+        .sa-avatar-lg {
+            width: 76px;
+            height: 76px;
+            border-radius: 50%;
+            background: rgba(0, 105, 137, 0.1);
+            color: var(--sa-primary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .sa-section-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--sa-text);
+            margin-bottom: 14px;
         }
 
         /* Empty states */
         .sa-empty {
-            padding: 46px 24px.
-            text-align: center.
-            color: var(--sa-muted).
+            padding: 46px 24px;
+            text-align: center;
+            color: var(--sa-muted);
         }
 
         .sa-empty-icon {
-            width: 56px.
-            height: 56px.
-            margin: 0 auto 12px.
-            border-radius: 12px.
-            background: #F1F5F9.
-            color: var(--sa-muted).
-            display: inline-flex.
-            align-items: center.
-            justify-content: center.
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 12px;
+            border-radius: 12px;
+            background: #F1F5F9;
+            color: var(--sa-muted);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
         }
 
         .sa-empty strong {
-            display: block.
-            margin-bottom: 4px.
-            font-size: 14px.
-            font-weight: 600.
-            color: var(--sa-text).
+            display: block;
+            margin-bottom: 4px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--sa-text);
         }
 
         .sa-empty p {
-            font-size: 13px.
-            color: var(--sa-muted).
+            font-size: 13px;
+            color: var(--sa-muted);
         }
 
         /* Pagination */
         .sa-pagination {
-            display: flex.
-            align-items: center.
-            justify-content: center.
-            gap: 10px.
-            margin-top: 24px.
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 24px;
         }
 
         .sa-page-btn {
-            width: 40px.
-            height: 40px.
-            display: flex.
-            align-items: center.
-            justify-content: center.
-            color: var(--sa-body).
-            border-radius: var(--sa-radius-sm).
-            border: 1px solid var(--sa-border).
-            transition: all 140ms ease.
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--sa-body);
+            border-radius: var(--sa-radius-sm);
+            border: 1px solid var(--sa-border);
+            transition: all 140ms ease;
         }
 
         .sa-page-btn:hover:not(:disabled) {
-            background: var(--sa-primary).
-            border-color: var(--sa-primary).
-            color: #FFFFFF.
+            background: var(--sa-primary);
+            border-color: var(--sa-primary);
+            color: #FFFFFF;
         }
 
         .sa-page-btn:disabled {
-            opacity: 0.4.
-            cursor: not-allowed.
+            opacity: 0.4;
+            cursor: not-allowed;
         }
 
         .sa-page-info {
-            font-size: 13px.
-            color: var(--sa-muted).
+            font-size: 13px;
+            color: var(--sa-muted);
         }
 
         /* Responsive */
         @media (max-width: 1200px) {
             .sa-kpi-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr)).
+                grid-template-columns: repeat(2, minmax(0, 1fr));
             }
         }
 
         @media (max-width: 960px) {
             .sa-sidebar {
-                transform: translateX(-100%).
+                transform: translateX(-100%);
             }
 
             body.sa-nav-open .sa-sidebar {
-                transform: translateX(0).
+                transform: translateX(0);
             }
 
             body.sa-nav-open .sa-sidebar-overlay {
-                opacity: 1.
-                visibility: visible.
+                opacity: 1;
+                visibility: visible;
             }
 
             .sa-main {
-                margin-left: 0.
+                margin-left: 0;
             }
 
             .sa-menu-btn {
-                display: inline-flex.
+                display: inline-flex;
             }
 
             .sa-topbar {
-                padding: 0 18px.
+                padding: 0 18px;
             }
 
             .sa-content {
-                padding: 20px.
+                padding: 20px;
             }
 
             .sa-search {
-                width: 200px.
+                width: 200px;
             }
         }
 
         @media (max-width: 720px) {
             .sa-topbar {
-                gap: 12px.
+                gap: 12px;
             }
 
             .sa-search {
-                display: none.
+                display: none;
             }
 
             .sa-profile-copy {
-                display: none.
+                display: none;
             }
 
             .sa-profile-badge {
-                padding: 4px.
+                padding: 4px;
             }
 
             .sa-page-title {
-                font-size: 17px.
+                font-size: 17px;
             }
 
             .sa-breadcrumb {
-                font-size: 10px.
+                font-size: 10px;
             }
 
             .sa-content {
-                padding: 16px.
+                padding: 16px;
             }
 
             .sa-kpi-grid {
-                grid-template-columns: 1fr.
-                gap: 14px.
+                grid-template-columns: 1fr;
+                gap: 14px;
             }
 
             .sa-form-grid {
-                grid-template-columns: 1fr.
+                grid-template-columns: 1fr;
             }
 
             .sa-card-header,
             .sa-card-body {
-                padding-left: 18px.
-                padding-right: 18px.
+                padding-left: 18px;
+                padding-right: 18px;
             }
 
             .sa-table th,
             .sa-table td {
-                padding-left: 16px.
-                padding-right: 16px.
+                padding-left: 16px;
+                padding-right: 16px;
             }
 
             .sa-form-actions {
-                flex-direction: column-reverse.
-                align-items: stretch.
+                flex-direction: column-reverse;
+                align-items: stretch;
             }
 
             .sa-form-actions .sa-btn {
-                width: 100%.
+                width: 100%;
             }
 
             .fc-menu-grid {
-                grid-template-columns: 1fr.
+                grid-template-columns: 1fr;
+            }
+
+            .sa-control-bar {
+                align-items: stretch;
+            }
+
+            .sa-control-grow,
+            .sa-control-select {
+                min-width: 100%;
+            }
+
+            .sa-control-actions {
+                margin-left: 0;
+                width: 100%;
+            }
+
+            .sa-control-actions .sa-btn {
+                width: 100%;
+            }
+
+            .sa-order-foot {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .sa-order-actions .sa-btn {
+                flex: 1;
+            }
+
+            .sa-modal {
+                padding: 12px;
+            }
+
+            .sa-modal-dialog {
+                max-height: calc(100vh - 24px);
+            }
+
+            .sa-photo-field {
+                flex-direction: column;
             }
         }
     </style>
     @stack('styles')
 </head>
 <body>
+    @php
+        $sidebarMerchant = $merchant ?? auth()->user()->merchant;
+        $sidebarIsOpen = (bool) ($sidebarMerchant->is_active ?? false);
+    @endphp
     <div class="admin-layout">
         <!-- Sidebar -->
         <aside class="sa-sidebar" id="sidebar" role="navigation" aria-label="Navigasi admin">
             <div class="sa-brand">
                 <a href="{{ route('merchant.dashboard') }}" class="sa-brand-link" aria-label="Admin Foodstall">
                     <span class="sa-brand-icon">
-                        <img src="{{ asset('icons/Restaurant.svg') }}" alt="Admin Foodstall" width="28" height="28">
+                        <x-icon name="Restaurant" :size="28" />
                     </span>
                     <span class="sa-brand-text">
-                        <strong>{{ $merchant->name ?? 'Admin Foodstall' }}</strong>
-                        <small>{{ $merchant->is_active ? 'Open' : 'Closed' }}</small>
+                        <strong>{{ $sidebarMerchant->name ?? 'Admin Foodstall' }}</strong>
+                        <small>Admin Foodstall</small>
                     </span>
                 </a>
+                <form action="{{ route('merchant.status') }}" method="POST" class="sa-brand-status">
+                    @csrf
+                    @method('PATCH')
+                    <input type="hidden" name="is_active" value="{{ $sidebarIsOpen ? 0 : 1 }}">
+                    <button type="submit" class="sa-brand-toggle {{ $sidebarIsOpen ? 'is-on' : '' }}" aria-pressed="{{ $sidebarIsOpen ? 'true' : 'false' }}" title="{{ $sidebarIsOpen ? 'Close foodstall' : 'Open foodstall' }}">
+                        <span class="sa-brand-toggle-track" aria-hidden="true"></span>
+                        <span>{{ $sidebarIsOpen ? 'Open' : 'Closed' }}</span>
+                    </button>
+                </form>
             </div>
             
             <nav class="sa-nav" aria-label="Menu utama">
@@ -1476,7 +2007,7 @@
                     <div class="sa-nav-list">
                         <a href="{{ route('merchant.dashboard') }}" class="sa-nav-link {{ request()->routeIs('merchant.dashboard') ? 'is-active' : '' }}">
                             <span class="sa-nav-icon">
-                                <img src="{{ asset('icons/Home.svg') }}" alt="Home" width="18" height="18">
+                                <x-icon name="Home" :size="18" />
                             </span>
                             <span>Home</span>
                         </a>
@@ -1484,7 +2015,7 @@
                         <div class="sa-subnav">
                             <a href="{{ route('merchant.dashboard') }}#todays-orders" class="sa-subnav-link {{ request()->routeIs('merchant.dashboard') ? 'is-active' : '' }}">
                                 <span class="sa-subnav-dot"></span>
-                                <span>Order Masuk Hari Ini</span>
+                                <span>Order masuk hari ini</span>
                             </a>
                         </div>
                     </div>
@@ -1495,7 +2026,7 @@
                     <div class="sa-nav-list">
                         <a href="{{ route('merchant.orders') }}" class="sa-nav-link {{ request()->routeIs('merchant.orders') ? 'is-active' : '' }}">
                             <span class="sa-nav-icon">
-                                <img src="{{ asset('icons/Order-List.svg') }}" alt="Order" width="18" height="18">
+                                <x-icon name="Order-List" :size="18" />
                             </span>
                             <span>Order</span>
                         </a>
@@ -1503,7 +2034,7 @@
                         <div class="sa-subnav">
                             <a href="{{ route('merchant.orders') }}" class="sa-subnav-link {{ request()->routeIs('merchant.orders') ? 'is-active' : '' }}">
                                 <span class="sa-subnav-dot"></span>
-                                <span>Order Management</span>
+                                <span>Order management</span>
                             </a>
                         </div>
                     </div>
@@ -1514,7 +2045,7 @@
                     <div class="sa-nav-list">
                         <a href="{{ route('merchant.menu.index') }}" class="sa-nav-link {{ request()->routeIs('merchant.menu.*') ? 'is-active' : '' }}">
                             <span class="sa-nav-icon">
-                                <img src="{{ asset('icons/Menu-List.svg') }}" alt="Menu" width="18" height="18">
+                                <x-icon name="Menu-List" :size="18" />
                             </span>
                             <span>Menu</span>
                         </a>
@@ -1522,7 +2053,7 @@
                         <div class="sa-subnav">
                             <a href="{{ route('merchant.menu.index') }}" class="sa-subnav-link {{ request()->routeIs('merchant.menu.index') ? 'is-active' : '' }}">
                                 <span class="sa-subnav-dot"></span>
-                                <span>Menu Management</span>
+                                <span>Menu management</span>
                             </a>
                         </div>
                     </div>
@@ -1533,7 +2064,7 @@
                     <div class="sa-nav-list">
                         <a href="{{ route('merchant.account') }}" class="sa-nav-section {{ request()->routeIs('merchant.account') || request()->routeIs('merchant.account.*') ? 'is-section-active' : '' }}">
                             <span class="sa-nav-icon">
-                                <img src="{{ asset('icons/User-Account.svg') }}" alt="Account" width="18" height="18">
+                                <x-icon name="User-Account" :size="18" />
                             </span>
                             <span>Account</span>
                         </a>
@@ -1545,7 +2076,7 @@
                             </a>
                             <a href="{{ route('merchant.account.info') }}" class="sa-subnav-link {{ request()->routeIs('merchant.account.info') ? 'is-active' : '' }}">
                                 <span class="sa-subnav-dot"></span>
-                                <span>Foodstall Information</span>
+                                <span>Foodstall information</span>
                             </a>
                             <a href="{{ route('merchant.account.password') }}" class="sa-subnav-link {{ request()->routeIs('merchant.account.password') ? 'is-active' : '' }}">
                                 <span class="sa-subnav-dot"></span>
@@ -1600,7 +2131,7 @@
                 <div class="sa-topbar-right">
                     <div class="sa-profile-badge">
                         <div class="sa-profile-icon">
-                            <img src="{{ asset('icons/User-Account.svg') }}" alt="User" width="18" height="18">
+                            <x-icon name="User-Account" :size="18" />
                         </div>
                         <div class="sa-profile-copy">
                             <strong>{{ auth()->user()->name }}</strong>
@@ -1621,6 +2152,12 @@
                 @if(session('error'))
                 <div class="sa-alert sa-alert-error" role="alert">
                     {{ session('error') }}
+                </div>
+                @endif
+
+                @if(session('password_success'))
+                <div class="sa-alert sa-alert-success" role="status">
+                    {{ session('password_success') }}
                 </div>
                 @endif
 
