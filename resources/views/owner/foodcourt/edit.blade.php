@@ -52,20 +52,22 @@
                         </div>
                     </div>
 
-                    <label class="fc-upload" for="fcBannerInput">
-                        <span class="fc-upload-preview" id="fcBannerPreview">
-                            @if($foodcourt->banner_image)
-                                <img src="{{ asset('storage/' . $foodcourt->banner_image) }}" alt="{{ $foodcourt->name }}">
-                            @else
-                                <x-foodcourt.icon name="photo" :size="28" />
-                            @endif
-                        </span>
-                        <span class="fc-upload-copy">
-                            <strong>Upload cover photo</strong>
-                            <small>JPG, PNG, GIF, or WEBP. Maximum 4MB. Recommended 1200 &times; 400px.</small>
-                        </span>
-                        <input type="file" id="fcBannerInput" name="banner_image" accept="image/*" hidden>
-                    </label>
+                    @include('partials.image-cropper', [
+                        'cropperId' => 'bannerImageCropper',
+                        'inputId' => 'banner_image',
+                        'inputName' => 'banner_image',
+                        'imageUrl' => ($foodcourt->banner_image_original ?: $foodcourt->banner_image) ? asset('storage/' . ($foodcourt->banner_image_original ?: $foodcourt->banner_image)) : null,
+                        'alt' => $foodcourt->name . ' cover photo',
+                        'aspect' => '4 / 3',
+                        'maxWidth' => 1200,
+                        'filePrefix' => 'foodcourt-banner',
+                        'help' => 'Drag to position, pinch or scroll to zoom, then save.',
+                        'required' => false,
+                        'cropZoom' => $foodcourt->banner_image_crop_zoom ?? 100,
+                        'cropX' => $foodcourt->banner_image_crop_x ?? 50,
+                        'cropY' => $foodcourt->banner_image_crop_y ?? 50,
+                    ])
+                    <small style="color: var(--text-secondary);">Max 4MB, formats: JPG, PNG, GIF, WEBP. The cropped image is saved when you click Save Changes.</small>
                     @error('banner_image')
                         <span class="fc-field-error" style="margin-top: 6px;">{{ $message }}</span>
                     @enderror
@@ -283,35 +285,10 @@
 @push('scripts')
 <script>
     (() => {
-        const bannerInput = document.getElementById('fcBannerInput');
-        const bannerPreview = document.getElementById('fcBannerPreview');
-        const bannerCardPreview = document.getElementById('fcBannerCardPreview');
         const nameInput = document.getElementById('fcName');
         const locationInput = document.getElementById('fcLocationInput');
         const previewName = document.getElementById('fcPreviewName');
         const previewLocation = document.getElementById('fcPreviewLocation');
-
-        bannerInput?.addEventListener('change', () => {
-            const file = bannerInput.files?.[0];
-
-            if (!file) {
-                return;
-            }
-
-            const reader = new FileReader();
-            reader.addEventListener('load', (event) => {
-                const image = `<img src="${event.target.result}" alt="Selected cover photo preview">`;
-
-                if (bannerPreview) {
-                    bannerPreview.innerHTML = image;
-                }
-
-                if (bannerCardPreview) {
-                    bannerCardPreview.innerHTML = image;
-                }
-            });
-            reader.readAsDataURL(file);
-        });
 
         nameInput?.addEventListener('input', () => {
             if (previewName) {

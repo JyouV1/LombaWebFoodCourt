@@ -11,6 +11,10 @@ class Merchant extends Model
         'name',
         'description',
         'logo',
+        'logo_original',
+        'logo_crop_zoom',
+        'logo_crop_x',
+        'logo_crop_y',
         'logo_position',
         'logo_zoom',
         'logo_offset',
@@ -19,6 +23,9 @@ class Merchant extends Model
 
     protected $casts = [
         'is_active' => 'boolean',
+        'logo_crop_zoom' => 'integer',
+        'logo_crop_x' => 'float',
+        'logo_crop_y' => 'float',
     ];
 
     public function foodcourt()

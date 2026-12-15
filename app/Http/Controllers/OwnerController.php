@@ -10,7 +10,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
@@ -129,6 +128,10 @@ class OwnerController extends Controller
             'address' => 'nullable|string|max:1000',
             'description' => 'nullable|string',
             'banner_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:4096',
+            'banner_image_original' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:4096',
+            'banner_image_crop_zoom' => 'nullable|integer|between:100,300',
+            'banner_image_crop_x' => 'nullable|numeric|between:0,100',
+            'banner_image_crop_y' => 'nullable|numeric|between:0,100',
             'open_time' => 'nullable|date_format:H:i',
             'close_time' => 'nullable|date_format:H:i',
             'total_tables' => 'nullable|integer|min:0|max:100000',
@@ -148,13 +151,21 @@ class OwnerController extends Controller
             'is_active' => $request->boolean('is_active'),
         ];
 
-        if ($request->hasFile('banner_image')) {
-            if ($foodcourt->banner_image) {
-                Storage::disk('public')->delete($foodcourt->banner_image);
+        foreach (['banner_image_crop_zoom', 'banner_image_crop_x', 'banner_image_crop_y'] as $field) {
+            if (array_key_exists($field, $validated)) {
+                $foodcourtData[$field] = $validated[$field];
             }
-
-            $foodcourtData['banner_image'] = $request->file('banner_image')->store('banners', 'public');
         }
+
+        $this->applyImageUpload(
+            $request,
+            $foodcourtData,
+            'banner_image',
+            'banner_image_original',
+            'banners',
+            $foodcourt->banner_image,
+            $foodcourt->banner_image_original,
+        );
 
         $foodcourt->update($foodcourtData);
 
@@ -357,9 +368,7 @@ class OwnerController extends Controller
     {
         $merchant = $this->currentFoodcourt()->merchants()->findOrFail($id);
 
-        if ($merchant->logo) {
-            Storage::disk('public')->delete($merchant->logo);
-        }
+        $this->deleteImageFiles($merchant->logo, $merchant->logo_original);
 
         $merchant->delete();
 

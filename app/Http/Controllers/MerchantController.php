@@ -7,7 +7,6 @@ use App\Models\OrderItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rules\Password;
 
 class MerchantController extends Controller
@@ -90,15 +89,18 @@ class MerchantController extends Controller
             'price' => 'required|numeric|min:0',
             'category' => 'required|in:makanan,minuman,snack,dessert',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'image_original' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'image_crop_zoom' => 'nullable|integer|between:100,300',
+            'image_crop_x' => 'nullable|numeric|between:0,100',
+            'image_crop_y' => 'nullable|numeric|between:0,100',
             'is_available' => 'boolean',
             'is_bestseller' => 'boolean',
         ]);
 
         $validated['merchant_id'] = Auth::user()->merchant_id;
 
-        if ($request->hasFile('image')) {
-            $validated['image'] = $request->file('image')->store('menu-items', 'public');
-        }
+        unset($validated['image'], $validated['image_original']);
+        $this->applyImageUpload($request, $validated, 'image', 'image_original', 'menu-items');
 
         MenuItem::create($validated);
 
@@ -122,6 +124,10 @@ class MerchantController extends Controller
             'price' => 'required|numeric|min:0',
             'category' => 'required|in:makanan,minuman,snack,dessert',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'image_original' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'image_crop_zoom' => 'nullable|integer|between:100,300',
+            'image_crop_x' => 'nullable|numeric|between:0,100',
+            'image_crop_y' => 'nullable|numeric|between:0,100',
             'is_available' => 'boolean',
             'is_bestseller' => 'boolean',
         ]);
@@ -129,12 +135,16 @@ class MerchantController extends Controller
         $menuItem = MenuItem::where('merchant_id', Auth::user()->merchant_id)
             ->findOrFail($id);
 
-        if ($request->hasFile('image')) {
-            if ($menuItem->image) {
-                Storage::disk('public')->delete($menuItem->image);
-            }
-            $validated['image'] = $request->file('image')->store('menu-items', 'public');
-        }
+        unset($validated['image'], $validated['image_original']);
+        $this->applyImageUpload(
+            $request,
+            $validated,
+            'image',
+            'image_original',
+            'menu-items',
+            $menuItem->image,
+            $menuItem->image_original,
+        );
 
         $menuItem->update($validated);
 
@@ -147,9 +157,7 @@ class MerchantController extends Controller
         $menuItem = MenuItem::where('merchant_id', Auth::user()->merchant_id)
             ->findOrFail($id);
 
-        if ($menuItem->image) {
-            Storage::disk('public')->delete($menuItem->image);
-        }
+        $this->deleteImageFiles($menuItem->image, $menuItem->image_original);
 
         $menuItem->delete();
 
@@ -175,6 +183,10 @@ class MerchantController extends Controller
             'merchant_name' => 'required|string|max:255',
             'merchant_description' => 'nullable|string',
             'merchant_logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'logo_original' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'logo_crop_zoom' => 'nullable|integer|between:100,300',
+            'logo_crop_x' => 'nullable|numeric|between:0,100',
+            'logo_crop_y' => 'nullable|numeric|between:0,100',
             'logo_position' => ['nullable', 'regex:/^\d{1,3}% \d{1,3}%$/'],
             'logo_zoom' => ['nullable', 'integer', 'between:100,300'],
             'logo_offset' => ['nullable', 'regex:/^-?\d{1,3}% -?\d{1,3}%$/'],
@@ -202,12 +214,21 @@ class MerchantController extends Controller
             $merchantData['logo_offset'] = $validated['logo_offset'];
         }
 
-        if ($request->hasFile('merchant_logo')) {
-            if ($merchant->logo) {
-                Storage::disk('public')->delete($merchant->logo);
+        foreach (['logo_crop_zoom', 'logo_crop_x', 'logo_crop_y'] as $field) {
+            if (array_key_exists($field, $validated)) {
+                $merchantData[$field] = $validated[$field];
             }
-            $merchantData['logo'] = $request->file('merchant_logo')->store('merchant-logos', 'public');
         }
+
+        $this->applyImageUpload(
+            $request,
+            $merchantData,
+            'merchant_logo',
+            'logo_original',
+            'merchant-logos',
+            $merchant->logo,
+            $merchant->logo_original,
+        );
 
         $merchant->update($merchantData);
 

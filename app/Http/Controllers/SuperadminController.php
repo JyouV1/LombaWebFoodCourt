@@ -9,7 +9,6 @@ use App\Models\Order;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class SuperadminController extends Controller
@@ -89,12 +88,17 @@ class SuperadminController extends Controller
     {
         $validated = $request->validate([
             'image' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:4096',
+            'image_original' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:4096',
+            'image_crop_zoom' => 'nullable|integer|between:100,300',
+            'image_crop_x' => 'nullable|numeric|between:0,100',
+            'image_crop_y' => 'nullable|numeric|between:0,100',
             'title' => 'nullable|string|max:255',
             'subtitle' => 'nullable|string|max:500',
             'sort_order' => 'nullable|integer|min:0',
         ]);
 
-        $validated['image'] = $request->file('image')->store('landing-banners', 'public');
+        unset($validated['image'], $validated['image_original']);
+        $this->applyImageUpload($request, $validated, 'image', 'image_original', 'landing-banners');
         $validated['is_active'] = $request->boolean('is_active');
         $validated['sort_order'] = $validated['sort_order'] ?? 0;
 
@@ -117,15 +121,25 @@ class SuperadminController extends Controller
 
         $validated = $request->validate([
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:4096',
+            'image_original' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:4096',
+            'image_crop_zoom' => 'nullable|integer|between:100,300',
+            'image_crop_x' => 'nullable|numeric|between:0,100',
+            'image_crop_y' => 'nullable|numeric|between:0,100',
             'title' => 'nullable|string|max:255',
             'subtitle' => 'nullable|string|max:500',
             'sort_order' => 'nullable|integer|min:0',
         ]);
 
-        if ($request->hasFile('image')) {
-            Storage::disk('public')->delete($banner->image);
-            $validated['image'] = $request->file('image')->store('landing-banners', 'public');
-        }
+        unset($validated['image'], $validated['image_original']);
+        $this->applyImageUpload(
+            $request,
+            $validated,
+            'image',
+            'image_original',
+            'landing-banners',
+            $banner->image,
+            $banner->image_original,
+        );
 
         $validated['is_active'] = $request->boolean('is_active');
         $validated['sort_order'] = $validated['sort_order'] ?? 0;
@@ -150,7 +164,7 @@ class SuperadminController extends Controller
     {
         $banner = Banner::findOrFail($id);
 
-        Storage::disk('public')->delete($banner->image);
+        $this->deleteImageFiles($banner->image, $banner->image_original);
 
         $banner->delete();
 
@@ -242,6 +256,10 @@ class SuperadminController extends Controller
             'address' => 'nullable|string|max:1000',
             'description' => 'nullable|string',
             'banner_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:4096',
+            'banner_image_original' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:4096',
+            'banner_image_crop_zoom' => 'nullable|integer|between:100,300',
+            'banner_image_crop_x' => 'nullable|numeric|between:0,100',
+            'banner_image_crop_y' => 'nullable|numeric|between:0,100',
             'open_time' => 'nullable|date_format:H:i',
             'close_time' => 'nullable|date_format:H:i',
             'total_tables' => 'nullable|integer|min:0|max:100000',
@@ -262,9 +280,13 @@ class SuperadminController extends Controller
             'is_active' => $request->boolean('is_active'),
         ];
 
-        if ($request->hasFile('banner_image')) {
-            $foodcourtData['banner_image'] = $request->file('banner_image')->store('banners', 'public');
+        foreach (['banner_image_crop_zoom', 'banner_image_crop_x', 'banner_image_crop_y'] as $field) {
+            if (array_key_exists($field, $validated)) {
+                $foodcourtData[$field] = $validated[$field];
+            }
         }
+
+        $this->applyImageUpload($request, $foodcourtData, 'banner_image', 'banner_image_original', 'banners');
 
         $foodcourt = Foodcourt::create($foodcourtData);
 
@@ -305,6 +327,10 @@ class SuperadminController extends Controller
                 'address' => 'nullable|string|max:1000',
                 'description' => 'nullable|string',
                 'banner_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:4096',
+                'banner_image_original' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:4096',
+                'banner_image_crop_zoom' => 'nullable|integer|between:100,300',
+                'banner_image_crop_x' => 'nullable|numeric|between:0,100',
+                'banner_image_crop_y' => 'nullable|numeric|between:0,100',
                 'open_time' => 'nullable|date_format:H:i',
                 'close_time' => 'nullable|date_format:H:i',
                 'total_tables' => 'nullable|integer|min:0|max:100000',
@@ -325,12 +351,29 @@ class SuperadminController extends Controller
                 'is_active' => $request->boolean('is_active'),
             ];
 
-            if ($request->hasFile('banner_image')) {
-                if ($foodcourt->banner_image) {
-                    Storage::disk('public')->delete($foodcourt->banner_image);
+            foreach (['banner_image_crop_zoom', 'banner_image_crop_x', 'banner_image_crop_y'] as $field) {
+                if (array_key_exists($field, $validated)) {
+                    $foodcourtData[$field] = $validated[$field];
                 }
+            }
 
+            if ($request->hasFile('banner_image') && ! $request->has('banner_image_crop_zoom')) {
+                $this->deleteImageFiles($foodcourt->banner_image, $foodcourt->banner_image_original);
                 $foodcourtData['banner_image'] = $request->file('banner_image')->store('banners', 'public');
+                $foodcourtData['banner_image_original'] = null;
+                $foodcourtData['banner_image_crop_zoom'] = null;
+                $foodcourtData['banner_image_crop_x'] = null;
+                $foodcourtData['banner_image_crop_y'] = null;
+            } else {
+                $this->applyImageUpload(
+                    $request,
+                    $foodcourtData,
+                    'banner_image',
+                    'banner_image_original',
+                    'banners',
+                    $foodcourt->banner_image,
+                    $foodcourt->banner_image_original,
+                );
             }
 
             $foodcourt->update($foodcourtData);
@@ -412,9 +455,7 @@ class SuperadminController extends Controller
     {
         $foodcourt = Foodcourt::findOrFail($id);
 
-        if ($foodcourt->banner_image) {
-            Storage::disk('public')->delete($foodcourt->banner_image);
-        }
+        $this->deleteImageFiles($foodcourt->banner_image, $foodcourt->banner_image_original);
 
         $foodcourt->delete();
 

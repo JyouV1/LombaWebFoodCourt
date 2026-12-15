@@ -88,12 +88,15 @@
                     'cropperId' => 'menuImageCropper',
                     'inputId' => 'image',
                     'inputName' => 'image',
-                    'imageUrl' => $menuItem->image ? asset('storage/' . $menuItem->image) : null,
+                    'imageUrl' => ($menuItem->image_original ?: $menuItem->image) ? asset('storage/' . ($menuItem->image_original ?: $menuItem->image)) : null,
                     'alt' => $menuItem->name . ' image',
                     'aspect' => '1 / 1',
                     'maxWidth' => 1200,
                     'filePrefix' => 'menu-item',
                     'help' => 'Drag to position, pinch or scroll to zoom, then save.',
+                    'cropZoom' => $menuItem->image_crop_zoom ?? 100,
+                    'cropX' => $menuItem->image_crop_x ?? 50,
+                    'cropY' => $menuItem->image_crop_y ?? 50,
                 ])
                 <small>Max 2MB, formats: JPG, PNG, GIF. The cropped photo is saved when you click Update Menu Item.</small>
             </div>

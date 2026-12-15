@@ -11,6 +11,10 @@ class Foodcourt extends Model
         'location',
         'address',
         'banner_image',
+        'banner_image_original',
+        'banner_image_crop_zoom',
+        'banner_image_crop_x',
+        'banner_image_crop_y',
         'description',
         'open_time',
         'close_time',
@@ -21,6 +25,9 @@ class Foodcourt extends Model
     protected $casts = [
         'is_active' => 'boolean',
         'total_tables' => 'integer',
+        'banner_image_crop_zoom' => 'integer',
+        'banner_image_crop_x' => 'float',
+        'banner_image_crop_y' => 'float',
     ];
 
     public function merchants()

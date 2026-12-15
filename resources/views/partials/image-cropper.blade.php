@@ -9,6 +9,13 @@
     $filePrefix = $filePrefix ?? 'crop';
     $help = $help ?? 'Drag to position, pinch or scroll to zoom, then save.';
     $required = $required ?? false;
+    $cropZoomName = $cropZoomName ?? $inputName.'_crop_zoom';
+    $cropXName = $cropXName ?? $inputName.'_crop_x';
+    $cropYName = $cropYName ?? $inputName.'_crop_y';
+    $originalName = $originalName ?? $inputName.'_original';
+    $cropZoom = old($cropZoomName, $cropZoom ?? 100);
+    $cropX = old($cropXName, $cropX ?? 50);
+    $cropY = old($cropYName, $cropY ?? 50);
 @endphp
 
 <p style="color: var(--text-secondary); font-size: 13px; margin-bottom: 0.5rem;">{{ $help }}</p>
@@ -33,6 +40,10 @@
 </div>
 
 <input type="file" id="{{ $inputId }}" name="{{ $inputName }}" accept="image/*" @if($required) required @endif>
+<input type="hidden" id="{{ $cropperId }}CropZoom" name="{{ $cropZoomName }}" value="{{ $cropZoom }}">
+<input type="hidden" id="{{ $cropperId }}CropX" name="{{ $cropXName }}" value="{{ $cropX }}">
+<input type="hidden" id="{{ $cropperId }}CropY" name="{{ $cropYName }}" value="{{ $cropY }}">
+<input type="file" id="{{ $inputId }}Original" name="{{ $originalName }}" accept="image/*" hidden>
 
 <script>
     (() => {
@@ -42,6 +53,10 @@
         const zoomValue = document.getElementById(@json($cropperId.'ZoomValue'));
         const zoomWrapper = document.getElementById(@json($cropperId.'ZoomWrapper'));
         const fileInput = document.getElementById(@json($inputId));
+        const originalInput = document.getElementById(@json($inputId.'Original'));
+        const cropZoomInput = document.getElementById(@json($cropperId.'CropZoom'));
+        const cropXInput = document.getElementById(@json($cropperId.'CropX'));
+        const cropYInput = document.getElementById(@json($cropperId.'CropY'));
         const form = fileInput ? fileInput.form : null;
 
         if (!cropper || !image || !form) {
@@ -89,7 +104,7 @@
             dirty = true;
         };
 
-        const setup = () => {
+        const setup = (reset) => {
             const naturalWidth = image.naturalWidth || 1;
             const naturalHeight = image.naturalHeight || 1;
             const { width, height } = viewSize();
@@ -97,10 +112,41 @@
 
             state.baseW = naturalWidth * cover;
             state.baseH = naturalHeight * cover;
-            state.zoom = 1;
-            state.left = (width - state.baseW) / 2;
-            state.top = (height - state.baseH) / 2;
+
+            if (reset) {
+                state.zoom = 1;
+                state.left = (width - state.baseW) / 2;
+                state.top = (height - state.baseH) / 2;
+            } else {
+                const parsedZoom = parseFloat(cropZoomInput?.value);
+                const parsedX = parseFloat(cropXInput?.value);
+                const parsedY = parseFloat(cropYInput?.value);
+                const zoom = clamp(Number.isFinite(parsedZoom) ? parsedZoom : 100, 100, 300) / 100;
+                const focusX = clamp(Number.isFinite(parsedX) ? parsedX : 50, 0, 100) / 100;
+                const focusY = clamp(Number.isFinite(parsedY) ? parsedY : 50, 0, 100) / 100;
+
+                state.zoom = zoom;
+                state.left = width / 2 - focusX * state.baseW * zoom;
+                state.top = height / 2 - focusY * state.baseH * zoom;
+            }
+
+            clampState();
             render();
+        };
+
+        const writeCropFields = () => {
+            if (!cropZoomInput || !cropXInput || !cropYInput || !state.baseW) {
+                return;
+            }
+
+            const { width, height } = viewSize();
+            const zoom = state.zoom;
+            const focusX = clamp(((width / 2 - state.left) / (state.baseW * zoom)) * 100, 0, 100);
+            const focusY = clamp(((height / 2 - state.top) / (state.baseH * zoom)) * 100, 0, 100);
+
+            cropZoomInput.value = String(Math.round(zoom * 100));
+            cropXInput.value = String(Math.round(focusX * 100) / 100);
+            cropYInput.value = String(Math.round(focusY * 100) / 100);
         };
 
         // Keep the content under the focal point in place while zooming.
@@ -132,7 +178,7 @@
             }
 
             const wasNewFile = resetOnLoad;
-            setup();
+            setup(resetOnLoad);
             resetOnLoad = false;
             dirty = wasNewFile;
         };
@@ -165,6 +211,17 @@
             image.src = objectUrl;
             cropper.style.display = 'block';
             zoomWrapper.style.display = 'flex';
+
+            if (originalInput && typeof DataTransfer !== 'undefined') {
+                const transfer = new DataTransfer();
+                transfer.items.add(file);
+
+                try {
+                    originalInput.files = transfer.files;
+                } catch (error) {
+                    // Leave the original field empty; the server keeps the previous original.
+                }
+            }
         });
 
         const startDrag = (pointerId, x, y) => {
@@ -294,6 +351,7 @@
 
             event.preventDefault();
             submitting = true;
+            writeCropFields();
 
             const { width, height } = viewSize();
             const displayScale = (state.baseW * state.zoom) / image.naturalWidth;

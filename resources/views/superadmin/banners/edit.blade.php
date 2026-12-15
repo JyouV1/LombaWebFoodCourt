@@ -54,12 +54,15 @@
                 'cropperId' => 'bannerImageCropper',
                 'inputId' => 'image',
                 'inputName' => 'image',
-                'imageUrl' => $banner->image ? asset('storage/' . $banner->image) : null,
+                'imageUrl' => ($banner->image_original ?: $banner->image) ? asset('storage/' . ($banner->image_original ?: $banner->image)) : null,
                 'alt' => ($banner->title ?: 'Landing banner') . ' image',
                 'aspect' => '16 / 9',
                 'maxWidth' => 1920,
                 'filePrefix' => 'landing-banner',
                 'help' => 'Drag to position, pinch or scroll to zoom, then save.',
+                'cropZoom' => $banner->image_crop_zoom ?? 100,
+                'cropX' => $banner->image_crop_x ?? 50,
+                'cropY' => $banner->image_crop_y ?? 50,
             ])
             <small style="color: #666;">Max 4MB, formats: JPG, PNG, GIF, WEBP. The cropped image is saved when you click Update Banner.</small>
         </div>

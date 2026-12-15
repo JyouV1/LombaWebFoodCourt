@@ -112,24 +112,29 @@
                      role="img"
                      tabindex="0"
                      aria-label="Logo preview, drag to reposition and scroll to zoom"
-                     style="position: relative; width: 100%; max-width: 460px; aspect-ratio: 2 / 1; overflow: hidden; border-radius: var(--radius-md); background: var(--color-bg-tertiary); box-shadow: var(--shadow-sm); cursor: grab; touch-action: none; user-select: none; {{ $merchant->logo ? '' : 'display: none;' }}">
+                     style="position: relative; width: 100%; max-width: 460px; aspect-ratio: 2 / 1; overflow: hidden; border-radius: var(--radius-md); background: var(--color-bg-tertiary); box-shadow: var(--shadow-sm); cursor: grab; touch-action: none; user-select: none; {{ ($merchant->logo_original ?: $merchant->logo) ? '' : 'display: none;' }}">
                     <img id="logoCropperImage"
-                         src="{{ $merchant->logo ? asset('storage/' . $merchant->logo) : '' }}"
+                         src="{{ ($merchant->logo_original ?: $merchant->logo) ? asset('storage/' . ($merchant->logo_original ?: $merchant->logo)) : '' }}"
                          alt="{{ $merchant->name }} logo"
                          draggable="false"
                          style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; user-select: none; -webkit-user-drag: none;">
                 </div>
 
-                <div id="logoZoomWrapper" style="display: {{ $merchant->logo ? 'flex' : 'none' }}; align-items: center; gap: 0.75rem; max-width: 460px; margin-top: 0.75rem;">
+                <div id="logoZoomWrapper" style="display: {{ ($merchant->logo_original ?: $merchant->logo) ? 'flex' : 'none' }}; align-items: center; gap: 0.75rem; max-width: 460px; margin-top: 0.75rem;">
                     <label for="logoZoom" style="margin: 0; font-size: 13px; color: var(--text-secondary); white-space: nowrap;">Zoom</label>
-                    <input type="range" id="logoZoom" name="logo_zoom" min="100" max="300" step="5" value="{{ old('logo_zoom', $merchant->logo_zoom ?? 100) }}"
+                    <input type="range" id="logoZoom" min="100" max="300" step="5" value="{{ old('logo_crop_zoom', $merchant->logo_crop_zoom ?? 100) }}"
                            style="flex: 1; padding: 0; border: none; background: transparent; box-shadow: none; height: auto; cursor: pointer; accent-color: var(--color-primary-medium);">
-                    <span id="logoZoomValue" style="font-size: 13px; color: var(--text-secondary); min-width: 44px; text-align: right;">{{ old('logo_zoom', $merchant->logo_zoom ?? 100) }}%</span>
+                    <span id="logoZoomValue" style="font-size: 13px; color: var(--text-secondary); min-width: 44px; text-align: right;">{{ old('logo_crop_zoom', $merchant->logo_crop_zoom ?? 100) }}%</span>
                 </div>
 
                 <input type="hidden" name="logo_position" id="logoPosition" value="{{ old('logo_position', $merchant->logo_position ?? '50% 50%') }}">
                 <input type="hidden" name="logo_offset" id="logoOffset" value="{{ old('logo_offset', $merchant->logo_offset ?? '0% 0%') }}">
+                <input type="hidden" name="logo_zoom" id="logoZoomDisplay" value="{{ old('logo_zoom', $merchant->logo_zoom ?? 100) }}">
+                <input type="hidden" name="logo_crop_zoom" id="logoCropZoom" value="{{ old('logo_crop_zoom', $merchant->logo_crop_zoom ?? 100) }}">
+                <input type="hidden" name="logo_crop_x" id="logoCropX" value="{{ old('logo_crop_x', $merchant->logo_crop_x ?? 50) }}">
+                <input type="hidden" name="logo_crop_y" id="logoCropY" value="{{ old('logo_crop_y', $merchant->logo_crop_y ?? 50) }}">
                 <input type="file" id="merchant_logo" name="merchant_logo" accept="image/*,.svg">
+                <input type="file" id="merchant_logo_original" name="logo_original" accept="image/*,.svg" hidden>
                 <small>Max 2MB. Formats: JPG, PNG, GIF, SVG. The cropped result is saved when you click Save Changes.</small>
             </div>
 
@@ -190,10 +195,15 @@
         const image = document.getElementById('logoCropperImage');
         const positionInput = document.getElementById('logoPosition');
         const offsetInput = document.getElementById('logoOffset');
+        const displayZoomInput = document.getElementById('logoZoomDisplay');
+        const cropZoomInput = document.getElementById('logoCropZoom');
+        const cropXInput = document.getElementById('logoCropX');
+        const cropYInput = document.getElementById('logoCropY');
         const zoomInput = document.getElementById('logoZoom');
         const zoomValue = document.getElementById('logoZoomValue');
         const zoomWrapper = document.getElementById('logoZoomWrapper');
         const fileInput = document.getElementById('merchant_logo');
+        const originalInput = document.getElementById('merchant_logo_original');
         const form = fileInput ? fileInput.form : null;
 
         if (!cropper || !image || !form) {
@@ -218,19 +228,13 @@
         let objectUrl = null;
 
         const readStoredCrop = () => {
-            const [px, py] = String(positionInput.value).trim().split(' ').map(parseFloat);
-            const [ox, oy] = String(offsetInput.value).trim().split(' ').map(parseFloat);
+            const px = parseFloat(cropXInput?.value);
+            const py = parseFloat(cropYInput?.value);
 
             return {
-                position: {
-                    x: Number.isFinite(px) ? clamp(px, 0, 100) : 50,
-                    y: Number.isFinite(py) ? clamp(py, 0, 100) : 50,
-                },
-                offset: {
-                    x: Number.isFinite(ox) ? ox : 0,
-                    y: Number.isFinite(oy) ? oy : 0,
-                },
-                zoom: clamp(parseInt(zoomInput.value, 10) || 100, 100, 300) / 100,
+                x: clamp(Number.isFinite(px) ? px : 50, 0, 100),
+                y: clamp(Number.isFinite(py) ? py : 50, 0, 100),
+                zoom: clamp(parseInt(cropZoomInput?.value, 10) || 100, 100, 300) / 100,
             };
         };
 
@@ -256,6 +260,21 @@
             dirty = true;
         };
 
+        const writeCropFields = () => {
+            if (!cropZoomInput || !cropXInput || !cropYInput || !state.baseW) {
+                return;
+            }
+
+            const { width, height } = viewSize();
+            const zoom = state.zoom;
+            const focusX = clamp(((width / 2 - state.left) / (state.baseW * zoom)) * 100, 0, 100);
+            const focusY = clamp(((height / 2 - state.top) / (state.baseH * zoom)) * 100, 0, 100);
+
+            cropZoomInput.value = String(Math.round(zoom * 100));
+            cropXInput.value = String(Math.round(focusX * 100) / 100);
+            cropYInput.value = String(Math.round(focusY * 100) / 100);
+        };
+
         const setup = (reset) => {
             const naturalWidth = image.naturalWidth || 1;
             const naturalHeight = image.naturalHeight || 1;
@@ -272,11 +291,8 @@
             } else {
                 const crop = readStoredCrop();
                 state.zoom = crop.zoom;
-
-                const baseLeft = -(crop.position.x / 100) * (state.baseW - width);
-                const baseTop = -(crop.position.y / 100) * (state.baseH - height);
-                state.left = width / 2 + (crop.offset.x / 100) * width + crop.zoom * (baseLeft - width / 2);
-                state.top = height / 2 + (crop.offset.y / 100) * height + crop.zoom * (baseTop - height / 2);
+                state.left = width / 2 - (crop.x / 100) * state.baseW * state.zoom;
+                state.top = height / 2 - (crop.y / 100) * state.baseH * state.zoom;
             }
 
             clampState();
@@ -347,6 +363,17 @@
             image.src = objectUrl;
             cropper.style.display = 'block';
             zoomWrapper.style.display = 'flex';
+
+            if (originalInput && typeof DataTransfer !== 'undefined') {
+                const transfer = new DataTransfer();
+                transfer.items.add(file);
+
+                try {
+                    originalInput.files = transfer.files;
+                } catch (error) {
+                    // Leave the original field empty; the server keeps the previous original.
+                }
+            }
         });
 
         const startDrag = (pointerId, x, y) => {
@@ -476,6 +503,7 @@
 
             event.preventDefault();
             submitting = true;
+            writeCropFields();
 
             const { width, height } = viewSize();
             const displayScale = (state.baseW * state.zoom) / image.naturalWidth;
@@ -526,6 +554,9 @@
                 positionInput.value = '50% 50%';
                 offsetInput.value = '0% 0%';
                 zoomInput.value = 100;
+                if (displayZoomInput) {
+                    displayZoomInput.value = '100';
+                }
                 submitForm();
             };
 
