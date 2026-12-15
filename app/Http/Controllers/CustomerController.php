@@ -87,6 +87,13 @@ class CustomerController extends Controller
             'cart' => 'required|json',
         ]);
 
+        $foodcourt = Foodcourt::findOrFail($validated['foodcourt_id']);
+        $tableNumber = (int) $validated['table_number'];
+
+        if ($foodcourt->total_tables > 0 && ($tableNumber < 1 || $tableNumber > $foodcourt->total_tables)) {
+            return back()->withErrors(['table_number' => 'Nomor meja tidak tersedia.']);
+        }
+
         $cart = json_decode($validated['cart'], true);
 
         if (empty($cart)) {

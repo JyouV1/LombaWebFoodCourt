@@ -93,6 +93,7 @@ class MerchantController extends Controller
             ->findOrFail($orderItemId);
 
         $orderItem->update(['status' => $validated['status']]);
+        $orderItem->order->syncOrderStatus();
 
         return back()->with('success', 'Order status updated successfully!');
     }

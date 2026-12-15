@@ -42,6 +42,25 @@ class Order extends Model
         return $this->hasMany(OrderItem::class);
     }
 
+    /**
+     * Derive the order status from its items: completed when every item is done,
+     * otherwise the least progressed active item status.
+     */
+    public function syncOrderStatus(): void
+    {
+        $statuses = $this->orderItems()->pluck('status');
+
+        if ($statuses->isEmpty()) {
+            return;
+        }
+
+        $progress = ['pending' => 0, 'accepted' => 1, 'processing' => 2, 'completed' => 3];
+
+        $orderStatus = $statuses->sortBy(fn (string $status) => $progress[$status] ?? 0)->first();
+
+        $this->update(['order_status' => $orderStatus]);
+    }
+
     public function getGroupedItemsByMerchantAttribute()
     {
         return $this->orderItems->groupBy('merchant_id');

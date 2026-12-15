@@ -4,57 +4,53 @@
 
 @push('styles')
 <style>
-    /* Page Header with Back Button */
-    .page-header-bar {
-        background: var(--primary-dark);
-        color: var(--text-on-primary);
-        padding: 16px 0;
-        position: sticky;
-        top: 0;
-        z-index: 100;
-        box-shadow: var(--shadow-md);
+    body {
+        background: #FDFEFD;
+        padding-top: 64px;
     }
 
-    .page-header-bar .container {
+    .checkout-title {
+        color: var(--color-primary);
+        font-size: 30px;
+        font-weight: 700;
+        margin: 1rem 0 0;
+        text-align: center;
+    }
+
+    .float-actions {
+        position: fixed;
+        bottom: 2rem;
+        right: 2rem;
+        z-index: 1000;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 12px;
+    }
+
+    .back-float {
         display: flex;
         align-items: center;
-        justify-content: space-between;
-    }
-
-    .page-header-title {
-        font-size: 20px;
-        font-weight: 700;
-        color: var(--text-on-primary);
-        margin: 0;
-    }
-
-    .back-btn {
-        display: inline-flex;
-        align-items: center;
         gap: 8px;
-        padding: 8px 16px;
-        font-size: 13px;
+        padding: 0.75rem 1.25rem;
+        border-radius: var(--radius-full);
+        background: var(--color-primary);
+        color: white;
+        font-size: 14px;
         font-weight: 600;
-        color: var(--text-on-primary);
-        background: rgba(255, 255, 255, 0.15);
-        border-radius: var(--radius-md);
-        transition: all var(--transition-fast);
-        white-space: nowrap;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        transition: background var(--transition-fast), transform var(--transition-fast);
     }
 
-    .back-btn:hover {
-        background: rgba(255, 255, 255, 0.25);
-        color: var(--text-on-primary);
-    }
-
-    .back-btn:focus-visible {
-        outline: 2px solid var(--accent-cta);
-        outline-offset: 2px;
+    .back-float:hover {
+        background: var(--color-primary-medium);
+        transform: scale(1.04);
     }
 
     .checkout-container {
         display: grid;
         grid-template-columns: 1fr 400px;
+        align-items: start;
         gap: 2rem;
         margin: 2rem 0;
     }
@@ -78,7 +74,8 @@
         color: var(--primary-dark);
     }
 
-    .form-group input {
+    .form-group input,
+    .form-group select {
         width: 100%;
         padding: 12px 16px;
         border: 2px solid var(--border-primary);
@@ -89,7 +86,8 @@
         color: var(--text-primary);
     }
 
-    .form-group input:focus {
+    .form-group input:focus,
+    .form-group select:focus {
         outline: none;
         border-color: var(--accent-cta);
         box-shadow: 0 0 0 3px #E0F4F9;
@@ -241,22 +239,21 @@
             position: static;
         }
     }
+
+    @media (max-width: 600px) {
+        .float-actions {
+            bottom: 1.25rem;
+            right: 1.25rem;
+        }
+    }
 </style>
 @endpush
 
 @section('content')
-<!-- Header with Back Button -->
-<header class="page-header-bar" role="banner">
-    <div class="container">
-        <h1 class="page-header-title">Checkout</h1>
-        <a href="{{ route('customer.foodcourt', $foodcourt->id) }}" class="back-btn">
-            <img src="{{ asset('icons/Back-Button.svg') }}" alt="" width="18" height="18" aria-hidden="true">
-            Kembali
-        </a>
-    </div>
-</header>
+@include('partials.landing-navbar', ['solid' => true])
 
 <div class="container">
+    <h1 class="checkout-title">Checkout</h1>
     @if($errors->any())
     <div class="alert alert-error">
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
@@ -284,7 +281,16 @@
                 
                 <div class="form-group">
                     <label for="table_number">Table Number *</label>
+                    @if($foodcourt->total_tables > 0)
+                    <select id="table_number" name="table_number" required>
+                        <option value="" disabled selected>Select table</option>
+                        @for($table = 1; $table <= $foodcourt->total_tables; $table++)
+                            <option value="{{ $table }}">Table {{ $table }}</option>
+                        @endfor
+                    </select>
+                    @else
                     <input type="text" id="table_number" name="table_number" required>
+                    @endif
                 </div>
                 
                 <div class="form-group">
@@ -313,6 +319,13 @@
             </div>
         </div>
     </div>
+</div>
+
+<div class="float-actions">
+    <a href="{{ route('customer.foodcourt', $foodcourt->id) }}" class="back-float">
+        <img src="{{ asset('icons/Back-Button.svg') }}" alt="" width="18" height="18" aria-hidden="true">
+        Kembali
+    </a>
 </div>
 
 @push('scripts')
