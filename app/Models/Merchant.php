@@ -19,13 +19,23 @@ class Merchant extends Model
         'logo_zoom',
         'logo_offset',
         'is_active',
+        'location',
+        'booth_number',
+        'address',
+        'open_time',
+        'close_time',
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
+<<<<<<< HEAD
         'logo_crop_zoom' => 'integer',
         'logo_crop_x' => 'float',
         'logo_crop_y' => 'float',
+=======
+        'open_time' => 'datetime:H:i',
+        'close_time' => 'datetime:H:i',
+>>>>>>> 73885c3 (fix bug)
     ];
 
     public function foodcourt()

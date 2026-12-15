@@ -611,7 +611,7 @@
             <article class="step reveal">
                 <div class="step-number">1</div>
                 <div class="step-icon">
-                    <img src="{{ asset('icons/Food-Court.svg') }}" alt="Pilih Food Court" width="32" height="32">
+                    <img class="step-icon-dark" src="{{ asset('icons/Food-Court.svg') }}" alt="Pilih Food Court" width="32" height="32">
                 </div>
                 <h3 class="step-title">Pilih Food Court atau Scan Kode QR</h3>
                 <p class="step-description">Temukan food court terdekat dari daftar atau scan kode QR di meja untuk langsung memulai pemesanan.</p>
@@ -646,7 +646,7 @@
             <article class="step reveal">
                 <div class="step-number">5</div>
                 <div class="step-icon">
-                    <img src="{{ asset('icons/Time.svg') }}" alt="Tunggu Pesanan" width="32" height="32">
+                    <img class="step-icon-dark" src="{{ asset('icons/Time.svg') }}" alt="Tunggu Pesanan" width="32" height="32">
                 </div>
                 <h3 class="step-title">Tunggu Hingga Pesanan Diantarkan</h3>
                 <p class="step-description">Duduk santai di meja Anda. Pesanan akan diantar langsung ke meja oleh tim food court. Nikmati makanan Anda!</p>

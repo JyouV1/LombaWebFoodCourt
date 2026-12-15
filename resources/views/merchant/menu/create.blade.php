@@ -1,47 +1,23 @@
-@extends('layouts.dashboard')
+@extends('layouts.merchant')
 
-@section('title', 'Add New Menu - Merchant Dashboard')
-
-@section('sidebar-icon', '🍽️')
-
-@section('sidebar-nav')
-<a href="{{ route('merchant.dashboard') }}" class="nav-item">
-    <span class="nav-icon icon-bg icon-bg-sm">
-        <img src="{{ asset('icons/Home.svg') }}" alt="Home" width="20" height="20">
-    </span>
-    <span>Home</span>
-</a>
-<a href="{{ route('merchant.orders') }}" class="nav-item">
-    <span class="nav-icon icon-bg icon-bg-sm">
-        <img src="{{ asset('icons/Order-List.svg') }}" alt="Orders" width="20" height="20">
-    </span>
-    <span>Order</span>
-</a>
-<a href="{{ route('merchant.menu.index') }}" class="nav-item active">
-    <span class="nav-icon icon-bg icon-bg-sm">
-        <img src="{{ asset('icons/Menu-List.svg') }}" alt="Menu" width="20" height="20">
-    </span>
-    <span>Menu</span>
-</a>
-<a href="{{ route('merchant.account') }}" class="nav-item">
-    <span class="nav-icon icon-bg icon-bg-sm">
-        <img src="{{ asset('icons/User-Account.svg') }}" alt="Account" width="20" height="20">
-    </span>
-    <span>Account</span>
-</a>
-@endsection
+@section('title', 'Admin Foodstall - Add New Menu')
+@section('page-title', 'Add New Menu')
+@section('breadcrumb', 'Menu')
 
 @section('content')
-<div class="page-header">
-    <h1 class="page-title">Add New Menu Item</h1>
-    <div class="header-actions">
-        <a href="{{ route('merchant.menu.index') }}" class="btn btn-outline">← Back to Menu</a>
+<div class="sa-page-head">
+    <h2 class="sa-page-title">Add New Menu Item</h2>
+    <div class="sa-actions">
+        <a href="{{ route('merchant.menu.index') }}" class="sa-btn sa-btn-ghost">
+            <img src="{{ asset('icons/Back-Button.svg') }}" alt="Back" width="17" height="17">
+            Back to Menu
+        </a>
     </div>
 </div>
 
 @if($errors->any())
-<div class="alert alert-error">
-    <ul style="margin: 0; padding-left: 1.5rem;">
+<div class="sa-alert sa-alert-error" role="alert">
+    <ul style="margin: 0; padding-left: 18px;">
         @foreach($errors->all() as $error)
             <li>{{ $error }}</li>
         @endforeach
@@ -49,40 +25,58 @@
 </div>
 @endif
 
-<div class="card">
-    <div class="card-body">
+<div class="sa-card">
+    <div class="sa-card-body">
         <form action="{{ route('merchant.menu.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
             
-            <div class="form-group">
-                <label for="name">Menu Name *</label>
-                <input type="text" id="name" name="name" value="{{ old('name') }}" required>
+            <div class="sa-field">
+                <label for="name">Menu Name <span style="color: var(--sa-danger);">*</span></label>
+                <div style="position: relative;">
+                    <img src="{{ asset('icons/Restaurant.svg') }}" alt="" width="18" height="18" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--sa-muted); pointer-events: none;">
+                    <input type="text" id="name" name="name" value="{{ old('name') }}" required class="sa-input" placeholder="e.g., Nasi Goreng" style="padding-left: 40px;">
+                </div>
+                @error('name')
+                    <span style="font-size: 12px; color: var(--sa-danger);">{{ $message }}</span>
+                @enderror
             </div>
 
-            <div class="form-group">
+            <div class="sa-field">
                 <label for="description">Description</label>
-                <textarea id="description" name="description" rows="4">{{ old('description') }}</textarea>
+                <textarea id="description" name="description" class="sa-textarea" placeholder="Describe the menu item...">{{ old('description') }}</textarea>
             </div>
 
-            <div class="form-row">
-                <div class="form-group">
-                    <label for="price">Price (Rp) *</label>
-                    <input type="number" id="price" name="price" value="{{ old('price') }}" min="0" step="0.01" required>
+            <div class="sa-form-grid">
+                <div class="sa-field">
+                    <label for="price">Price (Rp) <span style="color: var(--sa-danger);">*</span></label>
+                    <div style="position: relative;">
+                        <img src="{{ asset('icons/Income.svg') }}" alt="" width="18" height="18" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--sa-muted); pointer-events: none;">
+                        <input type="number" id="price" name="price" value="{{ old('price') }}" min="0" step="0.01" required class="sa-input" placeholder="0" style="padding-left: 40px;">
+                    </div>
+                    @error('price')
+                        <span style="font-size: 12px; color: var(--sa-danger);">{{ $message }}</span>
+                    @enderror
                 </div>
 
-                <div class="form-group">
-                    <label for="category">Category *</label>
-                    <select id="category" name="category" required>
-                        <option value="makanan" {{ old('category') == 'makanan' ? 'selected' : '' }}>Makanan</option>
-                        <option value="minuman" {{ old('category') == 'minuman' ? 'selected' : '' }}>Minuman</option>
-                        <option value="snack" {{ old('category') == 'snack' ? 'selected' : '' }}>Snack</option>
-                        <option value="dessert" {{ old('category') == 'dessert' ? 'selected' : '' }}>Dessert</option>
-                    </select>
+                <div class="sa-field">
+                    <label for="category">Category <span style="color: var(--sa-danger);">*</span></label>
+                    <div style="position: relative;">
+                        <img src="{{ asset('icons/Menu-List.svg') }}" alt="" width="18" height="18" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--sa-muted); pointer-events: none;">
+                        <select id="category" name="category" required class="sa-select" style="padding-left: 40px;">
+                            <option value="makanan" {{ old('category') == 'makanan' ? 'selected' : '' }}>Makanan</option>
+                            <option value="minuman" {{ old('category') == 'minuman' ? 'selected' : '' }}>Minuman</option>
+                            <option value="snack" {{ old('category') == 'snack' ? 'selected' : '' }}>Snack</option>
+                            <option value="dessert" {{ old('category') == 'dessert' ? 'selected' : '' }}>Dessert</option>
+                        </select>
+                    </div>
+                    @error('category')
+                        <span style="font-size: 12px; color: var(--sa-danger);">{{ $message }}</span>
+                    @enderror
                 </div>
             </div>
 
-            <div class="form-group">
-                <label for="image">Image</label>
+            <div class="sa-field">
+                <label for="image">Menu Photo</label>
                 @include('partials.image-cropper', [
                     'cropperId' => 'menuImageCropper',
                     'inputId' => 'image',
@@ -94,26 +88,30 @@
                     'filePrefix' => 'menu-item',
                     'help' => 'Drag to position, pinch or scroll to zoom, then save.',
                 ])
-                <small>Max 2MB, formats: JPG, PNG, GIF. The cropped photo is saved when you create the menu item.</small>
+                <span class="sa-hint">Max 2MB, formats: JPG, PNG, GIF. The cropped photo is saved when you create the menu item.</span>
             </div>
 
-            <div class="form-group">
-                <label>
+            <div class="sa-field">
+                <label class="sa-checkbox-row" style="cursor: pointer;">
+                    <input type="hidden" name="is_available" value="0">
                     <input type="checkbox" name="is_available" value="1" {{ old('is_available', true) ? 'checked' : '' }} style="width: auto; margin-right: 8px;">
                     Available for order
                 </label>
             </div>
 
-            <div class="form-group">
-                <label>
+            <div class="sa-field">
+                <label class="sa-checkbox-row" style="cursor: pointer;">
                     <input type="checkbox" name="is_bestseller" value="1" {{ old('is_bestseller') ? 'checked' : '' }} style="width: auto; margin-right: 8px;">
                     Mark as Bestseller
                 </label>
             </div>
 
-            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
-                <button type="submit" class="btn btn-primary" style="flex: 1;">Create Menu Item</button>
-                <a href="{{ route('merchant.menu.index') }}" class="btn btn-outline" style="flex: 1;">Cancel</a>
+            <div class="sa-form-actions">
+                <a href="{{ route('merchant.menu.index') }}" class="sa-btn sa-btn-secondary" style="flex: 1;">Cancel</a>
+                <button type="submit" class="sa-btn sa-btn-primary" style="flex: 1;">
+                    <img src="{{ asset('icons/Menu-List.svg') }}" alt="Add" width="17" height="17">
+                    Create Menu Item
+                </button>
             </div>
         </form>
     </div>

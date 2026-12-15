@@ -60,7 +60,17 @@ Route::middleware(['auth', 'role:merchant'])->prefix('merchant')->name('merchant
     // Account Settings
     Route::get('/account', [MerchantController::class, 'account'])->name('account');
     Route::put('/account', [MerchantController::class, 'updateAccount'])->name('account.update');
-    Route::put('/account/password', [MerchantController::class, 'updatePassword'])->name('account.password');
+    
+    // Account - Foodstall Information
+    Route::get('/account/info', [MerchantController::class, 'accountInfo'])->name('account.info');
+    Route::put('/account/info', [MerchantController::class, 'updateAccountInfo'])->name('account.info.update');
+    
+    // Account - Password
+    Route::get('/account/password', [MerchantController::class, 'accountPassword'])->name('account.password');
+    Route::put('/account/password', [MerchantController::class, 'updatePassword'])->name('account.password.update');
+    
+    // Menu - Toggle Availability
+    Route::patch('/menu/{id}/toggle-availability', [MerchantController::class, 'toggleMenuAvailability'])->name('menu.toggle-availability');
 });
 
 /*

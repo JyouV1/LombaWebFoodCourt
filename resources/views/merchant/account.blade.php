@@ -1,56 +1,30 @@
-@extends('layouts.dashboard')
+@extends('layouts.merchant')
 
-@section('title', 'Account Settings - Merchant Dashboard')
+@php
+    $activeTab = request()->segment(3) ?? 'profile';
+    $isProfile = $activeTab === 'profile';
+    $isInfo = $activeTab === 'info';
+    $isPassword = $activeTab === 'password';
+@endphp
 
-@section('sidebar-icon', '🍽️')
-
-@section('sidebar-nav')
-<a href="{{ route('merchant.dashboard') }}" class="nav-item">
-    <span class="nav-icon">
-        <img src="{{ asset('icons/Home.svg') }}" alt="Home" width="20" height="20">
-    </span>
-    <span>Home</span>
-</a>
-<a href="{{ route('merchant.orders') }}" class="nav-item">
-    <span class="nav-icon">
-        <img src="{{ asset('icons/Order-List.svg') }}" alt="Orders" width="20" height="20">
-    </span>
-    <span>Order</span>
-</a>
-<a href="{{ route('merchant.menu.index') }}" class="nav-item">
-    <span class="nav-icon">
-        <img src="{{ asset('icons/Menu-List.svg') }}" alt="Menu" width="20" height="20">
-    </span>
-    <span>Menu</span>
-</a>
-<a href="{{ route('merchant.account') }}" class="nav-item active">
-    <span class="nav-icon">
-        <img src="{{ asset('icons/User-Account.svg') }}" alt="Account" width="20" height="20">
-    </span>
-    <span>Account</span>
-</a>
-@endsection
+@section('title', 'Admin Foodstall - ' . ($isProfile ? 'Profile' : ($isInfo ? 'Foodstall Information' : 'Password')))
+@section('page-title', $isProfile ? 'Profile' : ($isInfo ? 'Foodstall Information' : 'Password'))
+@section('breadcrumb', 'Account / ' . ($isProfile ? 'Profile' : ($isInfo ? 'Foodstall Information' : 'Password')))
 
 @section('content')
-<div class="page-header">
-    <h1 class="page-title">Account Settings</h1>
-    <div class="header-actions">
-        <div class="user-info" style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px;">
-            <span class="user-name" style="font-weight: 600; color: var(--text-primary);">{{ Auth::user()->name }}</span>
-            <span class="user-role" style="font-size: 12px; color: var(--text-muted);">Merchant Manager</span>
-        </div>
-    </div>
+<div class="sa-page-head">
+    <h2 class="sa-page-title">{{ $isProfile ? 'Profile' : ($isInfo ? 'Foodstall Information' : 'Password') }}</h2>
 </div>
 
 @if(session('success'))
-<div class="alert alert-success">
+<div class="sa-alert sa-alert-success" role="status">
     {{ session('success') }}
 </div>
 @endif
 
-@if($errors->any() && ! $errors->hasAny(['current_password', 'new_password', 'new_password_confirmation']))
-<div class="alert alert-error">
-    <ul style="margin: 0; padding-left: 1.5rem;">
+@if($errors->any() && !$isPassword)
+<div class="sa-alert sa-alert-error" role="alert">
+    <ul style="margin: 0; padding-left: 18px;">
         @foreach($errors->all() as $error)
             <li>{{ $error }}</li>
         @endforeach
@@ -58,45 +32,49 @@
 </div>
 @endif
 
-<div class="card">
-    <div class="card-header">
-        <h2 class="card-title">Profile Information</h2>
+@if($isProfile)
+<!-- Profile Tab -->
+<div class="sa-card" style="max-width: 600px;">
+    <div class="sa-card-header">
+        <h2 class="sa-card-title">Profile Information</h2>
     </div>
-    <div class="card-body">
+    <div class="sa-card-body">
         <form action="{{ route('merchant.account.update') }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PUT')
             
-            <h3 style="color: var(--primary-dark); margin-bottom: 1rem; margin-top: 1rem;">User Information</h3>
-            
-            <div class="form-group">
-                <label for="name">Your Name *</label>
-                <div class="search-wrapper" style="position: relative;">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted);"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path d="M9 10a3 3 0 1 0 6 0a3 3 0 1 0 -6 0"/><path d="M6.168 18.849a4 4 0 0 1 3.832 -2.849h4a4 4 0 0 1 3.834 2.855"/></svg>
-                    <input type="text" id="name" name="name" value="{{ old('name', Auth::user()->name) }}" required style="padding-left: 44px;">
-                </div>
+            <div class="sa-field" style="text-align: center; margin-bottom: 24px;">
+                <div style="width: 80px; height: 80px; border-radius: 50%; background: rgba(0, 105, 137, 0.1); color: var(--sa-primary); display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 700; margin: 0 auto 12px;">{{ strtoupper(auth()->user()->name[0]) }}</div>
+                <strong style="font-size: 16px; color: var(--sa-text);">{{ auth()->user()->name }}</strong>
+                <div style="margin-top: 4px; font-size: 13px; color: var(--sa-muted);">Admin Foodstall</div>
+                <div style="margin-top: 2px; font-size: 12px; color: var(--sa-muted);">{{ auth()->user()->email }}</div>
             </div>
 
-            <div class="form-group">
-                <label for="email">Email *</label>
-                <div class="search-wrapper" style="position: relative;">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted);"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10"/><path d="M3 7l9 6l9 -6"/></svg>
-                    <input type="email" id="email" name="email" value="{{ old('email', Auth::user()->email) }}" required style="padding-left: 44px;">
+            <hr style="margin: 16px 0; border: none; border-top: 1px solid var(--sa-border-soft);">
+
+            <div class="sa-field">
+                <label for="name">Full Name <span style="color: var(--sa-danger);">*</span></label>
+                <div style="position: relative;">
+                    <img src="{{ asset('icons/User-Account.svg') }}" alt="" width="18" height="18" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--sa-muted); pointer-events: none;">
+                    <input type="text" id="name" name="name" value="{{ old('name', auth()->user()->name) }}" required class="sa-input" placeholder="Full name" style="padding-left: 40px;">
                 </div>
+                @error('name')
+                    <span style="font-size: 12px; color: var(--sa-danger);">{{ $message }}</span>
+                @enderror
             </div>
 
-            <hr style="margin: 2rem 0; border: none; border-top: 1px solid var(--border-light);">
-
-            <h3 style="color: var(--primary-dark); margin-bottom: 1rem;">Restaurant Information</h3>
-
-            <div class="form-group">
-                <label for="merchant_name">Restaurant Name *</label>
-                <div class="search-wrapper" style="position: relative;">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted);"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 21l18 0"/><path d="M3 7v1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1m0 1a3 3 0 0 0 6 0v-1h-18l2 -4h14l2 4"/><path d="M5 21l0 -10.15"/><path d="M19 21l0 -10.15"/><path d="M9 21v-4a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v4"/></svg>
-                    <input type="text" id="merchant_name" name="merchant_name" value="{{ old('merchant_name', $merchant->name) }}" required style="padding-left: 44px;">
+            <div class="sa-field">
+                <label for="email">Email <span style="color: var(--sa-danger);">*</span></label>
+                <div style="position: relative;">
+                    <img src="{{ asset('icons/Email.svg') }}" alt="" width="18" height="18" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--sa-muted); pointer-events: none;">
+                    <input type="email" id="email" name="email" value="{{ old('email', auth()->user()->email) }}" required class="sa-input" placeholder="email@foodstall.com" style="padding-left: 40px;">
                 </div>
+                @error('email')
+                    <span style="font-size: 12px; color: var(--sa-danger);">{{ $message }}</span>
+                @enderror
             </div>
 
+<<<<<<< HEAD
             <div class="form-group">
                 <label for="merchant_description">Description</label>
                 <textarea id="merchant_description" name="merchant_description" rows="4">{{ old('merchant_description', $merchant->description) }}</textarea>
@@ -140,51 +118,203 @@
 
             <div style="display: flex; gap: 1rem; margin-top: 2rem;">
                 <button type="submit" class="btn btn-primary" style="flex: 1;">Save Changes</button>
+=======
+            <div class="sa-form-actions">
+                <button type="submit" class="sa-btn sa-btn-primary" style="flex: 1;">
+                    <img src="{{ asset('icons/Save.svg') }}" alt="Save" width="17" height="17">
+                    Save Profile
+                </button>
+>>>>>>> 73885c3 (fix bug)
             </div>
         </form>
     </div>
 </div>
-
-<div class="card">
-    <div class="card-header">
-        <h2 class="card-title">Change Password</h2>
+@elseif($isInfo)
+<!-- Foodstall Information Tab -->
+<div class="sa-card" style="max-width: 800px;">
+    <div class="sa-card-header">
+        <h2 class="sa-card-title">Foodstall Information</h2>
     </div>
-    <div class="card-body">
+    <div class="sa-card-body">
+        <form action="{{ route('merchant.account.info.update') }}" method="POST" enctype="multipart/form-data">
+            @csrf
+            @method('PUT')
+            
+            <section style="margin-bottom: 32px;">
+                <h3 style="font-size: 14px; font-weight: 600; color: var(--sa-text); margin-bottom: 16px;">Foodstall Identity</h3>
+                
+                <div class="sa-field">
+                    <label for="merchant_name">Foodstall Name <span style="color: var(--sa-danger);">*</span></label>
+                    <div style="position: relative;">
+                        <img src="{{ asset('icons/Restaurant.svg') }}" alt="" width="18" height="18" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--sa-muted); pointer-events: none;">
+                        <input type="text" id="merchant_name" name="merchant_name" value="{{ old('merchant_name', $merchant->name) }}" required class="sa-input" placeholder="e.g., Warung Makmur" style="padding-left: 40px;">
+                    </div>
+                    @error('merchant_name')
+                        <span style="font-size: 12px; color: var(--sa-danger);">{{ $message }}</span>
+                    @enderror
+                </div>
+
+                <div class="sa-field">
+                    <label for="merchant_description">Description</label>
+                    <textarea id="merchant_description" name="merchant_description" class="sa-textarea" placeholder="Describe your foodstall, specialties, or unique selling points...">{{ old('merchant_description', $merchant->description) }}</textarea>
+                </div>
+
+                <div class="sa-field">
+                    <label for="merchant_logo">Foodstall Logo / Banner</label>
+                    @include('partials.image-cropper', [
+                        'cropperId' => 'merchantLogoCropper',
+                        'inputId' => 'merchant_logo',
+                        'inputName' => 'merchant_logo',
+                        'imageUrl' => $merchant->logo ? asset('storage/' . $merchant->logo) : null,
+                        'alt' => $merchant->name . ' logo',
+                        'aspect' => '2 / 1',
+                        'maxWidth' => 1200,
+                        'filePrefix' => 'merchant',
+                        'help' => 'Drag to position, pinch or scroll to zoom, then save.',
+                    ])
+                    <span class="sa-hint">Max 2MB, formats: JPG, PNG, GIF, SVG. The cropped result is saved when you click Save Changes.</span>
+                </div>
+            </section>
+
+            <hr style="margin: 16px 0; border: none; border-top: 1px solid var(--sa-border-soft);">
+
+            <section style="margin-bottom: 32px;">
+                <h3 style="font-size: 14px; font-weight: 600; color: var(--sa-text); margin-bottom: 16px;">Location & Booth</h3>
+                
+                <div class="sa-form-grid">
+                    <div class="sa-field">
+                        <label for="location">Location / Area</label>
+                        <div style="position: relative;">
+                            <img src="{{ asset('icons/Location.svg') }}" alt="" width="18" height="18" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--sa-muted); pointer-events: none;">
+                            <input type="text" id="location" name="location" value="{{ old('location', $merchant->location ?? '') }}" class="sa-input" placeholder="e.g., Blok A, Lantai 1" style="padding-left: 40px;">
+                        </div>
+                    </div>
+
+                    <div class="sa-field">
+                        <label for="booth_number">Booth / Stall Number</label>
+                        <div style="position: relative;">
+                            <img src="{{ asset('icons/Table.svg') }}" alt="" width="18" height="18" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--sa-muted); pointer-events: none;">
+                            <input type="text" id="booth_number" name="booth_number" value="{{ old('booth_number', $merchant->booth_number ?? '') }}" class="sa-input" placeholder="e.g., A-12" style="padding-left: 40px;">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sa-field">
+                    <label for="address">Full Address</label>
+                    <textarea id="address" name="address" class="sa-textarea" rows="3" placeholder="Complete address including landmarks...">{{ old('address', $merchant->address ?? '') }}</textarea>
+                </div>
+            </section>
+
+            <hr style="margin: 16px 0; border: none; border-top: 1px solid var(--sa-border-soft);">
+
+            <section>
+                <h3 style="font-size: 14px; font-weight: 600; color: var(--sa-text); margin-bottom: 16px;">Operating Hours</h3>
+                
+                <div class="sa-form-grid">
+                    <div class="sa-field">
+                        <label for="open_time">Open Time</label>
+                        <div style="position: relative;">
+                            <img src="{{ asset('icons/Time.svg') }}" alt="" width="18" height="18" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--sa-muted); pointer-events: none;">
+                            <input type="time" id="open_time" name="open_time" value="{{ old('open_time', $merchant->open_time ? substr($merchant->open_time, 0, 5) : '') }}" class="sa-input" style="padding-left: 40px;">
+                        </div>
+                    </div>
+
+                    <div class="sa-field">
+                        <label for="close_time">Close Time</label>
+                        <div style="position: relative;">
+                            <img src="{{ asset('icons/Time.svg') }}" alt="" width="18" height="18" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--sa-muted); pointer-events: none;">
+                            <input type="time" id="close_time" name="close_time" value="{{ old('close_time', $merchant->close_time ? substr($merchant->close_time, 0, 5) : '') }}" class="sa-input" style="padding-left: 40px;">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sa-field">
+                    <label class="sa-checkbox-row" style="cursor: pointer;">
+                        <input type="hidden" name="is_active" value="0">
+                        <input type="checkbox" name="is_active" value="1" {{ old('is_active', $merchant->is_active ?? true) ? 'checked' : '' }} style="width: auto; margin-right: 8px;">
+                        Foodstall is active and accepting orders
+                    </label>
+                </div>
+            </section>
+
+            <div class="sa-form-actions" style="margin-top: 24px;">
+                <button type="submit" class="sa-btn sa-btn-primary" style="flex: 1;">
+                    <img src="{{ asset('icons/Save.svg') }}" alt="Save" width="17" height="17">
+                    Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+@else
+<!-- Password Tab -->
+<div class="sa-card" style="max-width: 480px;">
+    <div class="sa-card-header">
+        <div style="display: flex; align-items: center; gap: 10px; justify-content: center; margin-bottom: 8px;">
+            <img src="{{ asset('icons/Password.svg') }}" alt="Password" width="26" height="26" style="color: var(--sa-primary);">
+        </div>
+        <h2 class="sa-card-title" style="text-align: center;">Change Password</h2>
+        <p class="sa-card-subtitle" style="text-align: center;">Update the sign-in password for your Admin Foodstall account.</p>
+    </div>
+    <div class="sa-card-body">
         <form action="{{ route('merchant.account.password') }}" method="POST">
             @csrf
             @method('PUT')
             
-            <div class="form-group">
-                <label for="current_password">Current Password *</label>
-                <div class="search-wrapper" style="position: relative;">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted);"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M16.555 3.843l3.602 3.602a2.877 2.877 0 0 1 0 4.069l-2.643 2.643a2.877 2.877 0 0 1 -4.069 0l-.301 -.301l-6.558 6.558a2 2 0 0 1 -1.239 .578l-.175 .008h-1.172a1 1 0 0 1 -.993 -.883l-.007 -.117v-1.172a2 2 0 0 1 .467 -1.284l.119 -.13l.414 -.414h2v-2h2v-2l2.144 -2.144l-.301 -.301a2.877 2.877 0 0 1 0 -4.069l2.643 -2.643a2.877 2.877 0 0 1 4.069 0"/><path d="M15 9h.01"/></svg>
-                    <input type="password" id="current_password" name="current_password" required class="@error('current_password') input-error @enderror" style="padding-left: 44px;">
+            @if($errors->any())
+            <div class="sa-alert sa-alert-error" role="alert" style="margin-bottom: 20px;">
+                <ul style="margin: 0; padding-left: 18px;">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+            @endif
+
+            <div class="sa-field">
+                <label for="current_password">Current Password <span style="color: var(--sa-danger);">*</span></label>
+                <div style="position: relative;">
+                    <img src="{{ asset('icons/Password.svg') }}" alt="" width="18" height="18" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--sa-muted); pointer-events: none;">
+                    <input type="password" id="current_password" name="current_password" required class="sa-input @error('current_password') input-error @enderror" placeholder="Enter current password" style="padding-left: 40px;" autocomplete="current-password">
                 </div>
+                @error('current_password')
+                    <span style="font-size: 12px; color: var(--sa-danger);">{{ $message }}</span>
+                @enderror
             </div>
 
-            <div class="form-group">
-                <label for="new_password">New Password *</label>
-                <div class="search-wrapper" style="position: relative;">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted);"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M16.555 3.843l3.602 3.602a2.877 2.877 0 0 1 0 4.069l-2.643 2.643a2.877 2.877 0 0 1 -4.069 0l-.301 -.301l-6.558 6.558a2 2 0 0 1 -1.239 .578l-.175 .008h-1.172a1 1 0 0 1 -.993 -.883l-.007 -.117v-1.172a2 2 0 0 1 .467 -1.284l.119 -.13l.414 -.414h2v-2h2v-2l2.144 -2.144l-.301 -.301a2.877 2.877 0 0 1 0 -4.069l2.643 -2.643a2.877 2.877 0 0 1 4.069 0"/><path d="M15 9h.01"/></svg>
-                    <input type="password" id="new_password" name="new_password" required minlength="8" class="@error('new_password') input-error @enderror" style="padding-left: 44px;">
+            <div class="sa-field">
+                <label for="new_password">New Password <span style="color: var(--sa-danger);">*</span></label>
+                <div style="position: relative;">
+                    <img src="{{ asset('icons/Password.svg') }}" alt="" width="18" height="18" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--sa-muted); pointer-events: none;">
+                    <input type="password" id="new_password" name="new_password" required minlength="8" class="sa-input @error('new_password') input-error @enderror" placeholder="Minimum 8 characters" style="padding-left: 40px;" autocomplete="new-password">
                 </div>
-                <small>Minimum 8 characters</small>
+                @error('new_password')
+                    <span style="font-size: 12px; color: var(--sa-danger);">{{ $message }}</span>
+                @enderror
+                <span class="sa-hint">Minimum 8 characters</span>
             </div>
 
-            <div class="form-group">
-                <label for="new_password_confirmation">Confirm New Password *</label>
-                <div class="search-wrapper" style="position: relative;">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted);"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M16.555 3.843l3.602 3.602a2.877 2.877 0 0 1 0 4.069l-2.643 2.643a2.877 2.877 0 0 1 -4.069 0l-.301 -.301l-6.558 6.558a2 2 0 0 1 -1.239 .578l-.175 .008h-1.172a1 1 0 0 1 -.993 -.883l-.007 -.117v-1.172a2 2 0 0 1 .467 -1.284l.119 -.13l.414 -.414h2v-2h2v-2l2.144 -2.144l-.301 -.301a2.877 2.877 0 0 1 0 -4.069l2.643 -2.643a2.877 2.877 0 0 1 4.069 0"/><path d="M15 9h.01"/></svg>
-                    <input type="password" id="new_password_confirmation" name="new_password_confirmation" required minlength="8" class="@error('new_password') input-error @enderror" style="padding-left: 44px;">
+            <div class="sa-field">
+                <label for="new_password_confirmation">Confirm New Password <span style="color: var(--sa-danger);">*</span></label>
+                <div style="position: relative;">
+                    <img src="{{ asset('icons/Password.svg') }}" alt="" width="18" height="18" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--sa-muted); pointer-events: none;">
+                    <input type="password" id="new_password_confirmation" name="new_password_confirmation" required minlength="8" class="sa-input @error('new_password') input-error @enderror" placeholder="Re-enter new password" style="padding-left: 40px;" autocomplete="new-password">
                 </div>
+                @error('new_password_confirmation')
+                    <span style="font-size: 12px; color: var(--sa-danger);">{{ $message }}</span>
+                @enderror
             </div>
 
-            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
-                <button type="submit" class="btn btn-primary" style="flex: 1;">Update Password</button>
+            <div class="sa-form-actions" style="margin-top: 24px;">
+                <button type="submit" class="sa-btn sa-btn-primary" style="flex: 1;">
+                    <img src="{{ asset('icons/Password.svg') }}" alt="Update" width="17" height="17">
+                    Update Password
+                </button>
             </div>
         </form>
     </div>
 </div>
+<<<<<<< HEAD
 
 @endsection
 
@@ -578,3 +708,7 @@
     })();
 </script>
 @endpush
+=======
+@endif
+@endsection
+>>>>>>> 73885c3 (fix bug)

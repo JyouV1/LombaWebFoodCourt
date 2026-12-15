@@ -172,6 +172,90 @@ class MerchantController extends Controller
         return view('merchant.account', compact('merchant'));
     }
 
+    public function accountInfo()
+    {
+        $merchant = Auth::user()->merchant;
+
+        return view('merchant.account', compact('merchant'));
+    }
+
+    public function updateAccountInfo(Request $request)
+    {
+        $merchant = Auth::user()->merchant;
+
+        $validated = $request->validate([
+            'merchant_name' => 'required|string|max:255',
+            'merchant_description' => 'nullable|string',
+            'merchant_logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'logo_position' => ['nullable', 'regex:/^\d{1,3}% \d{1,3}%$/'],
+            'logo_zoom' => ['nullable', 'integer', 'between:100,300'],
+            'logo_offset' => ['nullable', 'regex:/^-?\d{1,3}% -?\d{1,3}%$/'],
+            'location' => 'nullable|string|max:255',
+            'booth_number' => 'nullable|string|max:50',
+            'address' => 'nullable|string',
+            'open_time' => 'nullable|date_format:H:i',
+            'close_time' => 'nullable|date_format:H:i',
+            'is_active' => 'boolean',
+        ]);
+
+        $merchantData = [
+            'name' => $validated['merchant_name'],
+            'description' => $validated['merchant_description'],
+            'location' => $validated['location'] ?? null,
+            'booth_number' => $validated['booth_number'] ?? null,
+            'address' => $validated['address'] ?? null,
+            'open_time' => $validated['open_time'] ?? null,
+            'close_time' => $validated['close_time'] ?? null,
+            'is_active' => $request->boolean('is_active'),
+        ];
+
+        if (! empty($validated['logo_position'])) {
+            $merchantData['logo_position'] = $validated['logo_position'];
+        }
+
+        if (! empty($validated['logo_zoom'])) {
+            $merchantData['logo_zoom'] = $validated['logo_zoom'];
+        }
+
+        if (! empty($validated['logo_offset'])) {
+            $merchantData['logo_offset'] = $validated['logo_offset'];
+        }
+
+        if ($request->hasFile('merchant_logo')) {
+            if ($merchant->logo) {
+                Storage::disk('public')->delete($merchant->logo);
+            }
+            $merchantData['logo'] = $request->file('merchant_logo')->store('merchant-logos', 'public');
+        }
+
+        $merchant->update($merchantData);
+
+        return back()->with('success', 'Foodstall information updated successfully!');
+    }
+
+    public function accountPassword()
+    {
+        return view('merchant.account');
+    }
+
+    public function toggleMenuAvailability(Request $request, $id)
+    {
+        $menuItem = MenuItem::where('merchant_id', Auth::user()->merchant_id)
+            ->findOrFail($id);
+
+        $validated = $request->validate([
+            'is_available' => 'required|boolean',
+        ]);
+
+        $menuItem->update(['is_available' => $validated['is_available']]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Availability updated successfully',
+            'is_available' => $menuItem->is_available,
+        ]);
+    }
+
     public function updateAccount(Request $request)
     {
         $merchant = Auth::user()->merchant;

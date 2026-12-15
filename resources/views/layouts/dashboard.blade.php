@@ -1704,7 +1704,7 @@
                     $logoLabel = match($userRole) {
                         'superadmin' => 'Superadmin Dashboard',
                         'owner' => 'FoodCourt Admin',
-                        'merchant' => 'Merchant Dashboard',
+                        'merchant' => 'Admin Foodstall',
                         default => 'FoodCourt Admin',
                     };
                 @endphp
