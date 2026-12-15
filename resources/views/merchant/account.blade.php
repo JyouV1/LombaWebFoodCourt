@@ -74,7 +74,6 @@
                 @enderror
             </div>
 
-<<<<<<< HEAD
             <div class="form-group">
                 <label for="merchant_description">Description</label>
                 <textarea id="merchant_description" name="merchant_description" rows="4">{{ old('merchant_description', $merchant->description) }}</textarea>
@@ -116,15 +115,11 @@
                 <small>Max 2MB. Formats: JPG, PNG, GIF, SVG. The cropped result is saved when you click Save Changes.</small>
             </div>
 
-            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
-                <button type="submit" class="btn btn-primary" style="flex: 1;">Save Changes</button>
-=======
-            <div class="sa-form-actions">
+            <div class="sa-form-actions" style="margin-top: 24px;">
                 <button type="submit" class="sa-btn sa-btn-primary" style="flex: 1;">
                     <img src="{{ asset('icons/Save.svg') }}" alt="Save" width="17" height="17">
                     Save Profile
                 </button>
->>>>>>> 73885c3 (fix bug)
             </div>
         </form>
     </div>
@@ -314,8 +309,7 @@
         </form>
     </div>
 </div>
-<<<<<<< HEAD
-
+@endif
 @endsection
 
 @push('scripts')
@@ -708,7 +702,3 @@
     })();
 </script>
 @endpush
-=======
-@endif
-@endsection
->>>>>>> 73885c3 (fix bug)
