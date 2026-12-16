@@ -30,7 +30,7 @@ class PasswordResetController extends Controller
         }
 
         // Always answer the same way so the form cannot be used to probe registered emails.
-        return back()->with('status', 'Jika email terdaftar, link reset password telah dikirim.');
+        return back()->with('status', 'Jika email terdaftar, link reset password telah dikirim.')->with('forgot_open', true);
     }
 
     public function showResetPassword(Request $request, string $token): View
