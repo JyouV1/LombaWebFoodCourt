@@ -157,7 +157,7 @@
                 <h3 class="sa-card-title">Top Performing Food Stalls</h3>
                 <p class="sa-card-subtitle">Paid revenue across the last 7 days.</p>
             </div>
-            <a href="{{ route('owner.stalls.index') }}" class="sa-btn sa-btn-secondary sa-btn-sm">View all</a>
+            <a href="{{ route('owner.merchants.index') }}" class="sa-btn sa-btn-secondary sa-btn-sm">View all</a>
         </div>
 
         <div class="sa-card-body">

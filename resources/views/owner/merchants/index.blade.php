@@ -47,6 +47,14 @@
         tone="primary"
         meta="Across all tenant menus"
     />
+
+    <x-foodcourt.stat-card
+        label="Stall Orders Today"
+        :value="number_format($summary['orders_today'])"
+        icon="Order-List"
+        tone="accent"
+        meta="Across all food stalls"
+    />
 </div>
 
 <div class="sa-card fc-filter-card">

@@ -85,9 +85,6 @@ Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->grou
     Route::get('/dashboard', [OwnerController::class, 'dashboard'])->name('dashboard');
     Route::get('/overview', [OwnerController::class, 'overview'])->name('overview');
 
-    // Food Stall Directory (read-only monitoring)
-    Route::get('/stalls', [OwnerController::class, 'stallsIndex'])->name('stalls.index');
-
     // Food Court Management
     Route::get('/foodcourt/edit', [OwnerController::class, 'editFoodcourt'])->name('foodcourt.edit');
     Route::put('/foodcourt', [OwnerController::class, 'updateFoodcourt'])->name('foodcourt.update');

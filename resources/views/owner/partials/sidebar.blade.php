@@ -1,11 +1,10 @@
 @php
     $isDashboard = request()->routeIs('owner.dashboard');
     $isOverview = request()->routeIs('owner.overview');
-    $isDirectory = request()->routeIs('owner.stalls.*');
     $isStallManagement = request()->routeIs('owner.merchants.*');
     $isFoodcourtInfo = request()->routeIs('owner.foodcourt.*');
     $isPassword = request()->routeIs('owner.account.password*');
-    $homeActive = $isDashboard || $isOverview || $isDirectory;
+    $homeActive = $isDashboard || $isOverview;
     $settingsActive = $isFoodcourtInfo || $isPassword;
     $foodcourt = auth()->user()->foodcourt;
 @endphp
@@ -38,10 +37,6 @@
                 <a href="{{ route('owner.overview') }}" class="fc-subnav-link {{ $isOverview ? 'is-active' : '' }}">
                     <span class="fc-subnav-dot"></span>
                     Food court overview
-                </a>
-                <a href="{{ route('owner.stalls.index') }}" class="fc-subnav-link {{ $isDirectory ? 'is-active' : '' }}">
-                    <span class="fc-subnav-dot"></span>
-                    Food stall
                 </a>
             </div>
         </div>

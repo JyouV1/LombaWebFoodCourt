@@ -88,31 +88,6 @@ class OwnerController extends Controller
         ));
     }
 
-    public function stallsIndex()
-    {
-        $foodcourt = $this->currentFoodcourt();
-
-        $stalls = $foodcourt->merchants()
-            ->withCount('menuItems')
-            ->orderByDesc('is_active')
-            ->orderBy('name')
-            ->get();
-
-        $todayOrdersByMerchant = $this->todayOrdersByMerchant($foodcourt);
-        $activeStalls = $stalls->where('is_active', true)->count();
-        $totalMenuItems = $stalls->sum('menu_items_count');
-        $ordersToday = $todayOrdersByMerchant->sum();
-
-        return view('owner.stalls.index', compact(
-            'foodcourt',
-            'stalls',
-            'todayOrdersByMerchant',
-            'activeStalls',
-            'totalMenuItems',
-            'ordersToday',
-        ));
-    }
-
     public function editFoodcourt()
     {
         $foodcourt = $this->currentFoodcourt();
@@ -225,6 +200,7 @@ class OwnerController extends Controller
             'stalls' => $foodcourt->merchants()->count(),
             'active_stalls' => $foodcourt->merchants()->where('is_active', true)->count(),
             'menu_items' => $foodcourt->merchants()->withCount('menuItems')->get()->sum('menu_items_count'),
+            'orders_today' => $todayOrdersByMerchant->sum(),
         ];
 
         $drawerMode = null;
