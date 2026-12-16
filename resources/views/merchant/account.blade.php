@@ -70,56 +70,9 @@
                 @enderror
             </div>
 
-<<<<<<< HEAD
             <div class="sa-form-actions">
                 <button type="submit" class="sa-btn sa-btn-primary">
                     <x-icon name="Save" :size="17" />
-=======
-            <div class="form-group">
-                <label for="merchant_description">Description</label>
-                <textarea id="merchant_description" name="merchant_description" rows="4">{{ old('merchant_description', $merchant->description) }}</textarea>
-            </div>
-
-            <div class="form-group">
-                <label for="merchant_logo">Restaurant Icon / Logo</label>
-                <p style="color: var(--text-secondary, var(--sa-muted)); font-size: 13px; margin-bottom: 0.5rem;">
-                    Drag to position, pinch or scroll to zoom, then save.
-                </p>
-
-                <div id="logoCropper"
-                     role="img"
-                     tabindex="0"
-                     aria-label="Logo preview, drag to reposition and scroll to zoom"
-                     style="position: relative; width: 100%; max-width: 460px; aspect-ratio: 2 / 1; overflow: hidden; border-radius: var(--radius-md, var(--sa-radius-md)); background: var(--color-bg-tertiary, var(--sa-surface-soft)); box-shadow: var(--shadow-sm, var(--sa-shadow-sm)); cursor: grab; touch-action: none; user-select: none; {{ ($merchant->logo_original ?: $merchant->logo) ? '' : 'display: none;' }}">
-                    <img id="logoCropperImage"
-                         src="{{ ($merchant->logo_original ?: $merchant->logo) ? asset('storage/' . ($merchant->logo_original ?: $merchant->logo)) : '' }}"
-                         alt="{{ $merchant->name }} logo"
-                         draggable="false"
-                         style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; pointer-events: none; user-select: none; -webkit-user-drag: none;">
-                </div>
-
-                <div id="logoZoomWrapper" style="display: {{ ($merchant->logo_original ?: $merchant->logo) ? 'flex' : 'none' }}; align-items: center; gap: 0.75rem; max-width: 460px; margin-top: 0.75rem;">
-                    <label for="logoZoom" style="margin: 0; font-size: 13px; color: var(--text-secondary, var(--sa-muted)); white-space: nowrap;">Zoom</label>
-                    <input type="range" id="logoZoom" min="100" max="300" step="5" value="{{ old('logo_crop_zoom', $merchant->logo_crop_zoom ?? 100) }}"
-                           style="flex: 1; padding: 0; border: none; background: transparent; box-shadow: none; height: auto; cursor: pointer; accent-color: var(--color-primary-medium, var(--sa-primary));">
-                    <span id="logoZoomValue" style="font-size: 13px; color: var(--text-secondary, var(--sa-muted)); min-width: 44px; text-align: right;">{{ old('logo_crop_zoom', $merchant->logo_crop_zoom ?? 100) }}%</span>
-                </div>
-
-                <input type="hidden" name="logo_position" id="logoPosition" value="{{ old('logo_position', $merchant->logo_position ?? '50% 50%') }}">
-                <input type="hidden" name="logo_offset" id="logoOffset" value="{{ old('logo_offset', $merchant->logo_offset ?? '0% 0%') }}">
-                <input type="hidden" name="logo_zoom" id="logoZoomDisplay" value="{{ old('logo_zoom', $merchant->logo_zoom ?? 100) }}">
-                <input type="hidden" name="logo_crop_zoom" id="logoCropZoom" value="{{ old('logo_crop_zoom', $merchant->logo_crop_zoom ?? 100) }}">
-                <input type="hidden" name="logo_crop_x" id="logoCropX" value="{{ old('logo_crop_x', $merchant->logo_crop_x ?? 50) }}">
-                <input type="hidden" name="logo_crop_y" id="logoCropY" value="{{ old('logo_crop_y', $merchant->logo_crop_y ?? 50) }}">
-                <input type="file" id="merchant_logo" name="merchant_logo" accept="image/*,.svg">
-                <input type="file" id="merchant_logo_original" name="logo_original" accept="image/*,.svg" hidden>
-                <small>Max 2MB. Formats: JPG, PNG, GIF, SVG. The cropped result is saved when you click Save Changes.</small>
-            </div>
-
-            <div class="sa-form-actions" style="margin-top: 24px;">
-                <button type="submit" class="sa-btn sa-btn-primary" style="flex: 1;">
-                    <img src="{{ asset('icons/Save.svg') }}" alt="Save" width="17" height="17">
->>>>>>> 33d8db0f4bac48f4e4237911321105f869f458e2
                     Save Profile
                 </button>
             </div>

@@ -83,7 +83,10 @@
             text-decoration: none;
         }
 
-        button {
+        button,
+        input,
+        select,
+        textarea {
             font-family: inherit;
             font-size: inherit;
             border: none;
@@ -218,7 +221,7 @@
             letter-spacing: -0.5px;
             line-height: 1;
             color: #084C61;
-            font-family: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
         }
 
         .footer-logo-flavor {

@@ -129,7 +129,7 @@
         text-decoration: none;
         transition: transform var(--transition-fast), font-size var(--transition-base), color var(--transition-base);
         line-height: 1;
-        font-family: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
         color: #FFFFFF;
     }
 

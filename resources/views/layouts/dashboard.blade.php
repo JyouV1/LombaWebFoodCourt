@@ -885,7 +885,7 @@
         }
 
         .order-id {
-            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
             font-size: 11px;
             font-weight: 600;
             color: var(--color-primary-medium);
@@ -894,7 +894,7 @@
         .amount {
             font-weight: 600;
             color: var(--color-text-primary);
-            font-family: 'JetBrains Mono', monospace;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
         }
 
         .table-badge {
@@ -1053,7 +1053,7 @@
             font-size: 17px;
             font-weight: 700;
             color: var(--color-primary-medium);
-            font-family: 'JetBrains Mono', monospace;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
         }
 
         .menu-card-stock {
@@ -1182,7 +1182,7 @@
 
         .table-order {
             font-size: 11px;
-            font-family: 'JetBrains Mono', monospace;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
             color: var(--color-primary-medium);
             margin-top: 8px;
             padding: 2px 8px;
