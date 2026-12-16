@@ -2,15 +2,22 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Merchant\MenuItemRequest;
+use App\Http\Requests\Merchant\ToggleMenuAvailabilityRequest;
+use App\Http\Requests\Merchant\ToggleStatusRequest;
+use App\Http\Requests\Merchant\UpdateAccountInfoRequest;
+use App\Http\Requests\Merchant\UpdateAccountRequest;
+use App\Http\Requests\Merchant\UpdateOrderBulkStatusRequest;
+use App\Http\Requests\Merchant\UpdateOrderStatusRequest;
+use App\Http\Requests\UpdatePasswordRequest;
 use App\Models\MenuItem;
 use App\Models\Order;
 use App\Models\OrderItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\Rules\Password;
 
 class MerchantController extends Controller
 {
@@ -83,14 +90,16 @@ class MerchantController extends Controller
         return view('merchant.orders', compact('orders', 'status', 'search'));
     }
 
-    public function updateOrderStatus(Request $request, $orderItemId)
+    public function updateOrderStatus(UpdateOrderStatusRequest $request, $orderItemId)
     {
-        $validated = $request->validate([
-            'status' => 'required|in:pending,accepted,processing,completed',
-        ]);
+        $validated = $request->validated();
 
         $orderItem = OrderItem::where('merchant_id', Auth::user()->merchant_id)
             ->findOrFail($orderItemId);
+
+        if ($orderItem->order->order_status === 'cancelled') {
+            return back()->withErrors(['status' => 'Pesanan sudah dibatalkan.']);
+        }
 
         $orderItem->update(['status' => $validated['status']]);
         $orderItem->order->syncOrderStatus();
@@ -98,11 +107,39 @@ class MerchantController extends Controller
         return back()->with('success', 'Order status updated successfully!');
     }
 
-    public function updateOrderBulkStatus(Request $request, $orderId)
+    public function cancelOrder($orderId)
     {
-        $validated = $request->validate([
-            'status' => 'required|in:accepted,processing,completed',
-        ]);
+        $merchantId = Auth::user()->merchant_id;
+
+        $order = DB::transaction(function () use ($orderId, $merchantId) {
+            $order = Order::whereKey($orderId)
+                ->whereHas('orderItems', fn ($query) => $query->where('merchant_id', $merchantId))
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if (! in_array($order->order_status, ['pending', 'accepted'], true)) {
+                return null;
+            }
+
+            if ($order->orderItems()->whereIn('status', ['processing', 'completed'])->exists()) {
+                return null;
+            }
+
+            $order->update(['order_status' => 'cancelled']);
+
+            return $order;
+        });
+
+        if (! $order) {
+            return back()->withErrors(['order' => 'Pesanan tidak dapat dibatalkan karena sudah diproses.']);
+        }
+
+        return back()->with('success', 'Order cancelled successfully!');
+    }
+
+    public function updateOrderBulkStatus(UpdateOrderBulkStatusRequest $request, $orderId)
+    {
+        $validated = $request->validated();
 
         $query = OrderItem::where('merchant_id', Auth::user()->merchant_id)
             ->where('order_id', $orderId)
@@ -117,7 +154,9 @@ class MerchantController extends Controller
         $query->update(['status' => $validated['status']]);
 
         // Sync order status after bulk update
-        $order = Order::find($orderId);
+        $order = Order::whereKey($orderId)
+            ->whereHas('orderItems', fn ($query) => $query->where('merchant_id', Auth::user()->merchant_id))
+            ->first();
         if ($order) {
             $order->syncOrderStatus();
         }
@@ -125,13 +164,11 @@ class MerchantController extends Controller
         return back()->with('success', 'Order status updated successfully!');
     }
 
-    public function toggleStatus(Request $request)
+    public function toggleStatus(ToggleStatusRequest $request)
     {
         $merchant = Auth::user()->merchant;
 
-        $validated = $request->validate([
-            'is_active' => 'required|boolean',
-        ]);
+        $validated = $request->validated();
 
         $merchant->update(['is_active' => $validated['is_active']]);
 
@@ -165,29 +202,9 @@ class MerchantController extends Controller
         return redirect()->route('merchant.menu.index', ['create' => 1]);
     }
 
-    public function menuStore(Request $request)
+    public function menuStore(MenuItemRequest $request)
     {
-        $validator = Validator::make($request->all(), [
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'price' => 'required|numeric|min:0',
-            'category' => 'required|in:makanan,minuman,snack,dessert',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
-            'image_original' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
-            'image_crop_zoom' => 'nullable|integer|between:100,300',
-            'image_crop_x' => 'nullable|numeric|between:0,100',
-            'image_crop_y' => 'nullable|numeric|between:0,100',
-            'is_available' => 'boolean',
-            'is_bestseller' => 'boolean',
-        ]);
-
-        if ($validator->fails()) {
-            return redirect()->route('merchant.menu.index', ['create' => 1])
-                ->withErrors($validator)
-                ->withInput();
-        }
-
-        $validated = $validator->validated();
+        $validated = $request->validated();
 
         $validated['merchant_id'] = Auth::user()->merchant_id;
 
@@ -208,29 +225,9 @@ class MerchantController extends Controller
         return redirect()->route('merchant.menu.index', ['edit' => $menuItem->id]);
     }
 
-    public function menuUpdate(Request $request, $id)
+    public function menuUpdate(MenuItemRequest $request, $id)
     {
-        $validator = Validator::make($request->all(), [
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'price' => 'required|numeric|min:0',
-            'category' => 'required|in:makanan,minuman,snack,dessert',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
-            'image_original' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
-            'image_crop_zoom' => 'nullable|integer|between:100,300',
-            'image_crop_x' => 'nullable|numeric|between:0,100',
-            'image_crop_y' => 'nullable|numeric|between:0,100',
-            'is_available' => 'boolean',
-            'is_bestseller' => 'boolean',
-        ]);
-
-        if ($validator->fails()) {
-            return redirect()->route('merchant.menu.index', ['edit' => $id])
-                ->withErrors($validator)
-                ->withInput();
-        }
-
-        $validated = $validator->validated();
+        $validated = $request->validated();
 
         $menuItem = MenuItem::where('merchant_id', Auth::user()->merchant_id)
             ->findOrFail($id);
@@ -279,24 +276,11 @@ class MerchantController extends Controller
         return view('merchant.account', compact('merchant'));
     }
 
-    public function updateAccountInfo(Request $request)
+    public function updateAccountInfo(UpdateAccountInfoRequest $request)
     {
         $merchant = Auth::user()->merchant;
 
-        $validated = $request->validate([
-            'merchant_name' => 'required|string|max:255',
-            'merchant_description' => 'nullable|string',
-            'merchant_logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
-            'logo_position' => ['nullable', 'regex:/^\d{1,3}% \d{1,3}%$/'],
-            'logo_zoom' => ['nullable', 'integer', 'between:100,300'],
-            'logo_offset' => ['nullable', 'regex:/^-?\d{1,3}% -?\d{1,3}%$/'],
-            'location' => 'nullable|string|max:255',
-            'booth_number' => 'nullable|string|max:50',
-            'address' => 'nullable|string',
-            'open_time' => 'nullable|date_format:H:i',
-            'close_time' => 'nullable|date_format:H:i',
-            'is_active' => 'boolean',
-        ]);
+        $validated = $request->validated();
 
         $merchantData = [
             'name' => $validated['merchant_name'],
@@ -341,14 +325,12 @@ class MerchantController extends Controller
         return view('merchant.account');
     }
 
-    public function toggleMenuAvailability(Request $request, $id)
+    public function toggleMenuAvailability(ToggleMenuAvailabilityRequest $request, $id)
     {
         $menuItem = MenuItem::where('merchant_id', Auth::user()->merchant_id)
             ->findOrFail($id);
 
-        $validated = $request->validate([
-            'is_available' => 'required|boolean',
-        ]);
+        $validated = $request->validated();
 
         $menuItem->update(['is_available' => $validated['is_available']]);
 
@@ -359,25 +341,12 @@ class MerchantController extends Controller
         ]);
     }
 
-    public function updateAccount(Request $request)
+    public function updateAccount(UpdateAccountRequest $request)
     {
         $merchant = Auth::user()->merchant;
         $user = Auth::user();
 
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:users,email,'.$user->id,
-            'merchant_name' => 'nullable|string|max:255',
-            'merchant_description' => 'nullable|string',
-            'merchant_logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
-            'logo_original' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
-            'logo_crop_zoom' => 'nullable|integer|between:100,300',
-            'logo_crop_x' => 'nullable|numeric|between:0,100',
-            'logo_crop_y' => 'nullable|numeric|between:0,100',
-            'logo_position' => ['nullable', 'regex:/^\d{1,3}% \d{1,3}%$/'],
-            'logo_zoom' => ['nullable', 'integer', 'between:100,300'],
-            'logo_offset' => ['nullable', 'regex:/^-?\d{1,3}% -?\d{1,3}%$/'],
-        ]);
+        $validated = $request->validated();
 
         $user->update([
             'name' => $validated['name'],
@@ -424,14 +393,11 @@ class MerchantController extends Controller
         return back()->with('success', 'Profile updated successfully!');
     }
 
-    public function updatePassword(Request $request)
+    public function updatePassword(UpdatePasswordRequest $request)
     {
         $user = Auth::user();
 
-        $validated = $request->validate([
-            'current_password' => 'required|current_password',
-            'new_password' => ['required', 'confirmed', Password::min(8)],
-        ]);
+        $validated = $request->validated();
 
         $user->update([
             'password' => Hash::make($validated['new_password']),

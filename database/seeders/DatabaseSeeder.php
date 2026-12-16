@@ -16,13 +16,22 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        $createUser = function (array $attributes, string $role, ?int $merchantId = null, ?int $foodcourtId = null): User {
+            $user = User::create($attributes);
+            $user->role = $role;
+            $user->merchant_id = $merchantId;
+            $user->foodcourt_id = $foodcourtId;
+            $user->save();
+
+            return $user;
+        };
+
         // Create Superadmin
-        $superadmin = User::create([
+        $superadmin = $createUser([
             'name' => 'Super Admin',
             'email' => 'admin@courtorder.com',
             'password' => Hash::make('password'),
-            'role' => 'superadmin',
-        ]);
+        ], 'superadmin');
 
         // Create Food Courts
         $foodcourtJakarta = Foodcourt::create([
@@ -48,21 +57,17 @@ class DatabaseSeeder extends Seeder
         ]);
 
         // Create Owners
-        $ownerJakarta = User::create([
+        $ownerJakarta = $createUser([
             'name' => 'Owner Jakarta',
             'email' => 'owner.jakarta@courtorder.com',
             'password' => Hash::make('password'),
-            'role' => 'owner',
-            'foodcourt_id' => $foodcourtJakarta->id,
-        ]);
+        ], 'owner', foodcourtId: $foodcourtJakarta->id);
 
-        $ownerJogja = User::create([
+        $ownerJogja = $createUser([
             'name' => 'Owner Jogja',
             'email' => 'owner.jogja@courtorder.com',
             'password' => Hash::make('password'),
-            'role' => 'owner',
-            'foodcourt_id' => $foodcourtJogja->id,
-        ]);
+        ], 'owner', foodcourtId: $foodcourtJogja->id);
 
         // Create Merchants in Jakarta
         $merchantKFC = Merchant::create([
@@ -102,50 +107,35 @@ class DatabaseSeeder extends Seeder
         ]);
 
         // Create Merchant Users
-        $merchantUserKFC = User::create([
+        $merchantUserKFC = $createUser([
             'name' => 'Manager KFC',
             'email' => 'kfc@courtorder.com',
             'password' => Hash::make('password'),
-            'role' => 'merchant',
-            'merchant_id' => $merchantKFC->id,
-            'foodcourt_id' => $foodcourtJakarta->id,
-        ]);
+        ], 'merchant', merchantId: $merchantKFC->id, foodcourtId: $foodcourtJakarta->id);
 
-        $merchantUserTruffle = User::create([
+        $merchantUserTruffle = $createUser([
             'name' => 'Manager Truffle Belly',
             'email' => 'truffle@courtorder.com',
             'password' => Hash::make('password'),
-            'role' => 'merchant',
-            'merchant_id' => $merchantTruffleBelly->id,
-            'foodcourt_id' => $foodcourtJakarta->id,
-        ]);
+        ], 'merchant', merchantId: $merchantTruffleBelly->id, foodcourtId: $foodcourtJakarta->id);
 
-        $merchantUserPadang = User::create([
+        $merchantUserPadang = $createUser([
             'name' => 'Manager Padang',
             'email' => 'padang@courtorder.com',
             'password' => Hash::make('password'),
-            'role' => 'merchant',
-            'merchant_id' => $merchantPadangSederhana->id,
-            'foodcourt_id' => $foodcourtJakarta->id,
-        ]);
+        ], 'merchant', merchantId: $merchantPadangSederhana->id, foodcourtId: $foodcourtJakarta->id);
 
-        $merchantUserBakso = User::create([
+        $merchantUserBakso = $createUser([
             'name' => 'Manager Bakso',
             'email' => 'bakso@courtorder.com',
             'password' => Hash::make('password'),
-            'role' => 'merchant',
-            'merchant_id' => $merchantBakso->id,
-            'foodcourt_id' => $foodcourtJogja->id,
-        ]);
+        ], 'merchant', merchantId: $merchantBakso->id, foodcourtId: $foodcourtJogja->id);
 
-        $merchantUserSate = User::create([
+        $merchantUserSate = $createUser([
             'name' => 'Manager Sate',
             'email' => 'sate@courtorder.com',
             'password' => Hash::make('password'),
-            'role' => 'merchant',
-            'merchant_id' => $merchantSate->id,
-            'foodcourt_id' => $foodcourtJogja->id,
-        ]);
+        ], 'merchant', merchantId: $merchantSate->id, foodcourtId: $foodcourtJogja->id);
 
         // Create Menu Items for KFC
         MenuItem::create([

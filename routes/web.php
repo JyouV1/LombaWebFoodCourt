@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\MerchantController;
 use App\Http\Controllers\OwnerController;
+use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\SuperadminController;
 use Illuminate\Support\Facades\Route;
 
@@ -22,9 +23,12 @@ Route::get('/foodcourt/{id}', [CustomerController::class, 'showFoodcourt'])->nam
 Route::get('/foodcourt/{foodcourtId}/merchant/{merchantId}', [CustomerController::class, 'showMerchant'])->name('customer.merchant');
 Route::get('/checkout', [CustomerController::class, 'checkout'])->name('customer.checkout');
 Route::post('/checkout', [CustomerController::class, 'processCheckout'])->name('customer.checkout.process');
-Route::get('/order/{orderNumber}', [CustomerController::class, 'trackOrder'])->name('customer.order.track');
-Route::get('/order/{orderNumber}/status', [CustomerController::class, 'orderStatus'])->name('customer.order.status');
-Route::get('/orders/status', [CustomerController::class, 'activeOrders'])->name('customer.orders.status');
+Route::middleware('throttle:60,1')->group(function () {
+    Route::get('/order/{orderNumber}', [CustomerController::class, 'trackOrder'])->name('customer.order.track');
+    Route::patch('/order/{orderNumber}/cancel', [CustomerController::class, 'cancelOrder'])->name('customer.order.cancel');
+    Route::get('/order/{orderNumber}/status', [CustomerController::class, 'orderStatus'])->name('customer.order.status');
+    Route::get('/orders/status', [CustomerController::class, 'activeOrders'])->name('customer.orders.status');
+});
 
 /*
 |--------------------------------------------------------------------------
@@ -33,8 +37,16 @@ Route::get('/orders/status', [CustomerController::class, 'activeOrders'])->name(
 */
 
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1')->name('login.post');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+// Password reset (forgot password)
+Route::middleware('guest')->group(function () {
+    Route::get('/forgot-password', [PasswordResetController::class, 'showForgotPassword'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetController::class, 'sendResetLink'])->middleware('throttle:5,1')->name('password.email');
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'showResetPassword'])->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'resetPassword'])->name('password.store');
+});
 
 /*
 |--------------------------------------------------------------------------
@@ -50,6 +62,7 @@ Route::middleware(['auth', 'role:merchant'])->prefix('merchant')->name('merchant
     Route::get('/orders', [MerchantController::class, 'orders'])->name('orders');
     Route::patch('/orders/{id}/status', [MerchantController::class, 'updateOrderStatus'])->name('orders.update-status');
     Route::patch('/orders/{orderId}/bulk-status', [MerchantController::class, 'updateOrderBulkStatus'])->name('orders.bulk-status');
+    Route::patch('/orders/{orderId}/cancel', [MerchantController::class, 'cancelOrder'])->name('orders.cancel');
 
     // Menu Management
     Route::get('/menu', [MerchantController::class, 'menuIndex'])->name('menu.index');

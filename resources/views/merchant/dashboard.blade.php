@@ -165,6 +165,13 @@
                                         </button>
                                     </form>
                                 @endif
+                                @if(in_array($order->order_status, ['pending', 'accepted'], true) && ! $hasProcessing)
+                                    <form action="{{ route('merchant.orders.cancel', $order->id) }}" method="POST" onsubmit="return confirm('Batalkan pesanan ini?')">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" class="sa-btn sa-btn-sm">Cancel</button>
+                                    </form>
+                                @endif
                             </div>
                         </div>
                     </article>

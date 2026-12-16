@@ -162,6 +162,11 @@
         color: var(--color-white);
     }
 
+    .status-cancelled {
+        background: var(--color-error);
+        color: var(--color-white);
+    }
+
     .merchant-orders {
         margin-top: 1.5rem;
     }
@@ -283,7 +288,17 @@
 
         <div class="status-card">
             <h3 style="color: var(--color-primary); margin-bottom: 1rem;">Order Status</h3>
-            
+
+            @if($order->order_status === 'cancelled')
+                <div class="status-badge status-cancelled">✕ Order Cancelled</div>
+            @elseif($order->order_status === 'pending')
+                <form action="{{ route('customer.order.cancel', $order->order_number) }}" method="POST" onsubmit="return confirm('Batalkan pesanan ini?')" style="margin-bottom: 1rem;">
+                    @csrf
+                    @method('PATCH')
+                    <button type="submit" class="btn btn-secondary">Cancel Order</button>
+                </form>
+            @endif
+
             <div class="merchant-orders">
                 @php
                     $groupedItems = $order->orderItems->groupBy('merchant_id');
@@ -300,8 +315,10 @@
                         @foreach($items as $item)
                             <div class="item-status-row">
                                 <div>• {{ $item->menu_name }} ({{ $item->quantity }}x)</div>
-                                <span class="status-badge status-{{ $item->status }}">
-                                    @if($item->status == 'pending')
+                                <span class="status-badge status-{{ $order->order_status === 'cancelled' ? 'cancelled' : $item->status }}">
+                                    @if($order->order_status === 'cancelled')
+                                        ✕ Cancelled
+                                    @elseif($item->status == 'pending')
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-clock"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M12 7v5l3 3" /></svg>
                                         <span>Waiting for confirmation</span>
                                     @elseif($item->status == 'accepted')

@@ -2,6 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Superadmin\StoreBannerRequest;
+use App\Http\Requests\Superadmin\StoreFoodcourtRequest;
+use App\Http\Requests\Superadmin\UpdateBannerRequest;
+use App\Http\Requests\Superadmin\UpdateFoodcourtRequest;
+use App\Models\AuditLog;
 use App\Models\Banner;
 use App\Models\Foodcourt;
 use App\Models\Merchant;
@@ -9,7 +14,6 @@ use App\Models\Order;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rule;
 
 class SuperadminController extends Controller
 {
@@ -84,18 +88,9 @@ class SuperadminController extends Controller
         return view('superadmin.banners.create');
     }
 
-    public function bannersStore(Request $request)
+    public function bannersStore(StoreBannerRequest $request)
     {
-        $validated = $request->validate([
-            'image' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:4096',
-            'image_original' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:4096',
-            'image_crop_zoom' => 'nullable|integer|between:100,300',
-            'image_crop_x' => 'nullable|numeric|between:0,100',
-            'image_crop_y' => 'nullable|numeric|between:0,100',
-            'title' => 'nullable|string|max:255',
-            'subtitle' => 'nullable|string|max:500',
-            'sort_order' => 'nullable|integer|min:0',
-        ]);
+        $validated = $request->validated();
 
         unset($validated['image'], $validated['image_original']);
         $this->applyImageUpload($request, $validated, 'image', 'image_original', 'landing-banners');
@@ -115,20 +110,11 @@ class SuperadminController extends Controller
         return view('superadmin.banners.edit', compact('banner'));
     }
 
-    public function bannersUpdate(Request $request, $id)
+    public function bannersUpdate(UpdateBannerRequest $request, $id)
     {
         $banner = Banner::findOrFail($id);
 
-        $validated = $request->validate([
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:4096',
-            'image_original' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:4096',
-            'image_crop_zoom' => 'nullable|integer|between:100,300',
-            'image_crop_x' => 'nullable|numeric|between:0,100',
-            'image_crop_y' => 'nullable|numeric|between:0,100',
-            'title' => 'nullable|string|max:255',
-            'subtitle' => 'nullable|string|max:500',
-            'sort_order' => 'nullable|integer|min:0',
-        ]);
+        $validated = $request->validated();
 
         unset($validated['image'], $validated['image_original']);
         $this->applyImageUpload(
@@ -248,26 +234,9 @@ class SuperadminController extends Controller
         return redirect()->route('superadmin.foodcourts.index', ['create' => 1]);
     }
 
-    public function foodcourtsStore(Request $request)
+    public function foodcourtsStore(StoreFoodcourtRequest $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'location' => 'required|string|max:255',
-            'address' => 'nullable|string|max:1000',
-            'description' => 'nullable|string',
-            'banner_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:4096',
-            'banner_image_original' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:4096',
-            'banner_image_crop_zoom' => 'nullable|integer|between:100,300',
-            'banner_image_crop_x' => 'nullable|numeric|between:0,100',
-            'banner_image_crop_y' => 'nullable|numeric|between:0,100',
-            'open_time' => 'nullable|date_format:H:i',
-            'close_time' => 'nullable|date_format:H:i',
-            'total_tables' => 'nullable|integer|min:0|max:100000',
-            'is_active' => 'nullable|boolean',
-            'owner_name' => 'required|string|max:255',
-            'owner_email' => 'required|email|unique:users,email',
-            'owner_password' => 'required|string|min:8',
-        ]);
+        $validated = $request->validated();
 
         $foodcourtData = [
             'name' => $validated['name'],
@@ -290,13 +259,14 @@ class SuperadminController extends Controller
 
         $foodcourt = Foodcourt::create($foodcourtData);
 
-        User::create([
+        $owner = User::create([
             'name' => $validated['owner_name'],
             'email' => $validated['owner_email'],
             'password' => Hash::make($validated['owner_password']),
-            'role' => 'owner',
-            'foodcourt_id' => $foodcourt->id,
         ]);
+        $owner->role = 'owner';
+        $owner->foodcourt_id = $foodcourt->id;
+        $owner->save();
 
         return redirect()->route('superadmin.foodcourts.index')
             ->with('success', 'Food court created successfully!');
@@ -309,36 +279,14 @@ class SuperadminController extends Controller
         return view('superadmin.foodcourts.edit', compact('foodcourt'));
     }
 
-    public function foodcourtsUpdate(Request $request, $id)
+    public function foodcourtsUpdate(UpdateFoodcourtRequest $request, $id)
     {
         $foodcourt = Foodcourt::with(['owners', 'merchants.users'])->findOrFail($id);
 
         if ($request->input('form_context') === 'edit') {
             $owner = $foodcourt->owners->sortBy('id')->first();
-            $ownerEmailRule = Rule::unique('users', 'email');
 
-            if ($owner) {
-                $ownerEmailRule->ignore($owner->id);
-            }
-
-            $validated = $request->validate([
-                'name' => 'required|string|max:255',
-                'location' => 'required|string|max:255',
-                'address' => 'nullable|string|max:1000',
-                'description' => 'nullable|string',
-                'banner_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:4096',
-                'banner_image_original' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:4096',
-                'banner_image_crop_zoom' => 'nullable|integer|between:100,300',
-                'banner_image_crop_x' => 'nullable|numeric|between:0,100',
-                'banner_image_crop_y' => 'nullable|numeric|between:0,100',
-                'open_time' => 'nullable|date_format:H:i',
-                'close_time' => 'nullable|date_format:H:i',
-                'total_tables' => 'nullable|integer|min:0|max:100000',
-                'is_active' => 'nullable|boolean',
-                'owner_name' => 'required|string|max:255',
-                'owner_email' => ['required', 'email', $ownerEmailRule],
-                'owner_password' => $owner ? ['nullable', 'string', 'min:8'] : ['required', 'string', 'min:8'],
-            ]);
+            $validated = $request->validated();
 
             $foodcourtData = [
                 'name' => $validated['name'],
@@ -379,62 +327,84 @@ class SuperadminController extends Controller
             $foodcourt->update($foodcourtData);
 
             if ($owner) {
+                $emailChanged = $owner->email !== $validated['owner_email'];
+                $passwordChanged = filled($validated['owner_password'] ?? null);
+
                 $owner->name = $validated['owner_name'];
                 $owner->email = $validated['owner_email'];
 
-                if (filled($validated['owner_password'] ?? null)) {
+                if ($passwordChanged) {
                     $owner->password = Hash::make($validated['owner_password']);
                 }
 
                 $owner->save();
+
+                if ($emailChanged || $passwordChanged) {
+                    AuditLog::record('user.credentials_updated', $owner, [
+                        'email' => $owner->email,
+                        'email_changed' => $emailChanged,
+                        'password_changed' => $passwordChanged,
+                    ]);
+                }
             } else {
-                User::create([
+                $newOwner = User::create([
                     'name' => $validated['owner_name'],
                     'email' => $validated['owner_email'],
                     'password' => Hash::make($validated['owner_password']),
-                    'role' => 'owner',
-                    'foodcourt_id' => $foodcourt->id,
                 ]);
+                $newOwner->role = 'owner';
+                $newOwner->foodcourt_id = $foodcourt->id;
+                $newOwner->save();
             }
 
             return redirect()->route('superadmin.foodcourts.index')
                 ->with('success', 'Food court updated successfully!');
         }
 
+        $validated = $request->validated();
+
         $merchantUsers = $foodcourt->merchants->flatMap(fn ($merchant) => $merchant->users);
 
-        $rules = [];
-
         foreach ($foodcourt->owners as $owner) {
-            $rules["owners.{$owner->id}.email"] = ['required', 'email', 'distinct', Rule::unique('users', 'email')->ignore($owner->id)];
-            $rules["owners.{$owner->id}.password"] = ['nullable', 'string', 'min:8'];
-        }
+            $emailChanged = $owner->email !== $validated['owners'][$owner->id]['email'];
+            $passwordChanged = filled($validated['owners'][$owner->id]['password'] ?? null);
 
-        foreach ($merchantUsers as $user) {
-            $rules["merchant_users.{$user->id}.email"] = ['required', 'email', 'distinct', Rule::unique('users', 'email')->ignore($user->id)];
-            $rules["merchant_users.{$user->id}.password"] = ['nullable', 'string', 'min:8'];
-        }
-
-        $validated = $request->validate($rules);
-
-        foreach ($foodcourt->owners as $owner) {
             $owner->email = $validated['owners'][$owner->id]['email'];
 
-            if (filled($validated['owners'][$owner->id]['password'] ?? null)) {
+            if ($passwordChanged) {
                 $owner->password = Hash::make($validated['owners'][$owner->id]['password']);
             }
 
             $owner->save();
+
+            if ($emailChanged || $passwordChanged) {
+                AuditLog::record('user.credentials_updated', $owner, [
+                    'email' => $owner->email,
+                    'email_changed' => $emailChanged,
+                    'password_changed' => $passwordChanged,
+                ]);
+            }
         }
 
         foreach ($merchantUsers as $user) {
+            $emailChanged = $user->email !== $validated['merchant_users'][$user->id]['email'];
+            $passwordChanged = filled($validated['merchant_users'][$user->id]['password'] ?? null);
+
             $user->email = $validated['merchant_users'][$user->id]['email'];
 
-            if (filled($validated['merchant_users'][$user->id]['password'] ?? null)) {
+            if ($passwordChanged) {
                 $user->password = Hash::make($validated['merchant_users'][$user->id]['password']);
             }
 
             $user->save();
+
+            if ($emailChanged || $passwordChanged) {
+                AuditLog::record('user.credentials_updated', $user, [
+                    'email' => $user->email,
+                    'email_changed' => $emailChanged,
+                    'password_changed' => $passwordChanged,
+                ]);
+            }
         }
 
         return redirect()->route('superadmin.foodcourts.edit', $foodcourt->id)
@@ -458,6 +428,11 @@ class SuperadminController extends Controller
         $this->deleteImageFiles($foodcourt->banner_image, $foodcourt->banner_image_original);
 
         $foodcourt->delete();
+
+        AuditLog::record('foodcourt.deleted', $foodcourt, [
+            'name' => $foodcourt->name,
+            'location' => $foodcourt->location,
+        ]);
 
         return redirect()->route('superadmin.foodcourts.index')
             ->with('success', 'Foodcourt deleted successfully!');

@@ -109,28 +109,37 @@
                             <td><span class="sa-badge {{ $statusClass }}">{{ $statusText }}</span></td>
                             <td>
                                 @if(! $isCancelled && ! $allCompleted)
-                                    @if($hasPending)
-                                        <form action="{{ route('merchant.orders.bulk-status', $order->id) }}" method="POST">
-                                            @csrf
-                                            @method('PATCH')
-                                            <input type="hidden" name="status" value="accepted">
-                                            <button type="submit" class="sa-btn sa-btn-primary sa-btn-sm">Accept Order</button>
-                                        </form>
-                                    @elseif($hasAccepted)
-                                        <form action="{{ route('merchant.orders.bulk-status', $order->id) }}" method="POST">
-                                            @csrf
-                                            @method('PATCH')
-                                            <input type="hidden" name="status" value="processing">
-                                            <button type="submit" class="sa-btn sa-btn-accent sa-btn-sm">Start Preparing</button>
-                                        </form>
-                                    @elseif($hasProcessing)
-                                        <form action="{{ route('merchant.orders.bulk-status', $order->id) }}" method="POST">
-                                            @csrf
-                                            @method('PATCH')
-                                            <input type="hidden" name="status" value="completed">
-                                            <button type="submit" class="sa-btn sa-btn-accent sa-btn-sm">Mark Ready</button>
-                                        </form>
-                                    @endif
+                                    <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                                        @if($hasPending)
+                                            <form action="{{ route('merchant.orders.bulk-status', $order->id) }}" method="POST">
+                                                @csrf
+                                                @method('PATCH')
+                                                <input type="hidden" name="status" value="accepted">
+                                                <button type="submit" class="sa-btn sa-btn-primary sa-btn-sm">Accept Order</button>
+                                            </form>
+                                        @elseif($hasAccepted)
+                                            <form action="{{ route('merchant.orders.bulk-status', $order->id) }}" method="POST">
+                                                @csrf
+                                                @method('PATCH')
+                                                <input type="hidden" name="status" value="processing">
+                                                <button type="submit" class="sa-btn sa-btn-accent sa-btn-sm">Start Preparing</button>
+                                            </form>
+                                        @elseif($hasProcessing)
+                                            <form action="{{ route('merchant.orders.bulk-status', $order->id) }}" method="POST">
+                                                @csrf
+                                                @method('PATCH')
+                                                <input type="hidden" name="status" value="completed">
+                                                <button type="submit" class="sa-btn sa-btn-accent sa-btn-sm">Mark Ready</button>
+                                            </form>
+                                        @endif
+                                        @if(in_array($order->order_status, ['pending', 'accepted'], true) && ! $hasProcessing)
+                                            <form action="{{ route('merchant.orders.cancel', $order->id) }}" method="POST" onsubmit="return confirm('Batalkan pesanan ini?')">
+                                                @csrf
+                                                @method('PATCH')
+                                                <button type="submit" class="sa-btn sa-btn-sm">Cancel</button>
+                                            </form>
+                                        @endif
+                                    </div>
                                 @else
                                     <span class="sa-cell-sub">No action needed</span>
                                 @endif

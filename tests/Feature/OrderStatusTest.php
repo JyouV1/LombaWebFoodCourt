@@ -45,7 +45,7 @@ test('merchant bulk status advances only items in the expected state', function 
     $order = makeOrder('pending', 'accepted');
     $merchant = Merchant::first();
 
-    $user = User::create([
+    $user = User::factory()->create([
         'name' => 'Manager',
         'email' => 'manager@example.com',
         'password' => Hash::make('password'),
@@ -65,7 +65,7 @@ test('merchant status updates keep the order status in sync with its items', fun
     $order = makeOrder('pending', 'pending');
     $items = $order->orderItems()->orderBy('id')->get();
 
-    $user = User::create([
+    $user = User::factory()->create([
         'name' => 'Manager',
         'email' => 'manager@example.com',
         'password' => 'password',
@@ -91,7 +91,7 @@ test('cancelled order appears in the cancelled tab only', function () {
     $order->update(['order_status' => 'cancelled']);
     $merchant = $order->orderItems()->first()->merchant;
 
-    $user = User::create([
+    $user = User::factory()->create([
         'name' => 'Manager',
         'email' => 'manager@example.com',
         'password' => Hash::make('password'),
@@ -108,6 +108,72 @@ test('cancelled order appears in the cancelled tab only', function () {
         ->get(route('merchant.orders', ['status' => 'pending']))
         ->assertOk()
         ->assertDontSee($order->order_number);
+});
+
+test('merchant can cancel a pending order and sync keeps it cancelled', function () {
+    $order = makeOrder('pending');
+    $merchant = $order->orderItems()->first()->merchant;
+
+    $user = User::factory()->create([
+        'name' => 'Manager',
+        'email' => 'manager@example.com',
+        'password' => Hash::make('password'),
+        'role' => 'merchant',
+        'merchant_id' => $merchant->id,
+    ]);
+
+    $this->actingAs($user)
+        ->patch(route('merchant.orders.cancel', $order->id))
+        ->assertRedirect();
+
+    expect($order->fresh()->order_status)->toBe('cancelled');
+
+    $order->fresh()->syncOrderStatus();
+
+    expect($order->fresh()->order_status)->toBe('cancelled');
+});
+
+test('merchant cannot cancel an order that is already processed', function () {
+    $order = makeOrder('processing');
+    $order->update(['order_status' => 'processing']);
+    $merchant = $order->orderItems()->first()->merchant;
+
+    $user = User::factory()->create([
+        'name' => 'Manager',
+        'email' => 'manager@example.com',
+        'password' => Hash::make('password'),
+        'role' => 'merchant',
+        'merchant_id' => $merchant->id,
+    ]);
+
+    $this->actingAs($user)
+        ->patch(route('merchant.orders.cancel', $order->id))
+        ->assertSessionHasErrors('order');
+
+    expect($order->fresh()->order_status)->toBe('processing');
+});
+
+test('customer can cancel a pending order and it is no longer active', function () {
+    $order = makeOrder('pending');
+
+    $this->patch(route('customer.order.cancel', $order->order_number))
+        ->assertRedirect(route('customer.order.track', $order->order_number));
+
+    expect($order->fresh()->order_status)->toBe('cancelled');
+
+    $this->getJson(route('customer.order.status', $order->order_number))
+        ->assertOk()
+        ->assertJson(['active' => false]);
+});
+
+test('customer cannot cancel an order that is already accepted', function () {
+    $order = makeOrder('accepted');
+    $order->update(['order_status' => 'accepted']);
+
+    $this->patch(route('customer.order.cancel', $order->order_number))
+        ->assertSessionHasErrors('order');
+
+    expect($order->fresh()->order_status)->toBe('accepted');
 });
 
 test('order is still active while any item is not completed', function () {

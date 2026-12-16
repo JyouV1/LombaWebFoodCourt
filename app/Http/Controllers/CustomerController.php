@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Customer\CheckoutRequest;
 use App\Models\Banner;
 use App\Models\Foodcourt;
 use App\Models\MenuItem;
@@ -10,6 +11,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class CustomerController extends Controller
 {
@@ -77,15 +79,9 @@ class CustomerController extends Controller
         return view('customer.checkout', compact('foodcourt', 'unavailableMenuIds'));
     }
 
-    public function processCheckout(Request $request)
+    public function processCheckout(CheckoutRequest $request)
     {
-        $validated = $request->validate([
-            'foodcourt_id' => 'required|exists:foodcourts,id',
-            'customer_name' => 'required|string|max:255',
-            'table_number' => 'required|string|max:50',
-            'phone_number' => 'required|string|max:20',
-            'cart' => 'required|json',
-        ]);
+        $validated = $request->validated();
 
         $foodcourt = Foodcourt::findOrFail($validated['foodcourt_id']);
         $tableNumber = (int) $validated['table_number'];
@@ -100,19 +96,29 @@ class CustomerController extends Controller
             return back()->withErrors(['cart' => 'Cart is empty']);
         }
 
-        $menuItems = MenuItem::whereIn('id', array_column($cart, 'id'))->get()->keyBy('id');
+        $menuItems = MenuItem::with('merchant:id,foodcourt_id')
+            ->whereIn('id', array_column($cart, 'id'))
+            ->get()
+            ->keyBy('id');
 
         $unavailableItems = [];
+        $foreignFoodcourt = false;
         foreach ($cart as $item) {
             $menuItem = $menuItems->get($item['id'] ?? null);
 
             if (! $menuItem || ! $menuItem->is_available) {
                 $unavailableItems[] = $item['name'] ?? 'Menu';
+            } elseif ((int) $menuItem->merchant?->foodcourt_id !== (int) $validated['foodcourt_id']) {
+                $foreignFoodcourt = true;
             }
 
             if ((int) ($item['quantity'] ?? 0) < 1) {
                 return back()->withErrors(['cart' => 'Jumlah menu tidak valid.']);
             }
+        }
+
+        if ($foreignFoodcourt) {
+            return back()->withErrors(['cart' => 'Terdapat menu yang bukan dari food court ini.']);
         }
 
         if (! empty($unavailableItems)) {
@@ -121,56 +127,79 @@ class CustomerController extends Controller
             ]);
         }
 
-        DB::beginTransaction();
         try {
-            $totalAmount = 0;
+            $order = DB::transaction(function () use ($validated, $cart, $menuItems) {
+                $totalAmount = 0;
 
-            // Create order
-            $order = Order::create([
-                'foodcourt_id' => $validated['foodcourt_id'],
-                'customer_name' => $validated['customer_name'],
-                'table_number' => $validated['table_number'],
-                'phone_number' => $validated['phone_number'],
-                'total_amount' => 0, // Will update after calculating
-                'payment_status' => 'paid', // Simulate payment success
-                'order_status' => 'pending',
-                'paid_at' => now(),
-            ]);
-
-            // Create order items
-            foreach ($cart as $item) {
-                $menuItem = $menuItems->get($item['id']);
-                $quantity = (int) $item['quantity'];
-                $subtotal = $menuItem->price * $quantity;
-                $totalAmount += $subtotal;
-
-                OrderItem::create([
-                    'order_id' => $order->id,
-                    'merchant_id' => $menuItem->merchant_id,
-                    'menu_item_id' => $menuItem->id,
-                    'menu_name' => $menuItem->name,
-                    'price' => $menuItem->price,
-                    'quantity' => $quantity,
-                    'subtotal' => $subtotal,
-                    'status' => 'pending',
+                $order = Order::create([
+                    'foodcourt_id' => $validated['foodcourt_id'],
+                    'customer_name' => $validated['customer_name'],
+                    'table_number' => $validated['table_number'],
+                    'phone_number' => $validated['phone_number'],
+                    'total_amount' => 0, // Will update after calculating
+                    'payment_status' => 'paid', // Simulate payment success
+                    'order_status' => 'pending',
+                    'paid_at' => now(),
                 ]);
 
-                // Increment order count
-                $menuItem->incrementOrderCount();
-            }
+                foreach ($cart as $item) {
+                    $menuItem = $menuItems->get($item['id']);
+                    $quantity = (int) $item['quantity'];
+                    $subtotal = $menuItem->price * $quantity;
+                    $totalAmount += $subtotal;
 
-            // Update order total
-            $order->update(['total_amount' => $totalAmount]);
+                    OrderItem::create([
+                        'order_id' => $order->id,
+                        'merchant_id' => $menuItem->merchant_id,
+                        'menu_item_id' => $menuItem->id,
+                        'menu_name' => $menuItem->name,
+                        'price' => $menuItem->price,
+                        'quantity' => $quantity,
+                        'subtotal' => $subtotal,
+                        'status' => 'pending',
+                    ]);
 
-            DB::commit();
+                    $menuItem->incrementOrderCount();
+                }
+
+                $order->update(['total_amount' => $totalAmount]);
+
+                return $order;
+            });
 
             return redirect()->route('customer.order.track', $order->order_number)
                 ->with('success', 'Order placed successfully!');
-        } catch (\Exception $e) {
-            DB::rollBack();
+        } catch (\Throwable $e) {
+            Log::error('Checkout failed', [
+                'foodcourt_id' => $validated['foodcourt_id'],
+                'error' => $e->getMessage(),
+                'exception' => $e,
+            ]);
 
-            return back()->withErrors(['error' => 'Failed to process order: '.$e->getMessage()]);
+            return back()->withErrors(['error' => 'Terjadi kesalahan saat memproses pesanan. Silakan coba lagi.']);
         }
+    }
+
+    public function cancelOrder(string $orderNumber)
+    {
+        $order = DB::transaction(function () use ($orderNumber) {
+            $order = Order::where('order_number', $orderNumber)->lockForUpdate()->firstOrFail();
+
+            if ($order->order_status !== 'pending') {
+                return null;
+            }
+
+            $order->update(['order_status' => 'cancelled']);
+
+            return $order;
+        });
+
+        if (! $order) {
+            return back()->withErrors(['order' => 'Pesanan tidak dapat dibatalkan karena sudah diproses.']);
+        }
+
+        return redirect()->route('customer.order.track', $order->order_number)
+            ->with('success', 'Order cancelled successfully!');
     }
 
     public function trackOrder($orderNumber)
@@ -187,6 +216,7 @@ class CustomerController extends Controller
         $order = Order::where('order_number', $orderNumber)->first();
 
         $isActive = $order !== null
+            && $order->order_status !== 'cancelled'
             && $order->orderItems()->where('status', '!=', 'completed')->exists();
 
         return response()->json(['active' => $isActive]);
@@ -210,7 +240,7 @@ class CustomerController extends Controller
 
         $activeOrders = collect($orderNumbers)
             ->map(fn (string $orderNumber) => $orders->get($orderNumber))
-            ->filter(fn (?Order $order) => $order !== null && $order->orderItems->contains('status', '!=', 'completed'))
+            ->filter(fn (?Order $order) => $order !== null && $order->order_status !== 'cancelled' && $order->orderItems->contains('status', '!=', 'completed'))
             ->map(fn (Order $order) => [
                 'order_number' => $order->order_number,
                 'foodcourt_name' => $order->foodcourt?->name,

@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class Order extends Model
 {
@@ -28,7 +30,13 @@ class Order extends Model
         parent::boot();
 
         static::creating(function ($order) {
-            $order->order_number = 'ORD-'.strtoupper(uniqid());
+            if (filled($order->order_number)) {
+                return;
+            }
+
+            do {
+                $order->order_number = 'ORD-'.now()->format('ymd').'-'.strtoupper(Str::random(10));
+            } while (static::where('order_number', $order->order_number)->exists());
         });
     }
 
@@ -48,17 +56,26 @@ class Order extends Model
      */
     public function syncOrderStatus(): void
     {
-        $statuses = $this->orderItems()->pluck('status');
+        DB::transaction(function () {
+            $order = static::query()->whereKey($this->getKey())->lockForUpdate()->first();
 
-        if ($statuses->isEmpty()) {
-            return;
-        }
+            if (! $order || $order->order_status === 'cancelled') {
+                return;
+            }
 
-        $progress = ['pending' => 0, 'accepted' => 1, 'processing' => 2, 'completed' => 3];
+            $statuses = $order->orderItems()->pluck('status');
 
-        $orderStatus = $statuses->sortBy(fn (string $status) => $progress[$status] ?? 0)->first();
+            if ($statuses->isEmpty()) {
+                return;
+            }
 
-        $this->update(['order_status' => $orderStatus]);
+            $progress = ['pending' => 0, 'accepted' => 1, 'processing' => 2, 'completed' => 3];
+
+            $orderStatus = $statuses->sortBy(fn (string $status) => $progress[$status] ?? 0)->first();
+
+            $order->update(['order_status' => $orderStatus]);
+            $this->forceFill(['order_status' => $orderStatus])->syncOriginalAttribute('order_status');
+        });
     }
 
     public function getGroupedItemsByMerchantAttribute()

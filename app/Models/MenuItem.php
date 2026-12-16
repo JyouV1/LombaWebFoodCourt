@@ -10,6 +10,7 @@ class MenuItem extends Model
         'merchant_id',
         'name',
         'description',
+        'category',
         'price',
         'image',
         'image_original',

@@ -12,7 +12,7 @@ function makeMerchantManager(): array
 {
     $foodcourt = Foodcourt::create(['name' => 'FlavorLand', 'location' => 'Jakarta']);
     $merchant = Merchant::create(['foodcourt_id' => $foodcourt->id, 'name' => 'Gerai']);
-    $user = User::create([
+    $user = User::factory()->create([
         'name' => 'Manager',
         'email' => 'manager@example.com',
         'password' => Hash::make('password'),

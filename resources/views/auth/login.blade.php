@@ -463,6 +463,16 @@
                     </div>
                 </div>
 
+                <div style="text-align: right; margin-top: -12px;">
+                    <a href="{{ route('password.request') }}" style="font-size: 13px; font-weight: 600; color: var(--color-primary-medium); text-decoration: none;">Lupa password?</a>
+                </div>
+
+                @if (session('status'))
+                    <div style="background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; padding: 12px 16px; border-radius: var(--radius-lg); font-size: 13px;">
+                        {{ session('status') }}
+                    </div>
+                @endif
+
                 <button type="submit" class="login-button">Masuk Sekarang</button>
             </div>
         </div>

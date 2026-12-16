@@ -2,6 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Owner\StoreMerchantRequest;
+use App\Http\Requests\Owner\UpdateFoodcourtRequest;
+use App\Http\Requests\Owner\UpdateMerchantRequest;
+use App\Http\Requests\UpdatePasswordRequest;
+use App\Models\AuditLog;
 use App\Models\Foodcourt;
 use App\Models\Merchant;
 use App\Models\OrderItem;
@@ -10,8 +15,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\Password;
 
 class OwnerController extends Controller
 {
@@ -95,23 +98,9 @@ class OwnerController extends Controller
         return view('owner.foodcourt.edit', compact('foodcourt'));
     }
 
-    public function updateFoodcourt(Request $request)
+    public function updateFoodcourt(UpdateFoodcourtRequest $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'location' => 'required|string|max:255',
-            'address' => 'nullable|string|max:1000',
-            'description' => 'nullable|string',
-            'banner_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:4096',
-            'banner_image_original' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:4096',
-            'banner_image_crop_zoom' => 'nullable|integer|between:100,300',
-            'banner_image_crop_x' => 'nullable|numeric|between:0,100',
-            'banner_image_crop_y' => 'nullable|numeric|between:0,100',
-            'open_time' => 'nullable|date_format:H:i',
-            'close_time' => 'nullable|date_format:H:i',
-            'total_tables' => 'nullable|integer|min:0|max:100000',
-            'is_active' => 'nullable|boolean',
-        ]);
+        $validated = $request->validated();
 
         $foodcourt = $this->currentFoodcourt();
 
@@ -155,12 +144,9 @@ class OwnerController extends Controller
         return view('owner.account.password', compact('foodcourt'));
     }
 
-    public function updatePassword(Request $request)
+    public function updatePassword(UpdatePasswordRequest $request)
     {
-        $validated = $request->validate([
-            'current_password' => 'required|current_password',
-            'new_password' => ['required', 'confirmed', Password::min(8)],
-        ]);
+        $validated = $request->validated();
 
         Auth::user()->update([
             'password' => Hash::make($validated['new_password']),
@@ -243,17 +229,9 @@ class OwnerController extends Controller
         return redirect()->route('owner.merchants.index', ['create' => 1]);
     }
 
-    public function merchantsStore(Request $request)
+    public function merchantsStore(StoreMerchantRequest $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'description' => 'nullable|string',
-            'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
-            'is_active' => 'nullable|boolean',
-            'user_name' => 'required|string|max:255',
-            'user_email' => 'required|email|unique:users,email',
-            'user_password' => 'required|string|min:8',
-        ]);
+        $validated = $request->validated();
 
         $foodcourt = $this->currentFoodcourt();
 
@@ -270,14 +248,15 @@ class OwnerController extends Controller
 
         $merchant = Merchant::create($merchantData);
 
-        User::create([
+        $user = User::create([
             'name' => $validated['user_name'],
             'email' => $validated['user_email'],
             'password' => Hash::make($validated['user_password']),
-            'role' => 'merchant',
-            'merchant_id' => $merchant->id,
-            'foodcourt_id' => $foodcourt->id,
         ]);
+        $user->role = 'merchant';
+        $user->merchant_id = $merchant->id;
+        $user->foodcourt_id = $foodcourt->id;
+        $user->save();
 
         return redirect()->route('owner.merchants.index')
             ->with('success', 'Food stall created successfully!');
@@ -288,42 +267,44 @@ class OwnerController extends Controller
         return redirect()->route('owner.merchants.index', ['edit' => $id]);
     }
 
-    public function merchantsUpdate(Request $request, $id)
+    public function merchantsUpdate(UpdateMerchantRequest $request, $id)
     {
         $foodcourt = $this->currentFoodcourt();
         $merchant = $foodcourt->merchants()->with('users')->findOrFail($id);
         $manager = $merchant->users->sortBy('id')->first();
 
-        $emailRule = Rule::unique('users', 'email');
+        $validated = $request->validated();
 
         if ($manager) {
-            $emailRule->ignore($manager->id);
-        }
+            $emailChanged = $manager->email !== $validated['user_email'];
+            $passwordChanged = filled($validated['user_password'] ?? null);
 
-        $validated = $request->validate([
-            'user_name' => 'required|string|max:255',
-            'user_email' => ['required', 'email', $emailRule],
-            'user_password' => [$manager ? 'nullable' : 'required', 'string', 'min:8'],
-        ]);
-
-        if ($manager) {
             $manager->name = $validated['user_name'];
             $manager->email = $validated['user_email'];
 
-            if (filled($validated['user_password'] ?? null)) {
+            if ($passwordChanged) {
                 $manager->password = Hash::make($validated['user_password']);
             }
 
             $manager->save();
+
+            if ($emailChanged || $passwordChanged) {
+                AuditLog::record('user.credentials_updated', $manager, [
+                    'email' => $manager->email,
+                    'email_changed' => $emailChanged,
+                    'password_changed' => $passwordChanged,
+                ]);
+            }
         } else {
-            User::create([
+            $newUser = User::create([
                 'name' => $validated['user_name'],
                 'email' => $validated['user_email'],
                 'password' => Hash::make($validated['user_password']),
-                'role' => 'merchant',
-                'merchant_id' => $merchant->id,
-                'foodcourt_id' => $foodcourt->id,
             ]);
+            $newUser->role = 'merchant';
+            $newUser->merchant_id = $merchant->id;
+            $newUser->foodcourt_id = $foodcourt->id;
+            $newUser->save();
         }
 
         return redirect()->route('owner.merchants.index')
@@ -347,6 +328,11 @@ class OwnerController extends Controller
         $this->deleteImageFiles($merchant->logo, $merchant->logo_original);
 
         $merchant->delete();
+
+        AuditLog::record('merchant.deleted', $merchant, [
+            'name' => $merchant->name,
+            'foodcourt_id' => $merchant->foodcourt_id,
+        ]);
 
         return redirect()->route('owner.merchants.index')
             ->with('success', 'Food stall deleted successfully!');
