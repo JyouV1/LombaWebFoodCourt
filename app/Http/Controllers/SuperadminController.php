@@ -12,12 +12,13 @@ use App\Models\Foodcourt;
 use App\Models\Merchant;
 use App\Models\Order;
 use App\Models\User;
+use App\Services\AnalyticsService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
 class SuperadminController extends Controller
 {
-    public function dashboard()
+    public function dashboard(AnalyticsService $analyticsService)
     {
         $totalFoodcourts = Foodcourt::count();
         $totalRestaurants = Merchant::count();
@@ -30,30 +31,9 @@ class SuperadminController extends Controller
         $totalBanners = Banner::count();
         $activeBanners = Banner::where('is_active', true)->count();
 
-        $analytics = collect(range(6, 0))->map(function ($daysAgo) {
-            $date = today()->subDays($daysAgo);
-
-            return [
-                'label' => $date->format('D'),
-                'date' => $date->format('d M'),
-                'orders' => Order::whereDate('created_at', $date)->count(),
-                'revenue' => (float) Order::whereDate('created_at', $date)
-                    ->where('payment_status', 'paid')
-                    ->sum('total_amount'),
-            ];
-        });
-
-        $revenueMax = max(1, $analytics->max('revenue'));
-        $ordersMax = max(1, $analytics->max('orders'));
-
-        $analytics = $analytics->map(fn (array $point) => [
-            ...$point,
-            'revenue_height' => $point['revenue'] > 0 ? max(6, ($point['revenue'] / $revenueMax) * 100) : 0,
-            'orders_height' => $point['orders'] > 0 ? max(6, ($point['orders'] / $ordersMax) * 100) : 0,
-        ]);
-
-        $weeklyOrders = $analytics->sum('orders');
-        $weeklyRevenue = $analytics->sum('revenue');
+        $analytics = $analyticsService->weekly(Order::query());
+        $weeklyOrders = (int) $analytics->sum('orders');
+        $weeklyRevenue = (float) $analytics->sum('revenue');
 
         $recentFoodcourts = Foodcourt::withCount(['merchants', 'orders'])
             ->latest('updated_at')

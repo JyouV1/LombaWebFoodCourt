@@ -90,7 +90,7 @@
                 <small>Minimum 8 characters</small>
             </div>
 
-            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <div style="display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem;">
                 <button type="submit" class="btn btn-primary" style="flex: 1;">Create Merchant</button>
                 <a href="{{ route('owner.merchants.index') }}" class="btn btn-outline" style="flex: 1;">Cancel</a>
             </div>

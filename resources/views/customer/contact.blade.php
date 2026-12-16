@@ -78,6 +78,33 @@
     .footer {
         background: #EAEBED;
     }
+
+    @media (max-width: 600px) {
+        body {
+            padding-top: 56px;
+        }
+
+        .contact-page {
+            padding: 40px 16px;
+        }
+
+        .contact-page h1 {
+            font-size: 28px;
+            margin-bottom: 24px;
+        }
+
+        .contact-card {
+            padding: 16px;
+            gap: 12px;
+            font-size: 16px;
+            overflow-wrap: anywhere;
+        }
+
+        .contact-card svg {
+            width: 24px;
+            height: 24px;
+        }
+    }
 </style>
 @endpush
 

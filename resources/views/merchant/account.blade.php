@@ -37,11 +37,11 @@
             @csrf
             @method('PUT')
 
-            <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 24px;">
+            <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 24px;">
                 <span class="sa-avatar-lg">
                     <x-icon name="User-Account" :size="34" />
                 </span>
-                <div>
+                <div style="min-width: 0; overflow-wrap: anywhere;">
                     <strong style="display: block; font-size: 16px; color: var(--sa-text);">{{ auth()->user()->name }}</strong>
                     <span style="display: block; margin-top: 3px; font-size: 13px; color: var(--sa-muted);">{{ auth()->user()->email }}</span>
                     <span class="sa-badge is-active" style="margin-top: 8px;">Admin Foodstall</span>

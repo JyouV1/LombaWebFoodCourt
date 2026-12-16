@@ -2,10 +2,13 @@
 
 namespace App\Http\Requests\Superadmin;
 
+use App\Http\Requests\Concerns\ValidatesImageUploads;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreBannerRequest extends FormRequest
 {
+    use ValidatesImageUploads;
+
     public function authorize(): bool
     {
         return true;
@@ -17,11 +20,7 @@ class StoreBannerRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'image' => 'required|image|mimes:jpeg,png,jpg,webp|max:4096',
-            'image_original' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
-            'image_crop_zoom' => 'nullable|integer|between:100,300',
-            'image_crop_x' => 'nullable|numeric|between:0,100',
-            'image_crop_y' => 'nullable|numeric|between:0,100',
+            ...$this->imageUploadRules('image', required: true),
             'title' => 'nullable|string|max:255',
             'subtitle' => 'nullable|string|max:500',
             'sort_order' => 'nullable|integer|min:0',

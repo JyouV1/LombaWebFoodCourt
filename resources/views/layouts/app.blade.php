@@ -126,20 +126,6 @@
             cursor: not-allowed;
         }
 
-        .btn-lg {
-            padding: 16px 32px;
-            font-size: 15px;
-        }
-
-        .btn-sm {
-            padding: 8px 16px;
-            font-size: 11px;
-        }
-
-        .btn-block {
-            width: 100%;
-        }
-
         .btn-primary {
             background: var(--color-primary-medium);
             color: var(--color-text-on-primary);
@@ -149,16 +135,6 @@
         .btn-primary:hover:not(:disabled) {
             box-shadow: var(--shadow-md);
             transform: translateY(-1px);
-        }
-
-        .btn-outline {
-            background: transparent;
-            color: var(--color-primary-medium);
-            border: 2px solid var(--color-primary-medium);
-        }
-
-        .btn-outline:hover:not(:disabled) {
-            background: #E0F4F9;
         }
 
         /* Alert Messages */
@@ -181,11 +157,6 @@
             background: #FEF2F2;
             color: #991B1B;
             border: 1px solid #FECACA;
-        }
-
-        .alert-icon {
-            flex-shrink: 0;
-            margin-top: 2px;
         }
 
         /* Footer */
@@ -238,27 +209,6 @@
             color: var(--color-text-secondary);
             max-width: 300px;
             margin-bottom: 20px;
-        }
-
-        .social-links {
-            display: flex;
-            gap: 12px;
-        }
-
-        .social-link {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 40px;
-            height: 40px;
-            color: var(--color-text-muted);
-            border-radius: var(--radius-md);
-            transition: all var(--transition-fast);
-        }
-
-        .social-link:hover {
-            background: #E0F4F9;
-            color: var(--color-primary-light);
         }
 
         .footer-nav-title {
@@ -461,9 +411,6 @@
             }
             .btn {
                 padding: 12px 20px;
-            }
-            .btn-lg {
-                padding: 14px 24px;
             }
         }
     </style>

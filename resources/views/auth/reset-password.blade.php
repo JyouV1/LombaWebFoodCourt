@@ -83,6 +83,17 @@
         border: 1px solid #FECACA;
         color: #991B1B;
     }
+
+    @media (max-width: 480px) {
+        body {
+            padding: 16px;
+        }
+
+        .auth-container {
+            width: 100%;
+            padding: 24px 20px;
+        }
+    }
 </style>
 @endpush
 

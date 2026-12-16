@@ -97,7 +97,7 @@
             <small style="color: #666;">Minimum 8 characters</small>
         </div>
 
-        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+        <div style="display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem;">
             <button type="submit" class="btn btn-primary" style="flex: 1;">Create Food Court</button>
             <a href="{{ route('superadmin.foodcourts.index') }}" class="btn btn-secondary" style="flex: 1;">Cancel</a>
         </div>

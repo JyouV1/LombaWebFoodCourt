@@ -6,12 +6,16 @@
                 <span class="landing-navbar__logo-land">Land</span>
             </a>
         </div>
-        <div class="landing-navbar__right">
+        <div class="landing-navbar__right" id="landingNavbarMenu">
             <a href="{{ route('customer.about') }}" class="landing-navbar__link">Tentang Kami</a>
             <a href="{{ route('home') }}#cara-memesan" class="landing-navbar__link">Cara Memesan</a>
             <a href="{{ route('customer.contact') }}" class="landing-navbar__link">Kontak</a>
             <a href="{{ route('home') }}#foodcourt-list" class="landing-navbar__link">Temukan Foodcourtmu</a>
         </div>
+        <button type="button" class="landing-navbar__toggle" id="landingNavbarToggle" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="landingNavbarMenu">
+            <svg class="landing-navbar__toggle-open" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
+            <svg class="landing-navbar__toggle-close" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
+        </button>
     </div>
 </nav>
 
@@ -80,6 +84,33 @@
         display: flex;
         align-items: center;
         gap: 16px;
+    }
+
+    .landing-navbar__toggle {
+        display: none;
+        width: 40px;
+        height: 40px;
+        align-items: center;
+        justify-content: center;
+        color: #FFFFFF;
+        border-radius: var(--radius-md);
+    }
+
+    .landing-navbar__toggle-close {
+        display: none;
+    }
+
+    .landing-navbar.is-menu-open .landing-navbar__toggle-open {
+        display: none;
+    }
+
+    .landing-navbar.is-menu-open .landing-navbar__toggle-close {
+        display: block;
+    }
+
+    .landing-navbar--scrolled .landing-navbar__toggle,
+    .landing-navbar--solid .landing-navbar__toggle {
+        color: #084C61;
     }
 
     .landing-navbar__link {
@@ -167,8 +198,38 @@
             height: 64px;
         }
         
+        .landing-navbar__toggle {
+            display: inline-flex;
+        }
+
         .landing-navbar__right {
             display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 0;
+            padding: 6px 16px 12px;
+            background: #FFFFFF;
+            box-shadow: var(--shadow-md);
+        }
+
+        .landing-navbar.is-menu-open .landing-navbar__right {
+            display: flex;
+        }
+
+        .landing-navbar__right .landing-navbar__link {
+            margin: 0;
+            padding: 12px 4px;
+            font-size: 15px;
+            color: #084C61;
+            border-bottom: 1px solid var(--color-border-light);
+        }
+
+        .landing-navbar__right .landing-navbar__link:last-child {
+            border-bottom: none;
         }
         
         .landing-navbar--scrolled {
@@ -240,10 +301,35 @@
         'use strict';
         
         const navbar = document.getElementById('landingNavbar');
-        const gradientOverlay = document.getElementById('landingGradientOverlay');
-        if (!navbar || !gradientOverlay) return;
+        if (!navbar) return;
 
-        let lastScrollY = window.scrollY;
+        const gradientOverlay = document.getElementById('landingGradientOverlay');
+        const menuToggle = document.getElementById('landingNavbarToggle');
+
+        const closeMenu = () => {
+            navbar.classList.remove('is-menu-open');
+            if (menuToggle) {
+                menuToggle.setAttribute('aria-expanded', 'false');
+            }
+        };
+
+        if (menuToggle) {
+            menuToggle.addEventListener('click', () => {
+                const isOpen = navbar.classList.toggle('is-menu-open');
+                menuToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            });
+
+            navbar.querySelectorAll('.landing-navbar__link').forEach((link) => {
+                link.addEventListener('click', closeMenu);
+            });
+
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape') {
+                    closeMenu();
+                }
+            });
+        }
+
         let ticking = false;
 
         function updateNavbar() {
@@ -252,13 +338,12 @@
             
             if (isScrolled) {
                 navbar.classList.add('landing-navbar--scrolled');
-                gradientOverlay.classList.add('landing-gradient-overlay--hidden');
+                if (gradientOverlay) gradientOverlay.classList.add('landing-gradient-overlay--hidden');
             } else {
                 navbar.classList.remove('landing-navbar--scrolled');
-                gradientOverlay.classList.remove('landing-gradient-overlay--hidden');
+                if (gradientOverlay) gradientOverlay.classList.remove('landing-gradient-overlay--hidden');
             }
             
-            lastScrollY = scrollY;
             ticking = false;
         }
 
@@ -287,11 +372,5 @@
             }
         }
         window.addEventListener('resize', onResize, { passive: true });
-
-        // Cleanup function (if needed for SPA navigation)
-        window.cleanupLandingNavbar = function() {
-            window.removeEventListener('scroll', onScroll);
-            window.removeEventListener('resize', onResize);
-        };
     })();
 </script>

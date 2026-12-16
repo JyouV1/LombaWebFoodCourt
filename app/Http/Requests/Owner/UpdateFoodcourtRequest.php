@@ -2,10 +2,13 @@
 
 namespace App\Http\Requests\Owner;
 
+use App\Http\Requests\Concerns\ValidatesImageUploads;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateFoodcourtRequest extends FormRequest
 {
+    use ValidatesImageUploads;
+
     public function authorize(): bool
     {
         return true;
@@ -21,11 +24,7 @@ class UpdateFoodcourtRequest extends FormRequest
             'location' => 'required|string|max:255',
             'address' => 'nullable|string|max:1000',
             'description' => 'nullable|string',
-            'banner_image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
-            'banner_image_original' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
-            'banner_image_crop_zoom' => 'nullable|integer|between:100,300',
-            'banner_image_crop_x' => 'nullable|numeric|between:0,100',
-            'banner_image_crop_y' => 'nullable|numeric|between:0,100',
+            ...$this->imageUploadRules('banner_image'),
             'open_time' => 'nullable|date_format:H:i',
             'close_time' => 'nullable|date_format:H:i',
             'total_tables' => 'nullable|integer|min:0|max:100000',

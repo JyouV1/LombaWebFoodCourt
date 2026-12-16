@@ -207,6 +207,58 @@
         gap: 1rem;
         margin-top: 2rem;
     }
+
+    .action-buttons .btn {
+        flex: 1;
+    }
+
+    @media (max-width: 600px) {
+        body {
+            padding-top: 56px;
+        }
+
+        .order-container {
+            margin: 1.25rem auto;
+        }
+
+        .page-title {
+            font-size: 1.4rem;
+            padding-left: 0;
+        }
+
+        .success-message {
+            padding: 1.25rem;
+            font-size: 1.05rem;
+        }
+
+        .invoice-card,
+        .status-card {
+            padding: 1.25rem;
+        }
+
+        .invoice-number {
+            font-size: 1.2rem;
+            overflow-wrap: anywhere;
+        }
+
+        .info-row {
+            flex-wrap: wrap;
+            gap: 0.25rem 1rem;
+        }
+
+        .order-item {
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .action-buttons .btn {
+            width: 100%;
+        }
+    }
 </style>
 @endpush
 
@@ -338,8 +390,8 @@
         </div>
 
         <div class="action-buttons">
-            <a href="{{ route('home') }}" class="btn btn-primary" style="flex: 1;">← Back to Home</a>
-            <button onclick="window.print()" class="btn btn-secondary" style="flex: 1;">🖨 Print Invoice</button>
+            <a href="{{ route('home') }}" class="btn btn-primary">← Back to Home</a>
+            <button onclick="window.print()" class="btn btn-secondary">🖨 Print Invoice</button>
         </div>
     </div>
 </div>

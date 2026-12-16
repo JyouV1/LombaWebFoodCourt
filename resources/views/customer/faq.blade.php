@@ -69,26 +69,6 @@
         padding: 56px 24px 96px;
     }
 
-    .faq-eyebrow {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        font-size: 13px;
-        font-weight: 600;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        color: var(--faq-accent);
-        margin-bottom: 24px;
-    }
-
-    .faq-eyebrow::before {
-        content: '';
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background: var(--faq-accent);
-    }
-
     .faq-title {
         font-weight: 700;
         font-size: 42px;
@@ -216,8 +196,8 @@
             padding: 40px 16px 64px;
         }
 
-        .faq-subtitle {
-            margin-bottom: 40px;
+        .faq-title {
+            font-size: 30px;
         }
 
         .faq-question {

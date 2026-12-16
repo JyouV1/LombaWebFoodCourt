@@ -241,9 +241,26 @@
     }
 
     @media (max-width: 600px) {
+        body {
+            padding-top: 56px;
+        }
+
         .float-actions {
             bottom: 1.25rem;
             right: 1.25rem;
+        }
+
+        .checkout-title {
+            font-size: 24px;
+        }
+
+        .form-section,
+        .cart-summary {
+            padding: 1.25rem;
+        }
+
+        .cart-toolbar {
+            flex-wrap: wrap;
         }
     }
 </style>
@@ -354,12 +371,6 @@
             }
         }
         
-        saveCart(cart);
-    }
-
-    function removeItem(itemId) {
-        let cart = getCart().filter(i => i.id !== itemId);
-        selectedIds.delete(String(itemId));
         saveCart(cart);
     }
 

@@ -7,7 +7,7 @@
 @section('content')
 <div class="sa-card" style="margin-bottom: 24px;">
     <form method="GET" action="{{ route('merchant.orders') }}" class="sa-filter-bar">
-        <div class="sa-filter-field" style="flex: 1; min-width: 280px;">
+        <div class="sa-filter-field" style="flex: 1 1 220px; min-width: 0;">
             <label for="orderSearch">Search Order</label>
             <div class="sa-search" style="width: 100%; background: var(--sa-surface); border: 1px solid var(--sa-border);">
                 <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
@@ -15,7 +15,7 @@
             </div>
         </div>
 
-        <div class="sa-filter-field" style="min-width: 320px;">
+        <div class="sa-filter-field" style="flex: 1 1 260px; min-width: 0;">
             <label>Status</label>
             <div class="sa-pills">
                 <a href="{{ route('merchant.orders', array_filter(['q' => $search])) }}" class="sa-pill {{ $status === '' ? 'is-active' : '' }}">All</a>

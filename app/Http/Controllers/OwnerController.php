@@ -11,6 +11,7 @@ use App\Models\Foodcourt;
 use App\Models\Merchant;
 use App\Models\OrderItem;
 use App\Models\User;
+use App\Services\AnalyticsService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -18,7 +19,7 @@ use Illuminate\Support\Facades\Hash;
 
 class OwnerController extends Controller
 {
-    public function dashboard()
+    public function dashboard(AnalyticsService $analyticsService)
     {
         $foodcourt = $this->currentFoodcourt();
 
@@ -40,7 +41,9 @@ class OwnerController extends Controller
         $occupiedTables = $this->occupiedTableNumbers($foodcourt)->count();
         $availableTables = max(0, $totalTables - $occupiedTables);
 
-        [$analytics, $weeklyRevenue, $weeklyOrders] = $this->analytics($foodcourt);
+        $analytics = $analyticsService->weekly($foodcourt->orders()->getQuery());
+        $weeklyRevenue = (float) $analytics->sum('revenue');
+        $weeklyOrders = (int) $analytics->sum('orders');
 
         $recentOrders = $foodcourt->orders()
             ->with(['orderItems.merchant'])
@@ -345,37 +348,6 @@ class OwnerController extends Controller
         abort_if(! $foodcourt, 404);
 
         return $foodcourt;
-    }
-
-    /**
-     * @return array{0: Collection, 1: float, 2: int}
-     */
-    private function analytics(Foodcourt $foodcourt): array
-    {
-        $analytics = collect(range(6, 0))->map(function ($daysAgo) use ($foodcourt) {
-            $date = today()->subDays($daysAgo);
-
-            return [
-                'label' => $date->format('D'),
-                'date' => $date->format('d M'),
-                'orders' => $foodcourt->orders()->whereDate('created_at', $date)->count(),
-                'revenue' => (float) $foodcourt->orders()
-                    ->whereDate('created_at', $date)
-                    ->where('payment_status', 'paid')
-                    ->sum('total_amount'),
-            ];
-        });
-
-        $revenueMax = max(1, $analytics->max('revenue'));
-        $ordersMax = max(1, $analytics->max('orders'));
-
-        $analytics = $analytics->map(fn (array $point) => [
-            ...$point,
-            'revenue_height' => $point['revenue'] > 0 ? max(6, ($point['revenue'] / $revenueMax) * 100) : 0,
-            'orders_height' => $point['orders'] > 0 ? max(6, ($point['orders'] / $ordersMax) * 100) : 0,
-        ]);
-
-        return [$analytics, (float) $analytics->sum('revenue'), (int) $analytics->sum('orders')];
     }
 
     private function occupiedTableNumbers(Foodcourt $foodcourt): Collection

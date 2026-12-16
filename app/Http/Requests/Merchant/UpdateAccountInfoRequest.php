@@ -2,10 +2,13 @@
 
 namespace App\Http\Requests\Merchant;
 
+use App\Http\Requests\Concerns\ValidatesImageUploads;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateAccountInfoRequest extends FormRequest
 {
+    use ValidatesImageUploads;
+
     public function authorize(): bool
     {
         return true;
@@ -19,7 +22,7 @@ class UpdateAccountInfoRequest extends FormRequest
         return [
             'merchant_name' => 'required|string|max:255',
             'merchant_description' => 'nullable|string',
-            'merchant_logo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'merchant_logo' => $this->imageRule(maxKilobytes: 2048),
             'logo_position' => ['nullable', 'regex:/^\d{1,3}% \d{1,3}%$/'],
             'logo_zoom' => ['nullable', 'integer', 'between:100,300'],
             'logo_offset' => ['nullable', 'regex:/^-?\d{1,3}% -?\d{1,3}%$/'],

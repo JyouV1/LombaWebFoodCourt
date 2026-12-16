@@ -91,7 +91,7 @@
             </label>
         </div>
 
-        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+        <div style="display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2rem;">
             <button type="submit" class="btn btn-primary" style="flex: 1;">Update Banner</button>
             <a href="{{ route('superadmin.dashboard') }}" class="btn btn-secondary" style="flex: 1;">Cancel</a>
         </div>

@@ -2,10 +2,13 @@
 
 namespace App\Http\Requests\Merchant;
 
+use App\Http\Requests\Concerns\ValidatesImageUploads;
 use Illuminate\Foundation\Http\FormRequest;
 
 class MenuItemRequest extends FormRequest
 {
+    use ValidatesImageUploads;
+
     public function authorize(): bool
     {
         return true;
@@ -21,11 +24,7 @@ class MenuItemRequest extends FormRequest
             'description' => 'nullable|string',
             'price' => 'required|numeric|min:0',
             'category' => 'required|in:makanan,minuman,snack,dessert',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
-            'image_original' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
-            'image_crop_zoom' => 'nullable|integer|between:100,300',
-            'image_crop_x' => 'nullable|numeric|between:0,100',
-            'image_crop_y' => 'nullable|numeric|between:0,100',
+            ...$this->imageUploadRules('image', maxKilobytes: 2048),
             'is_available' => 'boolean',
             'is_bestseller' => 'boolean',
         ];

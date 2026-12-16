@@ -1,0 +1,103 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Foodcourt;
+use App\Models\MenuItem;
+use App\Models\Order;
+use App\Models\OrderItem;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
+
+class CheckoutService
+{
+    /**
+     * @param  array{foodcourt_id: int|string, customer_name: string, table_number: string, phone_number: string, cart: string}  $data
+     */
+    public function placeOrder(array $data): Order
+    {
+        $foodcourt = Foodcourt::findOrFail($data['foodcourt_id']);
+        $tableNumber = (int) $data['table_number'];
+
+        if ($foodcourt->total_tables > 0 && ($tableNumber < 1 || $tableNumber > $foodcourt->total_tables)) {
+            throw ValidationException::withMessages(['table_number' => 'Nomor meja tidak tersedia.']);
+        }
+
+        $cart = json_decode($data['cart'], true);
+
+        if (empty($cart)) {
+            throw ValidationException::withMessages(['cart' => 'Cart is empty']);
+        }
+
+        $menuItems = MenuItem::with('merchant:id,foodcourt_id')
+            ->whereIn('id', array_column($cart, 'id'))
+            ->get()
+            ->keyBy('id');
+
+        $unavailableItems = [];
+        $foreignFoodcourt = false;
+
+        foreach ($cart as $item) {
+            $menuItem = $menuItems->get($item['id'] ?? null);
+
+            if (! $menuItem || ! $menuItem->is_available) {
+                $unavailableItems[] = $item['name'] ?? 'Menu';
+            } elseif ((int) $menuItem->merchant?->foodcourt_id !== (int) $data['foodcourt_id']) {
+                $foreignFoodcourt = true;
+            }
+
+            if ((int) ($item['quantity'] ?? 0) < 1) {
+                throw ValidationException::withMessages(['cart' => 'Jumlah menu tidak valid.']);
+            }
+        }
+
+        if ($foreignFoodcourt) {
+            throw ValidationException::withMessages(['cart' => 'Terdapat menu yang bukan dari food court ini.']);
+        }
+
+        if (! empty($unavailableItems)) {
+            throw ValidationException::withMessages([
+                'cart' => 'Menu berikut sudah habis: '.implode(', ', $unavailableItems).'. Hapus dari keranjang lalu checkout lagi.',
+            ]);
+        }
+
+        return DB::transaction(function () use ($data, $cart, $menuItems) {
+            $totalAmount = 0;
+
+            $order = Order::create([
+                'foodcourt_id' => $data['foodcourt_id'],
+                'customer_name' => $data['customer_name'],
+                'table_number' => $data['table_number'],
+                'phone_number' => $data['phone_number'],
+                'total_amount' => 0,
+                'payment_status' => 'paid',
+                'order_status' => 'pending',
+                'paid_at' => now(),
+            ]);
+
+            foreach ($cart as $item) {
+                $menuItem = $menuItems->get($item['id']);
+                $quantity = (int) $item['quantity'];
+                $subtotal = $menuItem->price * $quantity;
+                $totalAmount += $subtotal;
+
+                OrderItem::create([
+                    'order_id' => $order->id,
+                    'merchant_id' => $menuItem->merchant_id,
+                    'menu_item_id' => $menuItem->id,
+                    'menu_name' => $menuItem->name,
+                    'price' => $menuItem->price,
+                    'quantity' => $quantity,
+                    'subtotal' => $subtotal,
+                    'status' => 'pending',
+                ]);
+
+                $menuItem->incrementOrderCount();
+            }
+
+            $order->update(['total_amount' => $totalAmount]);
+
+            return $order;
+        });
+    }
+}

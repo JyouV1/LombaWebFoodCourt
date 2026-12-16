@@ -104,56 +104,6 @@
         margin: 0 auto;
     }
 
-    .features-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 24px;
-    }
-
-    .feature-card {
-        padding: 32px;
-        background: var(--bg-main);
-        border: 1px solid var(--border-light);
-        border-radius: var(--radius-xl);
-        transition: all var(--transition-base);
-    }
-
-    .feature-card:hover {
-        border-color: #E0F4F9;
-        box-shadow: var(--shadow-lg);
-        transform: translateY(-4px);
-    }
-
-    .feature-icon {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 56px;
-        height: 56px;
-        background: #E0F4F9;
-        color: var(--primary-medium);
-        border-radius: var(--radius-lg);
-        margin-bottom: 16px;
-    }
-
-    .feature-title {
-        font-size: 17px;
-        font-weight: 600;
-        color: var(--primary-dark);
-        margin-bottom: 8px;
-    }
-
-    .feature-description {
-        font-size: 13px;
-        line-height: 1.6;
-        color: var(--text-secondary);
-    }
-
-    /* How It Works */
-    .how-it-works {
-        padding: 80px 0;
-    }
-
     .steps-container {
         display: flex;
         align-items: flex-start;
@@ -216,27 +166,6 @@
         line-height: 1.6;
     }
 
-    .step-line {
-        flex: 1;
-        height: 2px;
-        background: #E0F4F9;
-        margin-top: 22px;
-        position: relative;
-    }
-
-    .step-line::before {
-        content: '';
-        position: absolute;
-        top: -4px;
-        left: 50%;
-        width: 10px;
-        height: 10px;
-        background: var(--primary-medium);
-        border: 3px solid var(--bg-main);
-        border-radius: 50%;
-        transform: translateX(-50%);
-    }
-
     /* Discover/Banner Section */
     .discover-banner {
         position: relative;
@@ -286,7 +215,6 @@
     .discover-title {
         font-size: 60px;
         font-weight: 800;
-        margin-left: 
         margin-bottom: 16px;
         text-shadow: 0 4px 20px rgba(0,0,0,0.5);
         letter-spacing: 1px;
@@ -495,18 +423,15 @@
     }
 
     @media (max-width: 1024px) {
-        .features-grid {
-            grid-template-columns: repeat(2, 1fr);
-        }
         .foodcourt-list {
             grid-template-columns: 1fr;
+        }
+        .discover-content {
+            padding-left: 60px;
         }
         .steps-container {
             flex-direction: column;
             gap: 32px;
-        }
-        .step-line {
-            display: none;
         }
         .steps-container .step:not(:last-child)::after {
             content: '';
@@ -530,9 +455,6 @@
         .section-header {
             margin-bottom: 32px;
         }
-        .features-grid {
-            grid-template-columns: 1fr;
-        }
         .discover-title {
             font-size: 40px;
         }
@@ -543,9 +465,6 @@
         .discover-track,
         .discover-slide {
             min-height: 350px;
-        }
-        .discover-banner {
-            margin: 24px -16px;
         }
         .discover-content {
             padding: 40px 28px 56px;
@@ -558,6 +477,21 @@
         }
         .menu-grid {
             grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .foodcourt-card {
+            flex-direction: column;
+            gap: 16px;
+            padding: 16px;
+        }
+        .foodcourt-media {
+            flex-basis: auto;
+            width: 100%;
+        }
+        .foodcourt-name {
+            font-size: 19px;
         }
     }
 
