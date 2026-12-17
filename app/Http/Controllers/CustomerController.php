@@ -120,33 +120,41 @@ class CustomerController extends Controller
     {
         $validated = $request->validate(['result' => ['required', 'in:paid,failed']]);
 
-        $order = DB::transaction(function () use ($orderNumber, $validated) {
+        $result = DB::transaction(function () use ($orderNumber, $validated) {
             $order = Order::where('order_number', $orderNumber)->lockForUpdate()->firstOrFail();
 
             if ($order->payment_status === 'paid' || $order->order_status === 'cancelled') {
                 return null;
             }
 
+            if ($validated['result'] === 'failed') {
+                $foodcourtId = $order->foodcourt_id;
+                $order->delete();
+
+                return ['foodcourt_id' => $foodcourtId];
+            }
+
             $order->update([
-                'payment_status' => $validated['result'],
-                'paid_at' => $validated['result'] === 'paid' ? now() : null,
+                'payment_status' => 'paid',
+                'paid_at' => now(),
             ]);
 
             return $order;
         });
 
-        if (! $order) {
+        if (! $result) {
             return redirect()->route('customer.order.track', $orderNumber)
                 ->withErrors(['payment' => 'Pembayaran tidak dapat diproses untuk pesanan ini.']);
         }
 
-        if ($order->payment_status === 'paid') {
-            return redirect()->route('customer.order.track', $order->order_number)
-                ->with('success', 'Pembayaran berhasil. Pesanan diteruskan ke foodstall.');
+        if (is_array($result)) {
+            return redirect()->route('customer.foodcourt', $result['foodcourt_id'])
+                ->with('success', 'Pesanan dibatalkan.');
         }
 
-        return redirect()->route('customer.order.payment', $order->order_number)
-            ->withErrors(['payment' => 'Pembayaran gagal (simulasi). Silakan coba lagi.']);
+        return redirect()->route('customer.order.track', $result->order_number)
+            ->with('success', 'Pembayaran berhasil. Pesanan diteruskan ke foodstall.')
+            ->with('payment_paid', true);
     }
 
     public function cancelOrder(string $orderNumber)

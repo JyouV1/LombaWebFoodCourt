@@ -7,11 +7,8 @@
 
 <aside class="sa-sidebar" id="saSidebar" aria-label="Superadmin navigation">
     <a href="{{ route('superadmin.dashboard') }}" class="sa-brand" aria-label="FlavorLand Superadmin">
-        <span class="sa-brand-icon">
-            <x-superadmin.icon name="Administrator" :size="22" />
-        </span>
         <span class="sa-brand-text">
-            <strong>FlavorLand</strong>
+            <x-flavorland-logo />
             <small>Superadmin Panel</small>
         </span>
     </a>

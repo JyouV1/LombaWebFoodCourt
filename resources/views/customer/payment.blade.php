@@ -222,7 +222,7 @@
                     <form action="{{ route('customer.order.payment.process', $order->order_number) }}" method="POST">
                         @csrf
                         <input type="hidden" name="result" value="failed">
-                        <button type="submit" class="btn btn-secondary">Simulasikan Pembayaran Gagal</button>
+                        <button type="submit" class="btn btn-secondary">Batalkan Pesanan</button>
                     </form>
                 </div>
             @endif

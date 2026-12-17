@@ -855,12 +855,6 @@
                         'merchant' => 'merchant.dashboard',
                         default => 'owner.dashboard',
                     };
-                    $logoIcon = match($userRole) {
-                        'superadmin' => 'icons/Administrator.svg',
-                        'owner' => 'icons/Food-Court.svg',
-                        'merchant' => 'icons/Restaurant.svg',
-                        default => 'icons/Food-Court.svg',
-                    };
                     $logoLabel = match($userRole) {
                         'superadmin' => 'Superadmin Dashboard',
                         'owner' => 'FoodCourt Admin',
@@ -868,11 +862,8 @@
                         default => 'FoodCourt Admin',
                     };
                 @endphp
-                <a href="{{ route($dashboardRoute) }}" class="sidebar-logo" aria-label="{{ $logoLabel }}">
-                    <span class="sidebar-logo-icon">
-                        <img src="{{ asset($logoIcon) }}" alt="{{ $logoLabel }}" width="28" height="28">
-                    </span>
-                    <span>{{ $logoLabel }}</span>
+                <a href="{{ route($dashboardRoute) }}" class="sidebar-logo" aria-label="FlavorLand - {{ $logoLabel }}">
+                    <x-flavorland-logo />
                 </a>
                 <button class="sidebar-close" id="sidebarClose" aria-label="Tutup sidebar">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>

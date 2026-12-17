@@ -274,13 +274,13 @@
             z-index: 90;
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            padding: 0.75rem 1.25rem;
+            justify-content: center;
+            width: 46px;
+            height: 46px;
+            padding: 0;
             border-radius: var(--radius-full);
             background: var(--color-primary-medium);
             color: var(--color-text-on-primary);
-            font-size: 14px;
-            font-weight: 600;
             box-shadow: var(--shadow-lg);
             transition: all var(--transition-fast);
         }
@@ -379,6 +379,25 @@
             letter-spacing: 0.3px;
         }
 
+        /* Stack below the floating back/cart buttons on pages that have them */
+        body:has(.back-float) .active-order-button {
+            top: 140px;
+            bottom: auto;
+        }
+
+        body:has(.cart-float[style*="flex"]) .active-order-button {
+            top: 202px;
+        }
+
+        body:has(.back-float) .active-order-panel {
+            top: 196px;
+            bottom: auto;
+        }
+
+        body:has(.cart-float[style*="flex"]) .active-order-panel {
+            top: 258px;
+        }
+
         @media (max-width: 600px) {
             .active-order-button {
                 left: 1.25rem;
@@ -389,6 +408,24 @@
                 left: 1.25rem;
                 bottom: 4.75rem;
                 width: calc(100vw - 2.5rem);
+            }
+
+            body:has(.back-float) .active-order-button {
+                top: 128px;
+                bottom: auto;
+            }
+
+            body:has(.cart-float[style*="flex"]) .active-order-button {
+                top: 186px;
+            }
+
+            body:has(.back-float) .active-order-panel {
+                top: 184px;
+                bottom: auto;
+            }
+
+            body:has(.cart-float[style*="flex"]) .active-order-panel {
+                top: 242px;
             }
         }
 
@@ -420,7 +457,7 @@
     @yield('content')
 
     @unless (request()->routeIs('login'))
-    <button type="button" id="active-order-button" class="active-order-button" aria-expanded="false" aria-controls="active-order-panel" hidden><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-clipboard-text"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2" /><path d="M9 5a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2" /><path d="M9 12h6" /><path d="M9 16h6" /></svg> Status Pesanan</button>
+    <button type="button" id="active-order-button" class="active-order-button" aria-label="Status Pesanan" title="Status Pesanan" aria-expanded="false" aria-controls="active-order-panel" hidden><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-clipboard-text" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2" /><path d="M9 5a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2" /><path d="M9 12h6" /><path d="M9 16h6" /></svg></button>
     <div id="active-order-panel" class="active-order-panel" role="region" aria-label="Daftar pesanan aktif" hidden>
         <div class="active-order-panel-header">
             <strong>Pesanan Aktif</strong>

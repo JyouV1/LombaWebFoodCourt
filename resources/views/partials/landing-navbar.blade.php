@@ -277,11 +277,11 @@
     }
 
     .landing-navbar--solid .landing-navbar__logo-flavor {
-        color: #0EB1D2;
+        color: #00B4D8;
     }
 
     .landing-navbar--solid .landing-navbar__logo-land {
-        color: #084C61;
+        color: #2EC4B6;
     }
 
     @media (max-width: 768px) {

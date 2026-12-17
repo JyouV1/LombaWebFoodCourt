@@ -94,20 +94,15 @@ test('simulated successful payment marks the order paid', function () {
         ->and($order->paid_at)->not->toBeNull();
 });
 
-test('simulated failed payment keeps the order unpaid and can be retried', function () {
-    [$foodcourt, , , $burger] = makePaymentFixtures();
-    $order = placeSplitOrder($foodcourt, $burger);
+test('simulated failed payment deletes the order and returns to the foodcourt page', function () {
+    [$foodcourt, , , $burger, $pasta] = makePaymentFixtures();
+    $order = placeSplitOrder($foodcourt, $burger, $pasta);
 
     $this->post(route('customer.order.payment.process', $order->order_number), ['result' => 'failed'])
-        ->assertRedirect(route('customer.order.payment', $order->order_number));
+        ->assertRedirect(route('customer.foodcourt', $foodcourt->id));
 
-    expect($order->refresh()->payment_status)->toBe('failed')
-        ->and($order->paid_at)->toBeNull();
-
-    $this->post(route('customer.order.payment.process', $order->order_number), ['result' => 'paid'])
-        ->assertRedirect(route('customer.order.track', $order->order_number));
-
-    expect($order->refresh()->payment_status)->toBe('paid');
+    expect(Order::find($order->id))->toBeNull()
+        ->and($order->orderItems()->count())->toBe(0);
 });
 
 test('a paid cart is split between merchants and each merchant only sees their own balance', function () {

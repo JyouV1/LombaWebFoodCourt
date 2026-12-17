@@ -10,12 +10,9 @@
 @endphp
 
 <aside class="sa-sidebar" id="saSidebar" aria-label="Food court admin navigation">
-    <a href="{{ route('owner.dashboard') }}" class="sa-brand" aria-label="{{ $foodcourt->name ?? 'FlavorLand' }} admin">
-        <span class="sa-brand-icon">
-            <x-foodcourt.icon name="Food-Court" :size="22" />
-        </span>
+    <a href="{{ route('owner.dashboard') }}" class="sa-brand" aria-label="FlavorLand admin">
         <span class="sa-brand-text">
-            <strong>FlavorLand</strong>
+            <x-flavorland-logo />
             <small>Admin Food Court</small>
         </span>
     </a>

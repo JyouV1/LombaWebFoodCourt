@@ -12,29 +12,35 @@
     /* Floating actions: back button and cart stack in the same corner */
     .float-actions {
         position: fixed;
-        bottom: 2rem;
-        right: 2rem;
+        top: 140px;
+        left: 2rem;
         z-index: 1000;
         display: flex;
         flex-direction: column;
-        align-items: flex-end;
+        align-items: flex-start;
         gap: 12px;
     }
 
     .float-actions .cart-float {
-        position: static;
+        position: relative;
+        bottom: auto;
+        right: auto;
     }
 
     .back-float {
+        position: fixed;
+        top: 84px;
+        left: 2rem;
+        z-index: 1000;
         display: flex;
         align-items: center;
-        gap: 8px;
-        padding: 0.75rem 1.25rem;
+        justify-content: center;
+        width: 46px;
+        height: 46px;
+        padding: 0;
         border-radius: var(--radius-full);
         background: var(--color-primary);
         color: white;
-        font-size: 14px;
-        font-weight: 600;
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
         transition: background var(--transition-fast), transform var(--transition-fast);
     }
@@ -45,7 +51,7 @@
     }
 
     .menu-section {
-        margin: 2rem 0 4rem;
+        margin: 5rem 0 4rem;
     }
 
     .section-title {
@@ -258,9 +264,12 @@
         position: fixed;
         bottom: 2rem;
         right: 2rem;
+        width: 48px;
+        height: 48px;
+        justify-content: center;
         background: var(--color-primary-medium);
         color: white;
-        padding: 0.875rem 1.75rem;
+        padding: 0;
         border-radius: var(--radius-full);
         box-shadow: 0 4px 16px rgba(0,105,137,0.35);
         cursor: pointer;
@@ -268,10 +277,7 @@
         z-index: 1000;
         display: none;
         text-decoration: none;
-        font-weight: 600;
-        font-size: 14px;
         align-items: center;
-        gap: 8px;
     }
 
     .cart-float:hover {
@@ -280,11 +286,20 @@
     }
 
     .cart-count {
+        position: absolute;
+        top: -6px;
+        right: -6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 20px;
+        height: 20px;
+        padding: 0 5px;
         background: white;
         color: var(--color-primary-medium);
         border-radius: var(--radius-full);
-        padding: 1px 8px;
-        font-size: 13px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+        font-size: 11px;
         font-weight: 700;
     }
 
@@ -452,13 +467,19 @@
             min-height: 90px;
         }
 
+        .back-float {
+            top: 72px;
+            left: 1.25rem;
+        }
+
         .float-actions {
-            bottom: 1.25rem;
-            right: 1.25rem;
+            top: 128px;
+            left: 1.25rem;
         }
 
         .cart-float {
-            padding: 0.75rem 1.25rem;
+            width: 44px;
+            height: 44px;
         }
 
         .popup {
@@ -534,15 +555,13 @@
 </div>
 
 {{-- Floating back + cart --}}
-<div class="float-actions">
-    <a href="{{ route('customer.foodcourt', $foodcourt->id) }}" class="back-float">
-        <img src="{{ asset('icons/Back-Button.svg') }}" alt="" width="18" height="18" aria-hidden="true">
-        Kembali
-    </a>
+<a href="{{ route('customer.foodcourt', $foodcourt->id) }}" class="back-float" aria-label="Kembali" title="Kembali">
+    <img src="{{ asset('icons/Back-Button.svg') }}" alt="" width="18" height="18" aria-hidden="true">
+</a>
 
-    <a href="{{ route('customer.checkout') }}?foodcourt_id={{ $foodcourt->id }}" class="cart-float" id="cartFloat">
-        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-        Lihat Keranjang
+<div class="float-actions">
+    <a href="{{ route('customer.checkout') }}?foodcourt_id={{ $foodcourt->id }}" class="cart-float" id="cartFloat" aria-label="Lihat Keranjang" title="Lihat Keranjang">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
         <span class="cart-count" id="cartCount" aria-live="polite">0</span>
     </a>
 </div>

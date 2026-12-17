@@ -1,43 +1,50 @@
 @extends('layouts.app')
 
-@section('title', 'Checkout - FoodCourt')
+@section('title', 'Checkout - FlavorLand')
 
 @push('styles')
 <style>
     body {
-        background: #FDFEFD;
-        padding-top: 64px;
-    }
-
-    .checkout-title {
-        color: var(--color-primary);
-        font-size: 30px;
-        font-weight: 700;
-        margin: 1rem 0 0;
-        text-align: center;
-    }
-
-    .float-actions {
-        position: fixed;
-        bottom: 2rem;
-        right: 2rem;
-        z-index: 1000;
+        background: #FFFFFF;
+        padding-top: 36px;
         display: flex;
         flex-direction: column;
-        align-items: flex-end;
-        gap: 12px;
+        min-height: 100vh;
+    }
+
+    .checkout-page {
+        flex: 1;
+        width: 100%;
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 80px 24px 72px;
+    }
+
+    .checkout-pagebar {
+        margin-bottom: 24px;
+    }
+
+    .checkout-pagebar h1 {
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        color: var(--color-text-primary);
     }
 
     .back-float {
+        position: fixed;
+        top: 84px;
+        left: 2rem;
+        z-index: 1000;
         display: flex;
         align-items: center;
-        gap: 8px;
-        padding: 0.75rem 1.25rem;
+        justify-content: center;
+        width: 46px;
+        height: 46px;
+        padding: 0;
         border-radius: var(--radius-full);
         background: var(--color-primary);
         color: white;
-        font-size: 14px;
-        font-weight: 600;
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
         transition: background var(--transition-fast), transform var(--transition-fast);
     }
@@ -47,195 +54,203 @@
         transform: scale(1.04);
     }
 
-    .checkout-container {
+    .checkout-layout {
         display: grid;
-        grid-template-columns: 1fr 400px;
+        grid-template-columns: 1fr 420px;
         align-items: start;
-        gap: 2rem;
-        margin: 2rem 0;
+        gap: 24px;
     }
 
-    .form-section {
-        background: var(--surface-white);
-        padding: 2rem;
+    .checkout-panel {
+        background: var(--color-bg-secondary);
+        border: 1px solid var(--color-border-light);
         border-radius: var(--radius-xl);
-        border: 1px solid var(--border-primary);
+        padding: 28px;
         box-shadow: var(--shadow-sm);
     }
 
-    .form-group {
-        margin-bottom: 1.5rem;
+    .checkout-panel h2 {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--color-text-primary);
+        margin-bottom: 20px;
     }
 
-    .form-group label {
+    .checkout-summary {
+        position: sticky;
+        top: 88px;
+    }
+
+    .field {
+        margin-bottom: 18px;
+    }
+
+    .field label {
         display: block;
-        margin-bottom: 0.5rem;
+        margin-bottom: 8px;
+        font-size: 13px;
         font-weight: 600;
-        color: var(--primary-dark);
+        color: var(--color-text-secondary);
     }
 
-    .form-group input,
-    .form-group select {
+    .field input,
+    .field select {
         width: 100%;
-        padding: 12px 16px;
-        border: 2px solid var(--border-primary);
+        padding: 12px 14px;
+        border: 1px solid var(--color-border);
         border-radius: var(--radius-md);
-        font-size: 1rem;
-        transition: all var(--transition-fast);
-        background: var(--surface-white);
-        color: var(--text-primary);
+        background: var(--color-bg-secondary);
+        color: var(--color-text-primary);
+        font-size: 14px;
+        transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
     }
 
-    .form-group input:focus,
-    .form-group select:focus {
+    .field input:focus,
+    .field select:focus {
         outline: none;
-        border-color: var(--accent-cta);
+        border-color: var(--color-primary-light);
         box-shadow: 0 0 0 3px #E0F4F9;
     }
 
-    .cart-summary {
-        background: var(--surface-white);
-        padding: 2rem;
-        border-radius: var(--radius-xl);
-        border: 1px solid var(--border-primary);
-        box-shadow: var(--shadow-sm);
-        height: fit-content;
-        position: sticky;
-        top: 100px;
-    }
-
-    .cart-item {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 1rem 0;
-        border-bottom: 1px solid var(--border-light);
-    }
-
-    .cart-item-info {
-        flex: 1;
-    }
-
-    .cart-item-name {
-        font-weight: 600;
-        color: var(--primary-dark);
-        margin-bottom: 0.25rem;
-    }
-
-    .cart-item-price {
-        color: var(--text-secondary);
-        font-size: 0.9rem;
-    }
-
-    .cart-item-qty {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
+    .checkout-submit {
+        width: 100%;
+        margin-top: 8px;
+        padding: 14px;
+        font-size: 14px;
     }
 
     .cart-toolbar {
         display: flex;
         align-items: center;
-        gap: 0.75rem;
-        padding-bottom: 1rem;
-        border-bottom: 1px solid var(--border-light);
-        font-size: 0.9rem;
+        gap: 12px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--color-border-light);
+        font-size: 13px;
     }
 
     .cart-toolbar label {
         display: flex;
         align-items: center;
-        gap: 0.5rem;
+        gap: 8px;
         cursor: pointer;
-        color: var(--primary-dark);
         font-weight: 600;
+        color: var(--color-text-primary);
     }
 
     .delete-selected-btn {
         margin-left: auto;
         background: var(--color-error);
-        color: var(--text-on-accent);
-        border: none;
-        padding: 0.35rem 0.75rem;
+        color: var(--color-text-on-primary);
         border-radius: var(--radius-md);
-        cursor: pointer;
-        font-size: 0.85rem;
+        padding: 6px 12px;
+        font-size: 12px;
         font-weight: 600;
+        cursor: pointer;
     }
 
     .delete-selected-btn:disabled {
-        background: var(--border-primary);
-        color: var(--text-muted);
+        background: var(--color-bg-primary);
+        color: var(--color-text-muted);
         cursor: not-allowed;
     }
 
+    .cart-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--color-border-light);
+    }
+
+    .cart-item-check {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+        accent-color: var(--color-primary);
+        cursor: pointer;
+    }
+
+    .cart-item-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .cart-item-name {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--color-text-primary);
+        margin-bottom: 2px;
+    }
+
+    .cart-item-price {
+        font-size: 13px;
+        color: var(--color-text-muted);
+    }
+
+    .cart-item-qty {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
     .qty-btn {
-        background: var(--bg-main);
-        border: 1px solid var(--border-primary);
         width: 30px;
         height: 30px;
+        border: 1px solid var(--color-border);
         border-radius: var(--radius-full);
+        background: var(--color-bg-secondary);
+        color: var(--color-text-primary);
+        font-weight: 700;
         cursor: pointer;
-        font-weight: bold;
-        color: var(--primary-dark);
-        transition: all var(--transition-fast);
+        transition: background var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
     }
 
     .qty-btn:hover {
-        background: var(--primary-medium);
-        color: white;
-        border-color: var(--primary-medium);
+        background: var(--color-primary);
+        border-color: var(--color-primary);
+        color: var(--color-text-on-primary);
     }
 
-    .total-section {
-        margin-top: 1.5rem;
-        padding-top: 1.5rem;
-        border-top: 2px solid var(--primary-dark);
+    .empty-cart {
+        padding: 32px 12px;
+        text-align: center;
+        font-size: 14px;
+        color: var(--color-text-muted);
     }
 
     .total-row {
         display: flex;
         justify-content: space-between;
-        font-size: 1.5rem;
-        font-weight: bold;
-        color: var(--primary-dark);
-    }
-
-    .checkout-btn {
-        width: 100%;
-        margin-top: 1.5rem;
-        padding: 16px;
-        font-size: 1.1rem;
+        align-items: center;
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px solid var(--color-border-light);
+        font-size: 18px;
         font-weight: 700;
+        color: var(--color-text-primary);
     }
 
-    .empty-cart {
-        text-align: center;
-        padding: 3rem;
-        color: var(--text-muted);
+    .checkout-errors {
+        margin-bottom: 20px;
     }
 
-    .alert {
-        padding: 1rem 1.5rem;
-        border-radius: var(--radius-lg);
-        margin-bottom: 1.5rem;
-        display: flex;
-        align-items: flex-start;
-        gap: 12px;
+    .checkout-errors ul {
+        margin: 0;
+        padding-left: 18px;
     }
 
-    .alert-error {
-        background: #FEF2F2;
-        color: #991B1B;
-        border: 1px solid #FECACA;
+    .footer {
+        background: #EAEBED;
     }
 
-    @media (max-width: 968px) {
-        .checkout-container {
+    @media (max-width: 900px) {
+        .checkout-layout {
             grid-template-columns: 1fr;
         }
-        
-        .cart-summary {
+
+        .checkout-summary {
             position: static;
         }
     }
@@ -245,18 +260,21 @@
             padding-top: 56px;
         }
 
-        .float-actions {
-            bottom: 1.25rem;
-            right: 1.25rem;
+        .checkout-page {
+            padding: 72px 16px 48px;
         }
 
-        .checkout-title {
+        .back-float {
+            top: 72px;
+            left: 1.25rem;
+        }
+
+        .checkout-pagebar h1 {
             font-size: 24px;
         }
 
-        .form-section,
-        .cart-summary {
-            padding: 1.25rem;
+        .checkout-panel {
+            padding: 20px;
         }
 
         .cart-toolbar {
@@ -269,81 +287,80 @@
 @section('content')
 @include('partials.landing-navbar', ['solid' => true])
 
-<div class="container">
-    <h1 class="checkout-title">Checkout</h1>
-    @if($errors->any())
-    <div class="alert alert-error">
-        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
-        <ul style="margin: 0; padding-left: 1.5rem;">
-            @foreach($errors->all() as $error)
-                <li>{{ $error }}</li>
-            @endforeach
-        </ul>
-    </div>
+<main class="checkout-page">
+    <header class="checkout-pagebar">
+        <h1>Checkout</h1>
+    </header>
+
+    @if ($errors->any())
+        <div class="alert alert-error checkout-errors" role="alert">
+            <ul>
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
     @endif
 
-    <div class="checkout-container">
-        <div class="form-section">
-            <h2 style="color: var(--primary-dark); margin-bottom: 1.5rem;">Customer Information</h2>
-            
+    <div class="checkout-layout">
+        <div class="checkout-panel">
+            <h2>Data Pemesan</h2>
+
             <form id="checkoutForm" method="POST" action="{{ route('customer.checkout.process') }}">
                 @csrf
                 <input type="hidden" name="foodcourt_id" value="{{ $foodcourt->id }}">
                 <input type="hidden" name="cart" id="cartData">
-                
-                <div class="form-group">
-                    <label for="customer_name">Name *</label>
-                    <input type="text" id="customer_name" name="customer_name" required>
+
+                <div class="field">
+                    <label for="customer_name">Nama lengkap</label>
+                    <input type="text" id="customer_name" name="customer_name" value="{{ old('customer_name') }}" required autocomplete="name">
                 </div>
-                
-                <div class="form-group">
-                    <label for="table_number">Table Number *</label>
-                    @if($foodcourt->total_tables > 0)
-                    <select id="table_number" name="table_number" required>
-                        <option value="" disabled selected>Select table</option>
-                        @for($table = 1; $table <= $foodcourt->total_tables; $table++)
-                            <option value="{{ $table }}">Table {{ $table }}</option>
-                        @endfor
-                    </select>
+
+                <div class="field">
+                    <label for="table_number">Nomor meja</label>
+                    @if ($foodcourt->total_tables > 0)
+                        <select id="table_number" name="table_number" required>
+                            <option value="" disabled selected>Pilih meja</option>
+                            @for ($table = 1; $table <= $foodcourt->total_tables; $table++)
+                                <option value="{{ $table }}"{{ old('table_number') == $table ? ' selected' : '' }}>Meja {{ $table }}</option>
+                            @endfor
+                        </select>
                     @else
-                    <input type="text" id="table_number" name="table_number" required>
+                        <input type="text" id="table_number" name="table_number" value="{{ old('table_number') }}" required>
                     @endif
                 </div>
-                
-                <div class="form-group">
-                    <label for="phone_number">Phone Number *</label>
-                    <input type="tel" id="phone_number" name="phone_number" required>
+
+                <div class="field">
+                    <label for="phone_number">Nomor telepon</label>
+                    <input type="tel" id="phone_number" name="phone_number" value="{{ old('phone_number') }}" required autocomplete="tel">
                 </div>
-                
-                <button type="submit" class="btn btn-primary checkout-btn" id="submitBtn">
-                    Proceed to Payment
+
+                <button type="submit" class="btn btn-primary checkout-submit" id="submitBtn">
+                    Lanjut ke Pembayaran
                 </button>
             </form>
         </div>
 
-        <div class="cart-summary">
-            <h2 style="color: var(--primary-dark); margin-bottom: 1.5rem;">Order Summary</h2>
-            
+        <aside class="checkout-panel checkout-summary" aria-labelledby="order-summary-title">
+            <h2 id="order-summary-title">Ringkasan Pesanan</h2>
+
             <div id="cartItems"></div>
 
-            <div id="cartWarning" class="alert alert-error" style="display: none; margin: 1rem 0 0;"></div>
-            
-            <div class="total-section">
-                <div class="total-row">
-                    <span>Total:</span>
-                    <span id="totalAmount">Rp 0</span>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+            <div id="cartWarning" class="alert alert-error" role="alert" style="display: none; margin: 14px 0 0;"></div>
 
-<div class="float-actions">
-    <a href="{{ route('customer.foodcourt', $foodcourt->id) }}" class="back-float">
-        <img src="{{ asset('icons/Back-Button.svg') }}" alt="" width="18" height="18" aria-hidden="true">
-        Kembali
-    </a>
-</div>
+            <div class="total-row">
+                <span>Total</span>
+                <span id="totalAmount">Rp 0</span>
+            </div>
+        </aside>
+    </div>
+</main>
+
+<a href="{{ route('customer.foodcourt', $foodcourt->id) }}" class="back-float" aria-label="Kembali" title="Kembali">
+    <img src="{{ asset('icons/Back-Button.svg') }}" alt="" width="18" height="18" aria-hidden="true">
+</a>
+
+@include('partials.landing-footer')
 
 @push('scripts')
 <script>
@@ -362,7 +379,7 @@
     function updateQuantity(itemId, change) {
         let cart = getCart();
         const item = cart.find(i => i.id === itemId);
-        
+
         if (item) {
             item.quantity += change;
             if (item.quantity <= 0) {
@@ -370,7 +387,7 @@
                 selectedIds.delete(String(itemId));
             }
         }
-        
+
         saveCart(cart);
     }
 
@@ -418,8 +435,8 @@
         allBox.checked = cart.length > 0 && selectedIds.size === cart.length;
         deleteBtn.disabled = selectedIds.size === 0;
         deleteBtn.textContent = selectedIds.size > 0
-            ? `Delete selected (${selectedIds.size})`
-            : 'Delete selected';
+            ? `Hapus terpilih (${selectedIds.size})`
+            : 'Hapus terpilih';
     }
 
     function displayCart() {
@@ -432,12 +449,12 @@
 
         warning.style.display = soldOutItems.length > 0 ? 'flex' : 'none';
         warning.textContent = soldOutItems.length > 0
-            ? 'Menu berikut sudah habis: ' + soldOutItems.map(item => item.name).join(', ') + ' silahkan pilih menu lain. Hapus dari keranjang untuk melanjutkan.'
+            ? 'Menu berikut sudah habis: ' + soldOutItems.map(item => item.name).join(', ') + '. Pilih menu lain atau hapus dari keranjang untuk melanjutkan.'
             : '';
 
         if (cart.length === 0) {
             selectedIds.clear();
-            cartItemsDiv.innerHTML = '<div class="empty-cart">Your cart is empty</div>';
+            cartItemsDiv.innerHTML = '<div class="empty-cart">Keranjang masih kosong.</div>';
             totalAmountSpan.textContent = 'Rp 0';
             submitBtn.disabled = true;
             return;
@@ -449,21 +466,21 @@
             <div class="cart-toolbar">
                 <label>
                     <input type="checkbox" id="selectAllItems" onchange="toggleSelectAll(this.checked)">
-                    Select all
+                    Pilih semua
                 </label>
                 <button type="button" class="delete-selected-btn" id="deleteSelectedBtn" onclick="deleteSelected()">
-                    Delete selected
+                    Hapus terpilih
                 </button>
             </div>
         `;
-        
+
         cart.forEach(item => {
             const soldOut = soldOutIds.has(String(item.id));
             const subtotal = item.price * item.quantity;
             if (!soldOut) {
                 total += subtotal;
             }
-            
+
             html += `
                 <div class="cart-item">
                     <input type="checkbox" class="cart-item-check" data-id="${item.id}"
@@ -481,19 +498,17 @@
                 </div>
             `;
         });
-        
+
         cartItemsDiv.innerHTML = html;
         totalAmountSpan.textContent = 'Rp ' + total.toLocaleString('id-ID');
         updateToolbar();
     }
 
-    // Handle form submission
-    document.getElementById('checkoutForm').addEventListener('submit', function(e) {
+    document.getElementById('checkoutForm').addEventListener('submit', function (e) {
         const cart = getCart();
         document.getElementById('cartData').value = JSON.stringify(cart);
     });
 
-    // Initial display
     displayCart();
 </script>
 @endpush
