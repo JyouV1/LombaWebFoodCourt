@@ -12,12 +12,12 @@
     /* Floating actions: back button and cart stack in the same corner */
     .float-actions {
         position: fixed;
-        top: 140px;
-        left: 2rem;
+        top: 142px;
+        right: 2rem;
         z-index: 1000;
         display: flex;
         flex-direction: column;
-        align-items: flex-start;
+        align-items: flex-end;
         gap: 12px;
     }
 
@@ -474,7 +474,7 @@
 
         .float-actions {
             top: 128px;
-            left: 1.25rem;
+            right: 1.25rem;
         }
 
         .cart-float {

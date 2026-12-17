@@ -269,9 +269,9 @@
         /* Active order floating button + list */
         .active-order-button {
             position: fixed;
-            left: 2rem;
-            bottom: 2rem;
-            z-index: 90;
+            top: 84px;
+            right: 2rem;
+            z-index: 1000;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -297,9 +297,9 @@
 
         .active-order-panel {
             position: fixed;
-            left: 2rem;
-            bottom: 5.5rem;
-            z-index: 91;
+            top: 142px;
+            right: 2rem;
+            z-index: 1001;
             width: min(360px, calc(100vw - 2.5rem));
             max-height: min(60vh, 480px);
             display: flex;
@@ -379,53 +379,32 @@
             letter-spacing: 0.3px;
         }
 
-        /* Stack below the floating back/cart buttons on pages that have them */
-        body:has(.back-float) .active-order-button {
-            top: 140px;
-            bottom: auto;
+        .active-order-empty {
+            padding: 14px 4px;
+            text-align: center;
+            font-size: 13px;
+            color: var(--color-text-muted);
         }
 
-        body:has(.cart-float[style*="flex"]) .active-order-button {
-            top: 202px;
-        }
-
-        body:has(.back-float) .active-order-panel {
-            top: 196px;
-            bottom: auto;
-        }
-
+        /* Push the panel below the cart button when it is visible */
         body:has(.cart-float[style*="flex"]) .active-order-panel {
-            top: 258px;
+            top: 200px;
         }
 
         @media (max-width: 600px) {
             .active-order-button {
-                left: 1.25rem;
-                bottom: 1.25rem;
+                top: 72px;
+                right: 1.25rem;
             }
 
             .active-order-panel {
-                left: 1.25rem;
-                bottom: 4.75rem;
+                top: 128px;
+                right: 1.25rem;
                 width: calc(100vw - 2.5rem);
             }
 
-            body:has(.back-float) .active-order-button {
-                top: 128px;
-                bottom: auto;
-            }
-
-            body:has(.cart-float[style*="flex"]) .active-order-button {
-                top: 186px;
-            }
-
-            body:has(.back-float) .active-order-panel {
-                top: 184px;
-                bottom: auto;
-            }
-
             body:has(.cart-float[style*="flex"]) .active-order-panel {
-                top: 242px;
+                top: 186px;
             }
         }
 
@@ -457,7 +436,7 @@
     @yield('content')
 
     @unless (request()->routeIs('login'))
-    <button type="button" id="active-order-button" class="active-order-button" aria-label="Status Pesanan" title="Status Pesanan" aria-expanded="false" aria-controls="active-order-panel" hidden><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-clipboard-text" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2" /><path d="M9 5a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2" /><path d="M9 12h6" /><path d="M9 16h6" /></svg></button>
+    <button type="button" id="active-order-button" class="active-order-button" aria-label="Status Pesanan" title="Status Pesanan" aria-expanded="false" aria-controls="active-order-panel"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-clipboard-text" aria-hidden="true"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 5h-2a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-12a2 2 0 0 0 -2 -2h-2" /><path d="M9 5a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2" /><path d="M9 12h6" /><path d="M9 16h6" /></svg></button>
     <div id="active-order-panel" class="active-order-panel" role="region" aria-label="Daftar pesanan aktif" hidden>
         <div class="active-order-panel-header">
             <strong>Pesanan Aktif</strong>
@@ -492,10 +471,6 @@
             localStorage.removeItem('active_order_number');
             localStorage.setItem(storageKey, JSON.stringify(orderNumbers));
 
-            if (!orderNumbers.length) {
-                return;
-            }
-
             const setOpen = (open) => {
                 panel.hidden = !open;
                 button.setAttribute('aria-expanded', String(open));
@@ -503,6 +478,14 @@
 
             const renderOrders = (orders) => {
                 list.replaceChildren();
+
+                if (!orders.length) {
+                    const empty = document.createElement('p');
+                    empty.className = 'active-order-empty';
+                    empty.textContent = 'Belum ada pesanan';
+                    list.append(empty);
+                    return;
+                }
 
                 orders.forEach(order => {
                     const card = document.createElement('a');
@@ -530,8 +513,7 @@
                 const numbers = JSON.parse(localStorage.getItem(storageKey) || '[]');
 
                 if (!numbers.length) {
-                    button.hidden = true;
-                    setOpen(false);
+                    renderOrders([]);
                     return Promise.resolve([]);
                 }
 
@@ -555,15 +537,12 @@
                         }
 
                         renderOrders(orders);
-                        button.hidden = orders.length === 0;
-
-                        if (!orders.length) {
-                            setOpen(false);
-                        }
-
                         return orders;
                     })
-                    .catch(() => []);
+                    .catch(() => {
+                        renderOrders([]);
+                        return [];
+                    });
             };
 
             button.addEventListener('click', () => {
@@ -572,7 +551,7 @@
                     return;
                 }
 
-                loadOrders().then(orders => setOpen(orders.length > 0));
+                loadOrders().then(() => setOpen(true));
             });
 
             closeButton.addEventListener('click', () => setOpen(false));
