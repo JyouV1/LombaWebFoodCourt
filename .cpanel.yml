@@ -1,5 +1,5 @@
 ---
 deployment:
   tasks:
-    - export DEPLOYPATH=/home/flavorlas/public_html/
+    - export DEPLOYPATH=/home/flavorla/public_html/
     - /bin/cp -R * $DEPLOYPATH
