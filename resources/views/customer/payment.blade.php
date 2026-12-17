@@ -148,6 +148,18 @@
         .payment-card {
             padding: 1.25rem;
         }
+
+        .info-row,
+        .split-row {
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .va-number {
+            font-size: 1.15rem;
+            letter-spacing: 0.05em;
+            overflow-wrap: anywhere;
+        }
     }
 </style>
 @endpush

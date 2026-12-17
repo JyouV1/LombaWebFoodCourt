@@ -78,7 +78,7 @@
     .merchant-card {
         background: var(--color-bg-secondary);
         border-radius: var(--radius-md);
-        padding: 8px;
+        padding: 2px;
         display: flex;
         flex-direction: column;
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10), 0 1px 3px rgba(0, 0, 0, 0.06);
@@ -200,11 +200,33 @@
 
     @media (max-width: 600px) {
         .merchants-grid {
-            grid-template-columns: 1fr;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .restaurant-section {
+            margin: 3rem 0 3rem;
+        }
+
+        .section-title {
+            font-size: 24px;
+            margin-bottom: 1.25rem;
         }
 
         .merchant-cover {
-            height: 170px;
+            height: 120px;
+        }
+
+        .merchant-card-body {
+            padding: 10px 6px 4px;
+        }
+
+        .merchant-name {
+            font-size: 15px;
+        }
+
+        .merchant-desc {
+            font-size: 12px;
         }
 
         .back-float {

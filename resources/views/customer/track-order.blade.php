@@ -269,6 +269,12 @@
         .checkout-panel {
             padding: 20px;
         }
+
+        .info-row,
+        .item-status-row {
+            gap: 10px;
+            flex-wrap: wrap;
+        }
     }
 </style>
 @endpush

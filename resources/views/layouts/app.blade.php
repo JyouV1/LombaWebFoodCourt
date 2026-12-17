@@ -253,7 +253,9 @@
 
         .footer-legal {
             display: flex;
-            gap: 24px;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px 24px;
         }
 
         .footer-legal a {

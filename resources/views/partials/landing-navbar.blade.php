@@ -203,7 +203,6 @@
         }
 
         .landing-navbar__right {
-            display: none;
             position: absolute;
             top: 100%;
             left: 0;
@@ -214,10 +213,21 @@
             padding: 6px 16px 12px;
             background: #FFFFFF;
             box-shadow: var(--shadow-md);
+            max-height: 0;
+            opacity: 0;
+            visibility: hidden;
+            overflow: hidden;
+            transform: translateY(-6px);
+            pointer-events: none;
+            transition: max-height 250ms ease, opacity 200ms ease, transform 250ms ease, visibility 250ms;
         }
 
         .landing-navbar.is-menu-open .landing-navbar__right {
-            display: flex;
+            max-height: 320px;
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+            pointer-events: auto;
         }
 
         .landing-navbar__right .landing-navbar__link {
@@ -226,7 +236,20 @@
             font-size: 15px;
             color: #084C61;
             border-bottom: 1px solid var(--color-border-light);
+            opacity: 0;
+            transform: translateY(-8px);
+            transition: opacity 200ms ease, transform 250ms ease, color var(--transition-fast);
         }
+
+        .landing-navbar.is-menu-open .landing-navbar__right .landing-navbar__link {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Stagger: tiap link muncul berurutan saat menu dibuka; delay hilang saat ditutup agar rapat */
+        .landing-navbar.is-menu-open .landing-navbar__right .landing-navbar__link:nth-child(2) { transition-delay: 50ms; }
+        .landing-navbar.is-menu-open .landing-navbar__right .landing-navbar__link:nth-child(3) { transition-delay: 100ms; }
+        .landing-navbar.is-menu-open .landing-navbar__right .landing-navbar__link:nth-child(4) { transition-delay: 150ms; }
 
         .landing-navbar__right .landing-navbar__link:last-child {
             border-bottom: none;
