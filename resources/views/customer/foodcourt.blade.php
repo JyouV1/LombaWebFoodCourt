@@ -13,11 +13,11 @@
         background: #EAEBED;
     }
 
-    /* Floating actions: back button and cart stack in the same corner */
+    /* Floating actions: cart sits horizontally beside the order status button */
     .float-actions {
         position: fixed;
-        top: 142px;
-        right: 2rem;
+        top: 84px;
+        right: calc(2rem + 46px + 12px);
         z-index: 1000;
         display: flex;
         flex-direction: column;
@@ -238,8 +238,8 @@
         }
 
         .float-actions {
-            top: 128px;
-            right: 1.25rem;
+            top: 72px;
+            right: calc(1.25rem + 46px + 12px);
         }
 
         .cart-float {

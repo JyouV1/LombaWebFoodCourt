@@ -9,11 +9,11 @@
         padding-top: 64px;
     }
 
-    /* Floating actions: back button and cart stack in the same corner */
+    /* Floating actions: cart sits horizontally beside the order status button */
     .float-actions {
         position: fixed;
-        top: 142px;
-        right: 2rem;
+        top: 84px;
+        right: calc(2rem + 46px + 12px);
         z-index: 1000;
         display: flex;
         flex-direction: column;
@@ -478,8 +478,8 @@
         }
 
         .float-actions {
-            top: 128px;
-            right: 1.25rem;
+            top: 72px;
+            right: calc(1.25rem + 46px + 12px);
         }
 
         .cart-float {
@@ -490,6 +490,53 @@
         .popup {
             max-width: 100%;
         }
+    }
+
+    .cart-toast {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        max-width: min(280px, calc(100vw - 6rem));
+        padding: 8px 10px 8px 14px;
+        background: var(--color-primary);
+        color: white;
+        border-radius: var(--radius-full);
+        font-size: 13px;
+        font-weight: 600;
+        box-shadow: var(--shadow-lg);
+        z-index: 1000;
+    }
+
+    .cart-toast[hidden] {
+        display: none;
+    }
+
+    .cart-toast-text {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .cart-toast-close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        padding: 0;
+        border: none;
+        border-radius: var(--radius-full);
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        font-size: 11px;
+        line-height: 1;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: background var(--transition-fast);
+    }
+
+    .cart-toast-close:hover {
+        background: rgba(255, 255, 255, 0.35);
     }
 </style>
 @endpush
@@ -574,6 +621,10 @@
         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
         <span class="cart-count" id="cartCount" aria-live="polite">0</span>
     </a>
+    <div class="cart-toast" id="cartToast" role="status" aria-live="polite" hidden>
+        <span class="cart-toast-text" id="cartToastText"></span>
+        <button type="button" class="cart-toast-close" id="cartToastClose" aria-label="Tutup notifikasi">✕</button>
+    </div>
 </div>
 
 {{-- Item detail popup --}}
@@ -636,28 +687,26 @@
         showAddedFeedback(itemName);
     }
 
-    function showAddedFeedback(name) {
-        // Brief toast instead of alert
-        let toast = document.getElementById('cartToast');
-        if (!toast) {
-            toast = document.createElement('div');
-            toast.id = 'cartToast';
-            Object.assign(toast.style, {
-                position: 'fixed', top: '80px', right: '2rem',
-                background: 'var(--color-primary)', color: 'white',
-                padding: '10px 18px', borderRadius: 'var(--radius-full)',
-                fontSize: '13px', fontWeight: '600',
-                boxShadow: 'var(--shadow-lg)', zIndex: '3000',
-                transition: 'opacity 300ms ease', opacity: '0',
-                pointerEvents: 'none',
-            });
-            document.body.appendChild(toast);
-        }
-        toast.textContent = name + ' ditambahkan';
-        toast.style.opacity = '1';
+    function hideAddedFeedback() {
+        const toast = document.getElementById('cartToast');
+        if (!toast) { return; }
         clearTimeout(toast._timer);
-        toast._timer = setTimeout(() => { toast.style.opacity = '0'; }, 1800);
+        toast.hidden = true;
     }
+
+    function showAddedFeedback(name) {
+        const toast = document.getElementById('cartToast');
+        const text = document.getElementById('cartToastText');
+        if (!toast || !text) { return; }
+        text.textContent = name + ' ditambahkan';
+        toast.hidden = false;
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(hideAddedFeedback, 3000);
+    }
+
+    document.getElementById('cartToastClose')?.addEventListener('click', hideAddedFeedback);
+    document.getElementById('cartFloat')?.addEventListener('click', hideAddedFeedback);
+    document.getElementById('active-order-button')?.addEventListener('click', hideAddedFeedback);
 
     function updateCartDisplay() {
         const cart = getCart();

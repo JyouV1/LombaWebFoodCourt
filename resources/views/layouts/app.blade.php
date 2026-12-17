@@ -392,11 +392,6 @@
             color: var(--color-text-muted);
         }
 
-        /* Push the panel below the cart button when it is visible */
-        body:has(.cart-float[style*="flex"]) .active-order-panel {
-            top: 200px;
-        }
-
         @media (max-width: 600px) {
             .active-order-button {
                 top: 72px;
@@ -407,10 +402,6 @@
                 top: 128px;
                 right: 1.25rem;
                 width: calc(100vw - 2.5rem);
-            }
-
-            body:has(.cart-float[style*="flex"]) .active-order-panel {
-                top: 186px;
             }
         }
 
