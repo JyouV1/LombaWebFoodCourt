@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RecordsAuditEvents;
 use Illuminate\Database\Eloquent\Model;
 
 class Merchant extends Model
 {
+    use RecordsAuditEvents;
+
     protected $fillable = [
         'foodcourt_id',
         'name',

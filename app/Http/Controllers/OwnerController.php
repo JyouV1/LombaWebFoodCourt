@@ -261,6 +261,13 @@ class OwnerController extends Controller
         $user->foodcourt_id = $foodcourt->id;
         $user->save();
 
+        AuditLog::record('user.created', $user, [
+            'email' => $user->email,
+            'role' => $user->role,
+            'merchant_id' => $merchant->id,
+            'foodcourt_id' => $foodcourt->id,
+        ]);
+
         return redirect()->route('owner.merchants.index')
             ->with('success', 'Food stall created successfully!');
     }
@@ -331,11 +338,6 @@ class OwnerController extends Controller
         $this->deleteImageFiles($merchant->logo, $merchant->logo_original);
 
         $merchant->delete();
-
-        AuditLog::record('merchant.deleted', $merchant, [
-            'name' => $merchant->name,
-            'foodcourt_id' => $merchant->foodcourt_id,
-        ]);
 
         return redirect()->route('owner.merchants.index')
             ->with('success', 'Food stall deleted successfully!');

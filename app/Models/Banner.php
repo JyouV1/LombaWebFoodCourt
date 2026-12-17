@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\RecordsAuditEvents;
 use Illuminate\Database\Eloquent\Model;
 
 class Banner extends Model
 {
+    use RecordsAuditEvents;
+
     protected $fillable = [
         'image',
         'image_original',

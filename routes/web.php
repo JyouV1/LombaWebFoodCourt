@@ -22,7 +22,7 @@ Route::get('/faq', [CustomerController::class, 'faq'])->name('customer.faq');
 Route::get('/foodcourt/{id}', [CustomerController::class, 'showFoodcourt'])->name('customer.foodcourt');
 Route::get('/foodcourt/{foodcourtId}/merchant/{merchantId}', [CustomerController::class, 'showMerchant'])->name('customer.merchant');
 Route::get('/checkout', [CustomerController::class, 'checkout'])->name('customer.checkout');
-Route::post('/checkout', [CustomerController::class, 'processCheckout'])->name('customer.checkout.process');
+Route::post('/checkout', [CustomerController::class, 'processCheckout'])->middleware('throttle:10,1')->name('customer.checkout.process');
 Route::middleware('throttle:60,1')->group(function () {
     Route::get('/order/{orderNumber}', [CustomerController::class, 'trackOrder'])->name('customer.order.track');
     Route::patch('/order/{orderNumber}/cancel', [CustomerController::class, 'cancelOrder'])->name('customer.order.cancel');
@@ -45,7 +45,7 @@ Route::middleware('guest')->group(function () {
     Route::get('/forgot-password', [PasswordResetController::class, 'showForgotPassword'])->name('password.request');
     Route::post('/forgot-password', [PasswordResetController::class, 'sendResetLink'])->middleware('throttle:5,1')->name('password.email');
     Route::get('/reset-password/{token}', [PasswordResetController::class, 'showResetPassword'])->name('password.reset');
-    Route::post('/reset-password', [PasswordResetController::class, 'resetPassword'])->name('password.store');
+    Route::post('/reset-password', [PasswordResetController::class, 'resetPassword'])->middleware('throttle:5,1')->name('password.store');
 });
 
 /*

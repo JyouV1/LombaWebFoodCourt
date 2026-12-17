@@ -40,3 +40,24 @@ test('menu category is persisted and can be filtered in the merchant menu page',
         ->assertSee('Es Teh')
         ->assertDontSee('Nasi Goreng');
 });
+
+test('menu items with a null category are shown in the all categories tab', function () {
+    $foodcourt = Foodcourt::create(['name' => 'FlavorLand', 'location' => 'Jakarta']);
+    $merchant = Merchant::create(['foodcourt_id' => $foodcourt->id, 'name' => 'Gerai']);
+    $user = User::factory()->create([
+        'role' => 'merchant',
+        'merchant_id' => $merchant->id,
+    ]);
+
+    MenuItem::create([
+        'merchant_id' => $merchant->id,
+        'name' => 'Menu Lama',
+        'category' => null,
+        'price' => 10000,
+    ]);
+
+    $this->actingAs($user)
+        ->get(route('merchant.menu.index'))
+        ->assertOk()
+        ->assertSee('Menu Lama');
+});

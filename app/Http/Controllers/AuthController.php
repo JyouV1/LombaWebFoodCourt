@@ -24,6 +24,16 @@ class AuthController extends Controller
         $remember = $request->has('remember');
 
         if (Auth::attempt(['email' => $credentials['email'], 'password' => $credentials['password'], 'role' => $credentials['role']], $remember)) {
+            if (Auth::user()->is_active === false) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return back()->withErrors([
+                    'email' => 'Akun Anda telah dinonaktifkan.',
+                ])->onlyInput('email', 'role');
+            }
+
             $request->session()->regenerate();
 
             return $this->redirectBasedOnRole(Auth::user());

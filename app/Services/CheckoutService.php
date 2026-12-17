@@ -17,10 +17,14 @@ class CheckoutService
     public function placeOrder(array $data): Order
     {
         $foodcourt = Foodcourt::findOrFail($data['foodcourt_id']);
-        $tableNumber = (int) $data['table_number'];
+        $tableNumber = (string) $data['table_number'];
 
-        if ($foodcourt->total_tables > 0 && ($tableNumber < 1 || $tableNumber > $foodcourt->total_tables)) {
-            throw ValidationException::withMessages(['table_number' => 'Nomor meja tidak tersedia.']);
+        if ($foodcourt->total_tables > 0 && ctype_digit($tableNumber)) {
+            $numericTable = (int) $tableNumber;
+
+            if ($numericTable < 1 || $numericTable > $foodcourt->total_tables) {
+                throw ValidationException::withMessages(['table_number' => 'Nomor meja tidak tersedia.']);
+            }
         }
 
         $cart = json_decode($data['cart'], true);
@@ -29,39 +33,42 @@ class CheckoutService
             throw ValidationException::withMessages(['cart' => 'Cart is empty']);
         }
 
-        $menuItems = MenuItem::with('merchant:id,foodcourt_id')
-            ->whereIn('id', array_column($cart, 'id'))
-            ->get()
-            ->keyBy('id');
-
-        $unavailableItems = [];
-        $foreignFoodcourt = false;
-
         foreach ($cart as $item) {
-            $menuItem = $menuItems->get($item['id'] ?? null);
-
-            if (! $menuItem || ! $menuItem->is_available) {
-                $unavailableItems[] = $item['name'] ?? 'Menu';
-            } elseif ((int) $menuItem->merchant?->foodcourt_id !== (int) $data['foodcourt_id']) {
-                $foreignFoodcourt = true;
-            }
-
             if ((int) ($item['quantity'] ?? 0) < 1) {
                 throw ValidationException::withMessages(['cart' => 'Jumlah menu tidak valid.']);
             }
         }
 
-        if ($foreignFoodcourt) {
-            throw ValidationException::withMessages(['cart' => 'Terdapat menu yang bukan dari food court ini.']);
-        }
+        return DB::transaction(function () use ($data, $cart) {
+            $menuItems = MenuItem::with('merchant:id,foodcourt_id')
+                ->whereIn('id', array_column($cart, 'id'))
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('id');
 
-        if (! empty($unavailableItems)) {
-            throw ValidationException::withMessages([
-                'cart' => 'Menu berikut sudah habis: '.implode(', ', $unavailableItems).'. Hapus dari keranjang lalu checkout lagi.',
-            ]);
-        }
+            $unavailableItems = [];
+            $foreignFoodcourt = false;
 
-        return DB::transaction(function () use ($data, $cart, $menuItems) {
+            foreach ($cart as $item) {
+                $menuItem = $menuItems->get($item['id'] ?? null);
+
+                if (! $menuItem || ! $menuItem->is_available) {
+                    $unavailableItems[] = $item['name'] ?? 'Menu';
+                } elseif ((int) $menuItem->merchant?->foodcourt_id !== (int) $data['foodcourt_id']) {
+                    $foreignFoodcourt = true;
+                }
+            }
+
+            if ($foreignFoodcourt) {
+                throw ValidationException::withMessages(['cart' => 'Terdapat menu yang bukan dari food court ini.']);
+            }
+
+            if (! empty($unavailableItems)) {
+                throw ValidationException::withMessages([
+                    'cart' => 'Menu berikut sudah habis: '.implode(', ', $unavailableItems).'. Hapus dari keranjang lalu checkout lagi.',
+                ]);
+            }
+
             $totalAmount = 0;
 
             $order = Order::create([

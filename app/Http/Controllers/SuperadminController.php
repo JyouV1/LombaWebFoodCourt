@@ -248,6 +248,12 @@ class SuperadminController extends Controller
         $owner->foodcourt_id = $foodcourt->id;
         $owner->save();
 
+        AuditLog::record('user.created', $owner, [
+            'email' => $owner->email,
+            'role' => $owner->role,
+            'foodcourt_id' => $foodcourt->id,
+        ]);
+
         return redirect()->route('superadmin.foodcourts.index')
             ->with('success', 'Food court created successfully!');
     }
@@ -408,11 +414,6 @@ class SuperadminController extends Controller
         $this->deleteImageFiles($foodcourt->banner_image, $foodcourt->banner_image_original);
 
         $foodcourt->delete();
-
-        AuditLog::record('foodcourt.deleted', $foodcourt, [
-            'name' => $foodcourt->name,
-            'location' => $foodcourt->location,
-        ]);
 
         return redirect()->route('superadmin.foodcourts.index')
             ->with('success', 'Foodcourt deleted successfully!');

@@ -56,10 +56,11 @@ class CustomerController extends Controller
     public function showMerchant($foodcourtId, $merchantId)
     {
         $foodcourt = Foodcourt::findOrFail($foodcourtId);
-        $merchant = Merchant::with(['menuItems' => function ($query) {
-            $query->orderBy('is_bestseller', 'desc')
-                ->orderBy('order_count', 'desc');
-        }])->findOrFail($merchantId);
+        $merchant = Merchant::where('foodcourt_id', $foodcourt->id)
+            ->with(['menuItems' => function ($query) {
+                $query->orderBy('is_bestseller', 'desc')
+                    ->orderBy('order_count', 'desc');
+            }])->findOrFail($merchantId);
 
         return view('customer.merchant', compact('foodcourt', 'merchant'));
     }
