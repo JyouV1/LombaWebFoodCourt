@@ -333,8 +333,19 @@
             <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--color-light);">
                 <div class="info-row">
                     <span class="info-label">Payment Status:</span>
-                    <span style="color: var(--color-success); font-weight: bold;">✓ PAID</span>
+                    @if($order->payment_status === 'paid')
+                        <span style="color: var(--color-success); font-weight: bold;">✓ PAID</span>
+                    @elseif($order->payment_status === 'failed')
+                        <span style="color: var(--color-error); font-weight: bold;">✕ Pembayaran Gagal</span>
+                    @else
+                        <span style="color: var(--color-warning); font-weight: bold;">Menunggu Pembayaran</span>
+                    @endif
                 </div>
+                @if($order->payment_status !== 'paid' && $order->order_status !== 'cancelled')
+                    <a href="{{ route('customer.order.payment', $order->order_number) }}" class="btn btn-primary" style="display: block; margin-top: 1rem; text-align: center; padding: 12px;">
+                        {{ $order->payment_status === 'failed' ? 'Coba Bayar Lagi' : 'Bayar Sekarang' }}
+                    </a>
+                @endif
             </div>
         </div>
 

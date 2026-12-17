@@ -23,6 +23,8 @@ function makeOrder(string ...$itemStatuses): Order
         'table_number' => '12',
         'phone_number' => '08123456789',
         'total_amount' => 20000 * count($itemStatuses),
+        'payment_status' => 'paid',
+        'paid_at' => now(),
     ]);
 
     foreach ($itemStatuses as $status) {

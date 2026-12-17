@@ -46,17 +46,19 @@ class CustomerController extends Controller
 
     public function showFoodcourt($id)
     {
-        $foodcourt = Foodcourt::with(['merchants' => function ($query) {
-            $query->where('is_active', true)->with('menuItems');
-        }])->findOrFail($id);
+        $foodcourt = Foodcourt::where('is_active', true)
+            ->with(['merchants' => function ($query) {
+                $query->where('is_active', true)->with('menuItems');
+            }])->findOrFail($id);
 
         return view('customer.foodcourt', compact('foodcourt'));
     }
 
     public function showMerchant($foodcourtId, $merchantId)
     {
-        $foodcourt = Foodcourt::findOrFail($foodcourtId);
+        $foodcourt = Foodcourt::where('is_active', true)->findOrFail($foodcourtId);
         $merchant = Merchant::where('foodcourt_id', $foodcourt->id)
+            ->where('is_active', true)
             ->with(['menuItems' => function ($query) {
                 $query->orderBy('is_bestseller', 'desc')
                     ->orderBy('order_count', 'desc');
@@ -68,7 +70,7 @@ class CustomerController extends Controller
     public function checkout(Request $request)
     {
         $foodcourtId = $request->input('foodcourt_id');
-        $foodcourt = Foodcourt::findOrFail($foodcourtId);
+        $foodcourt = Foodcourt::where('is_active', true)->findOrFail($foodcourtId);
 
         $unavailableMenuIds = $foodcourt->merchants()
             ->with('menuItems:id,merchant_id,is_available')
@@ -98,8 +100,53 @@ class CustomerController extends Controller
             return back()->withErrors(['error' => 'Terjadi kesalahan saat memproses pesanan. Silakan coba lagi.']);
         }
 
-        return redirect()->route('customer.order.track', $order->order_number)
-            ->with('success', 'Order placed successfully!');
+        return redirect()->route('customer.order.payment', $order->order_number)
+            ->with('success', 'Pesanan berhasil dibuat. Selesaikan pembayaran.');
+    }
+
+    public function payment(string $orderNumber)
+    {
+        $order = Order::with(['orderItems.merchant', 'foodcourt'])
+            ->where('order_number', $orderNumber)
+            ->firstOrFail();
+
+        return view('customer.payment', compact('order'));
+    }
+
+    /**
+     * Simulated payment gateway: the customer's result stands in for a real callback.
+     */
+    public function payOrder(Request $request, string $orderNumber)
+    {
+        $validated = $request->validate(['result' => ['required', 'in:paid,failed']]);
+
+        $order = DB::transaction(function () use ($orderNumber, $validated) {
+            $order = Order::where('order_number', $orderNumber)->lockForUpdate()->firstOrFail();
+
+            if ($order->payment_status === 'paid' || $order->order_status === 'cancelled') {
+                return null;
+            }
+
+            $order->update([
+                'payment_status' => $validated['result'],
+                'paid_at' => $validated['result'] === 'paid' ? now() : null,
+            ]);
+
+            return $order;
+        });
+
+        if (! $order) {
+            return redirect()->route('customer.order.track', $orderNumber)
+                ->withErrors(['payment' => 'Pembayaran tidak dapat diproses untuk pesanan ini.']);
+        }
+
+        if ($order->payment_status === 'paid') {
+            return redirect()->route('customer.order.track', $order->order_number)
+                ->with('success', 'Pembayaran berhasil. Pesanan diteruskan ke foodstall.');
+        }
+
+        return redirect()->route('customer.order.payment', $order->order_number)
+            ->withErrors(['payment' => 'Pembayaran gagal (simulasi). Silakan coba lagi.']);
     }
 
     public function cancelOrder(string $orderNumber)

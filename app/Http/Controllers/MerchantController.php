@@ -25,21 +25,23 @@ class MerchantController extends Controller
     {
         $merchant = Auth::user()->merchant;
 
-        $todayOrders = OrderItem::where('merchant_id', $merchant->id)
-            ->whereHas('order', function ($query) {
-                $query->whereDate('created_at', today());
-            })
+        $paidItems = fn () => OrderItem::where('merchant_id', $merchant->id)
+            ->whereHas('order', fn ($query) => $query->where('payment_status', 'paid')
+                ->where('order_status', '!=', 'cancelled'));
+
+        $balance = $paidItems()->sum('subtotal');
+
+        $todayOrders = $paidItems()
+            ->whereHas('order', fn ($query) => $query->whereDate('created_at', today()))
             ->distinct('order_id')
             ->count('order_id');
 
-        $todayRevenue = OrderItem::where('merchant_id', $merchant->id)
-            ->whereHas('order', function ($query) {
-                $query->whereDate('created_at', today())
-                    ->where('payment_status', 'paid');
-            })
+        $todayRevenue = $paidItems()
+            ->whereHas('order', fn ($query) => $query->whereDate('created_at', today()))
             ->sum('subtotal');
 
         $recentOrders = Order::whereHas('orderItems', fn ($query) => $query->where('merchant_id', $merchant->id))
+            ->where('payment_status', 'paid')
             ->with(['orderItems' => fn ($query) => $query->where('merchant_id', $merchant->id)->orderBy('id')])
             ->whereDate('created_at', today())
             ->where('order_status', '!=', 'cancelled')
@@ -51,12 +53,13 @@ class MerchantController extends Controller
             ->whereIn('status', ['pending', 'accepted', 'processing'])
             ->whereHas('order', function ($query) {
                 $query->whereDate('created_at', today())
+                    ->where('payment_status', 'paid')
                     ->where('order_status', '!=', 'cancelled');
             })
             ->distinct('order_id')
             ->count('order_id');
 
-        return view('merchant.dashboard', compact('merchant', 'todayOrders', 'todayRevenue', 'recentOrders', 'activeOrders'));
+        return view('merchant.dashboard', compact('merchant', 'balance', 'todayOrders', 'todayRevenue', 'recentOrders', 'activeOrders'));
     }
 
     public function orders(Request $request)
@@ -66,6 +69,7 @@ class MerchantController extends Controller
         $search = trim((string) $request->query('q', ''));
 
         $orders = Order::query()
+            ->where('payment_status', 'paid')
             ->whereHas('orderItems', fn ($query) => $query->where('merchant_id', $merchant->id))
             ->with(['orderItems' => fn ($query) => $query->where('merchant_id', $merchant->id)->orderBy('id')])
             ->when($search !== '', function ($query) use ($search) {

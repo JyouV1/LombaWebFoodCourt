@@ -110,6 +110,46 @@ test('checkout rejects a table number above the configured table count', functio
     ])->assertSessionHasErrors('table_number');
 });
 
+test('checkout rejects an inactive food court and creates no order', function () {
+    [$foodcourt, $menuItem] = makeCheckoutTableFixtures(5);
+    $foodcourt->update(['is_active' => false]);
+
+    $this->post(route('customer.checkout.process'), [
+        'foodcourt_id' => $foodcourt->id,
+        'customer_name' => 'Budi',
+        'table_number' => '1',
+        'phone_number' => '08123456789',
+        'cart' => json_encode([[
+            'id' => $menuItem->id,
+            'name' => $menuItem->name,
+            'price' => $menuItem->price,
+            'quantity' => 1,
+        ]]),
+    ])->assertSessionHasErrors('foodcourt');
+
+    expect(Order::count())->toBe(0);
+});
+
+test('checkout rejects an inactive merchant and creates no order', function () {
+    [$foodcourt, $menuItem] = makeCheckoutTableFixtures(5);
+    $menuItem->merchant->update(['is_active' => false]);
+
+    $this->post(route('customer.checkout.process'), [
+        'foodcourt_id' => $foodcourt->id,
+        'customer_name' => 'Budi',
+        'table_number' => '1',
+        'phone_number' => '08123456789',
+        'cart' => json_encode([[
+            'id' => $menuItem->id,
+            'name' => $menuItem->name,
+            'price' => $menuItem->price,
+            'quantity' => 1,
+        ]]),
+    ])->assertSessionHasErrors('cart');
+
+    expect(Order::count())->toBe(0);
+});
+
 test('checkout rejects menu items that belong to another food court', function () {
     $foodcourt = Foodcourt::create(['name' => 'FlavorLand', 'location' => 'Jakarta']);
     $otherFoodcourt = Foodcourt::create(['name' => 'OtherLand', 'location' => 'Bandung']);

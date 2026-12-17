@@ -12,7 +12,17 @@
     </div>
 </div>
 
-<div class="sa-kpi-grid is-3">
+<div class="sa-kpi-grid">
+    <div class="sa-stat-card">
+        <div class="sa-stat-icon sa-stat-icon-primary">
+            <x-icon name="Income" :size="24" />
+        </div>
+        <div class="sa-stat-content">
+            <span class="sa-stat-value">Rp {{ number_format($balance, 0, ',', '.') }}</span>
+            <span class="sa-stat-label">Saldo Foodstall</span>
+        </div>
+    </div>
+
     <div class="sa-stat-card">
         <div class="sa-stat-icon sa-stat-icon-primary">
             <x-icon name="Order-List" :size="24" />

@@ -25,6 +25,8 @@ Route::get('/checkout', [CustomerController::class, 'checkout'])->name('customer
 Route::post('/checkout', [CustomerController::class, 'processCheckout'])->middleware('throttle:10,1')->name('customer.checkout.process');
 Route::middleware('throttle:60,1')->group(function () {
     Route::get('/order/{orderNumber}', [CustomerController::class, 'trackOrder'])->name('customer.order.track');
+    Route::get('/order/{orderNumber}/payment', [CustomerController::class, 'payment'])->name('customer.order.payment');
+    Route::post('/order/{orderNumber}/payment', [CustomerController::class, 'payOrder'])->name('customer.order.payment.process');
     Route::patch('/order/{orderNumber}/cancel', [CustomerController::class, 'cancelOrder'])->name('customer.order.cancel');
     Route::get('/order/{orderNumber}/status', [CustomerController::class, 'orderStatus'])->name('customer.order.status');
     Route::get('/orders/status', [CustomerController::class, 'activeOrders'])->name('customer.orders.status');

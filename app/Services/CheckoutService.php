@@ -17,6 +17,11 @@ class CheckoutService
     public function placeOrder(array $data): Order
     {
         $foodcourt = Foodcourt::findOrFail($data['foodcourt_id']);
+
+        if (! $foodcourt->is_active) {
+            throw ValidationException::withMessages(['foodcourt' => 'Food court sedang tidak aktif.']);
+        }
+
         $tableNumber = (string) $data['table_number'];
 
         if ($foodcourt->total_tables > 0 && ctype_digit($tableNumber)) {
@@ -40,13 +45,14 @@ class CheckoutService
         }
 
         return DB::transaction(function () use ($data, $cart) {
-            $menuItems = MenuItem::with('merchant:id,foodcourt_id')
+            $menuItems = MenuItem::with('merchant:id,foodcourt_id,name,is_active')
                 ->whereIn('id', array_column($cart, 'id'))
                 ->lockForUpdate()
                 ->get()
                 ->keyBy('id');
 
             $unavailableItems = [];
+            $inactiveMerchants = [];
             $foreignFoodcourt = false;
 
             foreach ($cart as $item) {
@@ -56,11 +62,19 @@ class CheckoutService
                     $unavailableItems[] = $item['name'] ?? 'Menu';
                 } elseif ((int) $menuItem->merchant?->foodcourt_id !== (int) $data['foodcourt_id']) {
                     $foreignFoodcourt = true;
+                } elseif (! $menuItem->merchant->is_active) {
+                    $inactiveMerchants[$menuItem->merchant->id] = $menuItem->merchant->name;
                 }
             }
 
             if ($foreignFoodcourt) {
                 throw ValidationException::withMessages(['cart' => 'Terdapat menu yang bukan dari food court ini.']);
+            }
+
+            if (! empty($inactiveMerchants)) {
+                throw ValidationException::withMessages([
+                    'cart' => 'Merchant berikut sedang tidak aktif: '.implode(', ', $inactiveMerchants).'.',
+                ]);
             }
 
             if (! empty($unavailableItems)) {
@@ -77,9 +91,8 @@ class CheckoutService
                 'table_number' => $data['table_number'],
                 'phone_number' => $data['phone_number'],
                 'total_amount' => 0,
-                'payment_status' => 'paid',
+                'payment_status' => 'pending',
                 'order_status' => 'pending',
-                'paid_at' => now(),
             ]);
 
             foreach ($cart as $item) {

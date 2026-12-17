@@ -352,13 +352,18 @@ class SuperadminController extends Controller
         $merchantUsers = $foodcourt->merchants->flatMap(fn ($merchant) => $merchant->users);
 
         foreach ($foodcourt->owners as $owner) {
-            $emailChanged = $owner->email !== $validated['owners'][$owner->id]['email'];
-            $passwordChanged = filled($validated['owners'][$owner->id]['password'] ?? null);
+            if (! isset($validated['owners'][$owner->id])) {
+                continue;
+            }
 
-            $owner->email = $validated['owners'][$owner->id]['email'];
+            $credentials = $validated['owners'][$owner->id];
+            $emailChanged = $owner->email !== $credentials['email'];
+            $passwordChanged = filled($credentials['password'] ?? null);
+
+            $owner->email = $credentials['email'];
 
             if ($passwordChanged) {
-                $owner->password = Hash::make($validated['owners'][$owner->id]['password']);
+                $owner->password = Hash::make($credentials['password']);
             }
 
             $owner->save();
@@ -373,13 +378,18 @@ class SuperadminController extends Controller
         }
 
         foreach ($merchantUsers as $user) {
-            $emailChanged = $user->email !== $validated['merchant_users'][$user->id]['email'];
-            $passwordChanged = filled($validated['merchant_users'][$user->id]['password'] ?? null);
+            if (! isset($validated['merchant_users'][$user->id])) {
+                continue;
+            }
 
-            $user->email = $validated['merchant_users'][$user->id]['email'];
+            $credentials = $validated['merchant_users'][$user->id];
+            $emailChanged = $user->email !== $credentials['email'];
+            $passwordChanged = filled($credentials['password'] ?? null);
+
+            $user->email = $credentials['email'];
 
             if ($passwordChanged) {
-                $user->password = Hash::make($validated['merchant_users'][$user->id]['password']);
+                $user->password = Hash::make($credentials['password']);
             }
 
             $user->save();
