@@ -430,7 +430,7 @@
         font-size: 15px;
         font-weight: 700;
         color: white;
-        background: linear-gradient(135deg, var(--color-primary-medium) 0%, var(--color-primary-light) 100%);
+        background: var(--color-primary-medium);
         border: none;
         border-radius: var(--radius-full);
         cursor: pointer;
@@ -497,6 +497,7 @@
 @section('content')
 @include('partials.landing-navbar', ['solid' => true])
 
+<div class="page-content">
 <div class="container">
     <div class="menu-section">
         <h2 class="section-title">
@@ -558,6 +559,10 @@
         </div>
     </div>
 </div>
+</div>
+
+@include('partials.landing-footer')
+@include('partials.footer-reveal')
 
 {{-- Floating back + cart --}}
 <a href="{{ route('customer.foodcourt', $foodcourt->id) }}" class="back-float" aria-label="Kembali" title="Kembali">

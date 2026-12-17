@@ -9,6 +9,10 @@
         padding-top: 64px;
     }
 
+    .footer {
+        background: #EAEBED;
+    }
+
     /* Floating actions: back button and cart stack in the same corner */
     .float-actions {
         position: fixed;
@@ -78,7 +82,6 @@
     .merchant-card {
         background: var(--color-bg-secondary);
         border-radius: var(--radius-md);
-        padding: 2px;
         display: flex;
         flex-direction: column;
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10), 0 1px 3px rgba(0, 0, 0, 0.06);
@@ -250,6 +253,7 @@
 @section('content')
 @include('partials.landing-navbar', ['solid' => true])
 
+<div class="page-content">
 <div class="container">
     <div class="restaurant-section">
         <h2 class="section-title">Pilih Restoranmu</h2>
@@ -281,6 +285,10 @@
         </div>
     </div>
 </div>
+</div>
+
+@include('partials.landing-footer')
+@include('partials.footer-reveal')
 
 <a href="{{ route('home') }}" class="back-float" aria-label="Kembali" title="Kembali">
     <img src="{{ asset('icons/Back-Button.svg') }}" alt="" width="18" height="18" aria-hidden="true">

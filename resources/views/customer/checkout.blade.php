@@ -291,6 +291,7 @@
 @section('content')
 @include('partials.landing-navbar', ['solid' => true])
 
+<div class="page-content">
 <main class="checkout-page">
     <header class="checkout-pagebar">
         <h1>Checkout</h1>
@@ -359,12 +360,14 @@
         </aside>
     </div>
 </main>
+</div>
 
 <a href="{{ route('customer.foodcourt', $foodcourt->id) }}" class="back-float" aria-label="Kembali" title="Kembali">
     <img src="{{ asset('icons/Back-Button.svg') }}" alt="" width="18" height="18" aria-hidden="true">
 </a>
 
 @include('partials.landing-footer')
+@include('partials.footer-reveal')
 
 @push('scripts')
 <script>

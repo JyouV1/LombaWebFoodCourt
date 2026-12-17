@@ -161,7 +161,7 @@
 
         /* Footer */
         .footer {
-            background: var(--color-bg-secondary);
+            background: var(--color-bg-primary);
             border-top: 1px solid var(--color-border-light);
             padding: 40px 0 24px;
             margin-top: auto;

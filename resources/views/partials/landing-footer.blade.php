@@ -23,7 +23,6 @@
                         <li><a href="{{ route('customer.contact') }}">Daftarkan Foodcourt</a></li>
                     </ul>
                 </div>
-            </nav>
         </div>
 
         <div class="footer-bottom">

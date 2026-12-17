@@ -167,6 +167,7 @@
 @section('content')
 @include('partials.landing-navbar', ['solid' => true])
 
+<div class="page-content">
 <div class="container">
     <div class="payment-container">
         <h1 class="page-title">Pembayaran</h1>
@@ -241,6 +242,10 @@
         </div>
     </div>
 </div>
+</div>
+
+@include('partials.landing-footer')
+@include('partials.footer-reveal')
 
 @push('scripts')
 <script>

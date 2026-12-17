@@ -282,6 +282,7 @@
 @section('content')
 @include('partials.landing-navbar', ['solid' => true])
 
+<div class="page-content">
 <main class="track-page">
     <header class="track-pagebar">
         <h1>Konfirmasi Pesanan</h1>
@@ -428,12 +429,14 @@
         <button type="button" onclick="window.print()" class="btn btn-secondary">Cetak Invoice</button>
     </div>
 </main>
+</div>
 
 <a href="{{ route('home') }}" class="back-float" aria-label="Kembali" title="Kembali">
     <img src="{{ asset('icons/Back-Button.svg') }}" alt="" width="18" height="18" aria-hidden="true">
 </a>
 
 @include('partials.landing-footer')
+@include('partials.footer-reveal')
 @endsection
 
 @push('scripts')

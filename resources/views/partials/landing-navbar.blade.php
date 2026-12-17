@@ -30,7 +30,7 @@
         top: 0;
         left: 0;
         right: 0;
-        z-index: 1000;
+        z-index: 1002;
         height: 72px;
         transition: background-color var(--transition-base), height var(--transition-base), box-shadow var(--transition-base);
         
@@ -147,7 +147,8 @@
         color: #084C61;
     }
 
-    .landing-navbar--scrolled .landing-navbar__link:hover {
+    .landing-navbar--scrolled .landing-navbar__link:hover,
+    .landing-navbar--solid .landing-navbar__link:hover {
         color: #0077A8;
     }
 
