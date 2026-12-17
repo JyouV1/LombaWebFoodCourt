@@ -295,6 +295,10 @@
             transform: translateY(-2px);
         }
 
+        .active-order-button:active {
+            transform: scale(0.92);
+        }
+
         .active-order-panel {
             position: fixed;
             top: 142px;

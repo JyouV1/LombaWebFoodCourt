@@ -54,6 +54,10 @@
         transform: scale(1.04);
     }
 
+    .back-float:active {
+        transform: scale(0.92);
+    }
+
     .track-grid {
         display: grid;
         grid-template-columns: 1fr 420px;

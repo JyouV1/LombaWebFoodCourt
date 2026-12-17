@@ -50,6 +50,11 @@
         transform: scale(1.04);
     }
 
+    .back-float:active,
+    .cart-float:active {
+        transform: scale(0.92);
+    }
+
     .menu-section {
         margin: 5rem 0 4rem;
     }
