@@ -50,7 +50,7 @@
             <div class="fc-menu-card">
                 <div class="fc-menu-image">
                     @if($item->image)
-                        <img src="{{ asset('storage/' . $item->image) }}" alt="{{ $item->name }}" loading="lazy">
+                        <img src="{{ Storage::disk('uploads')->url($item->image) }}" alt="{{ $item->name }}" loading="lazy">
                     @else
                         <x-icon name="photo" :size="48" class="sa-photo-icon" />
                     @endif
@@ -107,7 +107,7 @@
                             data-category="{{ $item->category }}"
                             data-price="{{ $item->price }}"
                             data-available="{{ $item->is_available ? '1' : '0' }}"
-                            data-image="{{ $item->image ? asset('storage/' . $item->image) : '' }}"
+                            data-image="{{ $item->image ? Storage::disk('uploads')->url($item->image) : '' }}"
                         >
                             <x-icon name="edit" :size="18" />
                         </button>

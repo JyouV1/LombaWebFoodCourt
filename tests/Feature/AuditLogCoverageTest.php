@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Storage;
 uses(RefreshDatabase::class);
 
 test('banner create, update, toggle and delete are audited', function () {
-    Storage::fake('public');
+    Storage::fake('uploads');
     $superadmin = User::factory()->create(['role' => 'superadmin']);
 
     $this->actingAs($superadmin)->post(route('superadmin.banners.store'), [
@@ -26,6 +26,11 @@ test('banner create, update, toggle and delete are audited', function () {
     ])->assertRedirect(route('superadmin.banners.index'));
 
     $banner = Banner::firstOrFail();
+
+    Storage::disk('uploads')->assertExists($banner->image);
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee(Storage::disk('uploads')->url($banner->image), false);
 
     $created = AuditLog::where('action', 'banner.created')->where('target_id', $banner->id)->firstOrFail();
     expect($created->user_id)->toBe($superadmin->id)

@@ -56,7 +56,7 @@
                         'cropperId' => 'bannerImageCropper',
                         'inputId' => 'banner_image',
                         'inputName' => 'banner_image',
-                        'imageUrl' => ($foodcourt->banner_image_original ?: $foodcourt->banner_image) ? asset('storage/' . ($foodcourt->banner_image_original ?: $foodcourt->banner_image)) : null,
+                        'imageUrl' => ($foodcourt->banner_image_original ?: $foodcourt->banner_image) ? Storage::disk('uploads')->url(($foodcourt->banner_image_original ?: $foodcourt->banner_image)) : null,
                         'alt' => $foodcourt->name . ' cover photo',
                         'aspect' => '4 / 3',
                         'maxWidth' => 1200,
@@ -247,7 +247,7 @@
             <div class="sa-card-body">
                 <div class="fc-preview-media" id="fcBannerCardPreview">
                     @if($foodcourt->banner_image)
-                        <img src="{{ asset('storage/' . $foodcourt->banner_image) }}" alt="{{ $foodcourt->name }}">
+                        <img src="{{ Storage::disk('uploads')->url($foodcourt->banner_image) }}" alt="{{ $foodcourt->name }}">
                     @else
                         <x-foodcourt.icon name="photo" :size="34" />
                     @endif

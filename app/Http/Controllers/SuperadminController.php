@@ -293,7 +293,7 @@ class SuperadminController extends Controller
 
             if ($request->hasFile('banner_image') && ! $request->has('banner_image_crop_zoom')) {
                 $this->deleteImageFiles($foodcourt->banner_image, $foodcourt->banner_image_original);
-                $foodcourtData['banner_image'] = $request->file('banner_image')->store('banners', 'public');
+                $foodcourtData['banner_image'] = $request->file('banner_image')->store('banners', 'uploads');
                 $foodcourtData['banner_image_original'] = null;
                 $foodcourtData['banner_image_crop_zoom'] = null;
                 $foodcourtData['banner_image_crop_x'] = null;

@@ -66,7 +66,7 @@
                 <label for="logo">Logo</label>
                 @if($merchant->logo)
                     <div style="margin-bottom: 1rem;">
-                        <img src="{{ asset('storage/' . $merchant->logo) }}" alt="{{ $merchant->name }}" style="max-width: 200px; border-radius: var(--radius-md);">
+                        <img src="{{ Storage::disk('uploads')->url($merchant->logo) }}" alt="{{ $merchant->name }}" style="max-width: 200px; border-radius: var(--radius-md);">
                         <p style="color: var(--text-muted); font-size: 13px; margin-top: 0.5rem;">Current logo. Upload a new one to replace.</p>
                     </div>
                 @endif

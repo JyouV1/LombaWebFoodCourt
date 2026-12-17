@@ -22,7 +22,7 @@
 <section class="fc-hero" data-search-item>
     <div class="fc-hero-media">
         @if($foodcourt->banner_image)
-            <img src="{{ asset('storage/' . $foodcourt->banner_image) }}" alt="{{ $foodcourt->name }} cover photo">
+            <img src="{{ Storage::disk('uploads')->url($foodcourt->banner_image) }}" alt="{{ $foodcourt->name }} cover photo">
         @else
             <span class="fc-hero-fallback">
                 <x-foodcourt.icon name="photo" :size="40" />
@@ -168,7 +168,7 @@
                             <span class="fc-performer-rank">{{ $index + 1 }}</span>
                             <span class="fc-performer-thumb">
                                 @if($stall->logo)
-                                    <img src="{{ asset('storage/' . $stall->logo) }}" alt="{{ $stall->name }}">
+                                    <img src="{{ Storage::disk('uploads')->url($stall->logo) }}" alt="{{ $stall->name }}">
                                 @else
                                     <x-foodcourt.icon name="Restaurant" :size="18" />
                                 @endif

@@ -131,7 +131,7 @@
                         <div class="sa-activity-item" data-search-item>
                             <span class="sa-activity-thumb">
                                 @if($foodcourt->banner_image)
-                                    <img src="{{ asset('storage/' . $foodcourt->banner_image) }}" alt="{{ $foodcourt->name }}">
+                                    <img src="{{ Storage::disk('uploads')->url($foodcourt->banner_image) }}" alt="{{ $foodcourt->name }}">
                                 @else
                                     <x-superadmin.icon name="Food-Court" :size="20" />
                                 @endif

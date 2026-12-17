@@ -539,7 +539,7 @@
                         <div class="out-of-stock-overlay" aria-hidden="true"><span>Out of Stock</span></div>
                     @endif
                     @if($item->image)
-                        <img src="{{ asset('storage/' . $item->image) }}" alt="{{ $item->name }}" loading="lazy" width="110" height="110">
+                        <img src="{{ Storage::disk('uploads')->url($item->image) }}" alt="{{ $item->name }}" loading="lazy" width="110" height="110">
                     @else
                         <div class="menu-card-thumb-placeholder" aria-hidden="true">
                             <img src="{{ asset('icons/Restaurant.svg') }}" alt="" width="40" height="40" style="opacity:0.4;">
@@ -590,7 +590,7 @@
         'name'         => $i->name,
         'description'  => $i->description,
         'price'        => (float) $i->price,
-        'image'        => $i->image,
+        'image'        => $i->image ? Storage::disk('uploads')->url($i->image) : null,
         'is_available' => $i->is_available,
         'merchant_id'  => $i->merchant_id,
     ]);
@@ -674,7 +674,7 @@
         // Image
         const wrap = document.getElementById('popupImageWrap');
         if (item.image) {
-            wrap.innerHTML = `<img class="popup-image" src="/storage/${item.image}" alt="${item.name.replace(/"/g, '&quot;')}" width="440" height="247" fetchpriority="high">`;
+            wrap.innerHTML = `<img class="popup-image" src="${item.image}" alt="${item.name.replace(/"/g, '&quot;')}" width="440" height="247" fetchpriority="high">`;
         } else {
             wrap.innerHTML = `<div class="popup-image-placeholder" aria-hidden="true"><img src="{{ asset('icons/Restaurant.svg') }}" alt="" width="64" height="64" style="opacity:0.35;"></div>`;
         }

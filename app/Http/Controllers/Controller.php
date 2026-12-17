@@ -23,10 +23,10 @@ abstract class Controller
             return;
         }
 
-        $disk = Storage::disk('public');
+        $disk = Storage::disk('uploads');
 
         if ($request->hasFile($originalField)) {
-            $data[$originalField] = $request->file($originalField)->store($directory, 'public');
+            $data[$originalField] = $request->file($originalField)->store($directory, 'uploads');
 
             if ($currentOriginal) {
                 $disk->delete($currentOriginal);
@@ -39,12 +39,12 @@ abstract class Controller
             $disk->delete($currentImage);
         }
 
-        $data[$imageField] = $request->file($imageField)->store($directory, 'public');
+        $data[$imageField] = $request->file($imageField)->store($directory, 'uploads');
     }
 
     protected function copyImageAsOriginal(string $path): string
     {
-        $disk = Storage::disk('public');
+        $disk = Storage::disk('uploads');
         $directory = pathinfo($path, PATHINFO_DIRNAME);
         $filename = pathinfo($path, PATHINFO_FILENAME);
         $extension = pathinfo($path, PATHINFO_EXTENSION);
@@ -64,7 +64,7 @@ abstract class Controller
 
     protected function deleteImageFiles(?string $image, ?string $original): void
     {
-        $disk = Storage::disk('public');
+        $disk = Storage::disk('uploads');
         $paths = array_unique(array_filter([$image, $original]));
 
         foreach ($paths as $path) {

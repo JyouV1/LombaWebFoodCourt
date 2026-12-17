@@ -45,7 +45,7 @@
 
         <div class="sa-card-body">
             @if($foodcourt->banner_image)
-                <img src="{{ asset('storage/' . $foodcourt->banner_image) }}" alt="{{ $foodcourt->name }}" class="sa-info-banner">
+                <img src="{{ Storage::disk('uploads')->url($foodcourt->banner_image) }}" alt="{{ $foodcourt->name }}" class="sa-info-banner">
             @endif
 
             <div class="sa-info-grid">

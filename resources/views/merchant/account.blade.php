@@ -121,7 +121,7 @@
                         'cropperId' => 'merchantLogoCropper',
                         'inputId' => 'merchant_logo',
                         'inputName' => 'merchant_logo',
-                        'imageUrl' => $merchant->logo ? asset('storage/' . $merchant->logo) : null,
+                        'imageUrl' => $merchant->logo ? Storage::disk('uploads')->url($merchant->logo) : null,
                         'alt' => $merchant->name . ' logo',
                         'aspect' => '2 / 1',
                         'maxWidth' => 1200,

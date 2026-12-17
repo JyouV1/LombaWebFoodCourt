@@ -605,7 +605,7 @@
                 <a href="{{ route('customer.foodcourt', $foodcourt->id) }}" class="foodcourt-card-link" aria-label="Buka {{ $foodcourt->name }}"></a>
                 <div class="foodcourt-media">
                     @if($foodcourt->banner_image)
-                        <img src="{{ asset('storage/' . $foodcourt->banner_image) }}" alt="{{ $foodcourt->name }}">
+                        <img src="{{ Storage::disk('uploads')->url($foodcourt->banner_image) }}" alt="{{ $foodcourt->name }}">
                     @else
                         <img src="{{ asset('icons/Food-Court.svg') }}" alt="" class="foodcourt-media-icon">
                     @endif
@@ -639,7 +639,14 @@
 @push('scripts')
 <script>
     // Discover Banner Carousel
-    const banners = @json($banners);
+    @php
+        $bannerSlides = $banners->map(fn ($banner) => [
+            'image' => $banner->image ? Storage::disk('uploads')->url($banner->image) : null,
+            'title' => $banner->title,
+            'subtitle' => $banner->subtitle,
+        ]);
+    @endphp
+    const banners = @json($bannerSlides);
     const track = document.getElementById('discoverTrack');
     const dotsContainer = document.getElementById('discoverDots');
 
@@ -667,7 +674,7 @@
         const slide = document.createElement('div');
         slide.className = 'discover-slide';
         if (banner.image) {
-            slide.style.backgroundImage = `url(/storage/${banner.image})`;
+            slide.style.backgroundImage = `url(${banner.image})`;
             slide.style.backgroundSize = 'cover';
             slide.style.backgroundPosition = 'center';
         } else {

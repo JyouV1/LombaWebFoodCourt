@@ -136,7 +136,7 @@
                                 <div class="fc-info">
                                     <span class="fc-thumb">
                                         @if($stall->logo)
-                                            <img src="{{ asset('storage/' . $stall->logo) }}" alt="{{ $stall->name }}" style="object-position: {{ $stall->logo_position ?? '50% 50%' }};">
+                                            <img src="{{ Storage::disk('uploads')->url($stall->logo) }}" alt="{{ $stall->name }}" style="object-position: {{ $stall->logo_position ?? '50% 50%' }};">
                                         @else
                                             <x-foodcourt.icon name="photo" :size="22" />
                                         @endif

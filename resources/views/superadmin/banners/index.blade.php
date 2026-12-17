@@ -26,7 +26,7 @@
             <article class="sa-banner-card" data-search-item>
                 <div class="sa-banner-preview">
                     @if($banner->image)
-                        <img src="{{ asset('storage/' . $banner->image) }}" alt="{{ $banner->title ?: 'Landing banner' }}">
+                        <img src="{{ Storage::disk('uploads')->url($banner->image) }}" alt="{{ $banner->title ?: 'Landing banner' }}">
                     @else
                         <x-superadmin.icon name="photo" :size="42" />
                     @endif

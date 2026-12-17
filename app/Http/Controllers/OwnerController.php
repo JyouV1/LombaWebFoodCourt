@@ -246,7 +246,7 @@ class OwnerController extends Controller
         ];
 
         if ($request->hasFile('logo')) {
-            $merchantData['logo'] = $request->file('logo')->store('merchants', 'public');
+            $merchantData['logo'] = $request->file('logo')->store('merchants', 'uploads');
         }
 
         $merchant = Merchant::create($merchantData);

@@ -166,7 +166,7 @@
                                 <div class="fc-info">
                                     <span class="fc-thumb">
                                         @if($foodcourt->banner_image)
-                                            <img src="{{ asset('storage/' . $foodcourt->banner_image) }}" alt="{{ $foodcourt->name }}">
+                                            <img src="{{ Storage::disk('uploads')->url($foodcourt->banner_image) }}" alt="{{ $foodcourt->name }}">
                                         @else
                                             <x-superadmin.icon name="photo" :size="22" />
                                         @endif
@@ -363,7 +363,7 @@
                     <label class="fc-upload" for="fcBannerInput">
                         <span class="fc-upload-preview" id="fcUploadPreview">
                             @if($isEditing && $drawerFoodcourt->banner_image)
-                                <img src="{{ asset('storage/' . $drawerFoodcourt->banner_image) }}" alt="{{ $drawerFoodcourt->name }}">
+                                <img src="{{ Storage::disk('uploads')->url($drawerFoodcourt->banner_image) }}" alt="{{ $drawerFoodcourt->name }}">
                             @else
                                 <x-superadmin.icon name="photo" :size="28" />
                             @endif

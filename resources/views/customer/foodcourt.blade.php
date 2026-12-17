@@ -233,7 +233,7 @@
             <a href="{{ route('customer.merchant', [$foodcourt->id, $merchant->id]) }}" class="merchant-card">
                 <div class="merchant-cover">
                     @if($cover)
-                        <img src="{{ asset('storage/' . $cover) }}" alt="{{ $merchant->name }}" loading="lazy" style="object-position: {{ $merchant->logo_position ?? '50% 50%' }}; transform: translate({{ $merchant->logo_offset ?? '0% 0%' }}) scale({{ ($merchant->logo_zoom ?? 100) / 100 }});">
+                        <img src="{{ Storage::disk('uploads')->url($cover) }}" alt="{{ $merchant->name }}" loading="lazy" style="object-position: {{ $merchant->logo_position ?? '50% 50%' }}; transform: translate({{ $merchant->logo_offset ?? '0% 0%' }}) scale({{ ($merchant->logo_zoom ?? 100) / 100 }});">
                     @else
                         <div class="merchant-cover-placeholder" aria-hidden="true">
                             <img src="{{ asset('icons/Restaurant.svg') }}" alt="" width="48" height="48" style="opacity:0.45;">

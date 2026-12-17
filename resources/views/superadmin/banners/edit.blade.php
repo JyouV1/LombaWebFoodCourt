@@ -54,7 +54,7 @@
                 'cropperId' => 'bannerImageCropper',
                 'inputId' => 'image',
                 'inputName' => 'image',
-                'imageUrl' => ($banner->image_original ?: $banner->image) ? asset('storage/' . ($banner->image_original ?: $banner->image)) : null,
+                'imageUrl' => ($banner->image_original ?: $banner->image) ? Storage::disk('uploads')->url(($banner->image_original ?: $banner->image)) : null,
                 'alt' => ($banner->title ?: 'Landing banner') . ' image',
                 'aspect' => '16 / 9',
                 'maxWidth' => 1920,

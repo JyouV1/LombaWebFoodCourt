@@ -314,9 +314,9 @@ class MerchantController extends Controller
 
         if ($request->hasFile('merchant_logo')) {
             if ($merchant->logo) {
-                Storage::disk('public')->delete($merchant->logo);
+                Storage::disk('uploads')->delete($merchant->logo);
             }
-            $merchantData['logo'] = $request->file('merchant_logo')->store('merchant-logos', 'public');
+            $merchantData['logo'] = $request->file('merchant_logo')->store('merchant-logos', 'uploads');
         }
 
         $merchant->update($merchantData);
