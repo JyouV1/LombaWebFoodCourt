@@ -1,5 +1,3 @@
-@extends('layouts.app')
-
 @section('title', 'Reset Password - FoodCourt Management')
 
 @push('styles')
@@ -9,7 +7,7 @@
         align-items: center;
         justify-content: center;
         min-height: 100vh;
-        background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-medium) 50%, var(--color-primary-light) 100%);
+        background: var(--color-primary);
     }
 
     .auth-container {
@@ -67,7 +65,7 @@
         padding: 14px 24px;
         border: none;
         border-radius: var(--radius-full);
-        background: linear-gradient(135deg, var(--color-primary-medium) 0%, var(--color-primary-light) 100%);
+        background: var(--color-primary-medium);
         color: var(--color-text-on-primary);
         font-weight: 700;
         font-size: 15px;
