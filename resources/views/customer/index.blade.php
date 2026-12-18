@@ -19,7 +19,7 @@
         --border-light: var(--color-border-light);
         --neutral-slate: var(--color-secondary);
         --accent-cta: var(--color-primary-light);
-        --bg-overlay-dark: linear-gradient(180deg, rgba(0, 0, 0, 0.4) 0%, rgba(0, 0, 0, 0.2) 50%, rgba(0, 0, 0, 0.03) 100%);
+        --bg-overlay-dark: linear-gradient(180deg, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0.23) 16%, rgba(0, 0, 0, 0.15) 34%, rgba(0, 0, 0, 0.08) 54%, rgba(0, 0, 0, 0.03) 74%, rgba(0, 0, 0, 0.01) 88%, rgba(0, 0, 0, 0) 100%);
     }
 
     /* Landing page specific styles using design system variables */
@@ -202,7 +202,8 @@
     .discover-slide::before {
         content: '';
         position: absolute;
-        inset: 0;
+        inset: 0 0 auto 0;
+        height: 30%;
         background: var(--bg-overlay-dark);
     }
 
