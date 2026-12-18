@@ -163,6 +163,7 @@
         line-height: 1;
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
         color: #FFFFFF;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6), 0 1px 3px rgba(0, 0, 0, 0.7);
     }
 
     .landing-navbar__logo:hover {
@@ -183,6 +184,7 @@
     .landing-navbar--scrolled .landing-navbar__logo {
         font-size: 24px;
         color: #084C61;
+        text-shadow: none;
     }
 
     .landing-navbar--scrolled .landing-navbar__logo-flavor {
@@ -298,6 +300,7 @@
     .landing-navbar--solid .landing-navbar__logo {
         font-size: 24px;
         color: #084C61;
+        text-shadow: none;
     }
 
     .landing-navbar--solid .landing-navbar__logo-flavor {
