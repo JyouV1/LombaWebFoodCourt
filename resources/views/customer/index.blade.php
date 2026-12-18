@@ -19,7 +19,7 @@
         --border-light: var(--color-border-light);
         --neutral-slate: var(--color-secondary);
         --accent-cta: var(--color-primary-light);
-        --bg-overlay-dark: linear-gradient(90deg, rgba(0, 32, 45, 0.78) 0%, rgba(0, 32, 45, 0.42) 100%);
+        --bg-overlay-dark: linear-gradient(180deg, rgba(0, 0, 0, 0.4) 0%, rgba(0, 0, 0, 0.2) 50%, rgba(0, 0, 0, 0.03) 100%);
     }
 
     /* Landing page specific styles using design system variables */
@@ -644,6 +644,8 @@
             'image' => $banner->image ? Storage::disk('uploads')->url($banner->image) : null,
             'title' => $banner->title,
             'subtitle' => $banner->subtitle,
+            'link' => $banner->link_url,
+            'showButton' => (bool) $banner->show_button,
         ]);
     @endphp
     const banners = @json($bannerSlides);
@@ -657,7 +659,7 @@
         'linear-gradient(135deg, #004d6e 0%, var(--accent-cta) 60%, var(--neutral-slate) 100%)',
     ];
 
-    const slides = banners.length > 0 ? banners : [{ image: null, title: null, subtitle: null }];
+    const slides = banners.length > 0 ? banners : [{ image: null, title: 'Discover', subtitle: 'Jelajahi food court terdekat dan temukan makanan favorit Anda', link: null, showButton: true }];
     let currentIndex = 0;
     let autoTimer = null;
 
@@ -681,14 +683,17 @@
             slide.style.background = gradients[i % gradients.length];
         }
 
-        const title = escapeHtml(banner.title || 'Discover');
-        const desc = escapeHtml(banner.subtitle || 'Jelajahi food court terdekat dan temukan makanan favorit Anda');
+        const title = banner.title ? `<h2 class="discover-title">${escapeHtml(banner.title)}</h2>` : '';
+        const desc = banner.subtitle ? `<p class="discover-subtitle">${escapeHtml(banner.subtitle)}</p>` : '';
+        const button = banner.showButton
+            ? `<a href="${banner.link ? escapeHtml(banner.link) : '#foodcourt-list'}"${banner.link ? ' target="_blank" rel="noopener noreferrer"' : ''} class="discover-btn">Lihat Semua Food Court</a>`
+            : '';
 
         slide.innerHTML = `
             <div class="discover-content">
-                <h2 class="discover-title">${title}</h2>
-                <p class="discover-subtitle">${desc}</p>
-                <a href="#foodcourt-list" class="discover-btn">Lihat Semua Food Court</a>
+                ${title}
+                ${desc}
+                ${button}
             </div>`;
         track.appendChild(slide);
     });

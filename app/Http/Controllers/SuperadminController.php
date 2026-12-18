@@ -75,6 +75,7 @@ class SuperadminController extends Controller
         unset($validated['image'], $validated['image_original']);
         $this->applyImageUpload($request, $validated, 'image', 'image_original', 'landing-banners');
         $validated['is_active'] = $request->boolean('is_active');
+        $validated['show_button'] = $request->boolean('show_button');
         $validated['sort_order'] = $validated['sort_order'] ?? 0;
 
         Banner::create($validated);
@@ -108,6 +109,7 @@ class SuperadminController extends Controller
         );
 
         $validated['is_active'] = $request->boolean('is_active');
+        $validated['show_button'] = $request->boolean('show_button');
         $validated['sort_order'] = $validated['sort_order'] ?? 0;
 
         $banner->update($validated);

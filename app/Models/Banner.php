@@ -17,12 +17,15 @@ class Banner extends Model
         'image_crop_y',
         'title',
         'subtitle',
+        'link_url',
+        'show_button',
         'is_active',
         'sort_order',
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
+        'show_button' => 'boolean',
         'sort_order' => 'integer',
         'image_crop_zoom' => 'integer',
         'image_crop_x' => 'float',

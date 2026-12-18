@@ -73,6 +73,21 @@
         <div class="form-group">
             <label for="subtitle">Subtitle</label>
             <textarea id="subtitle" name="subtitle" class="form-control" rows="3" placeholder="Jelajahi food court terdekat dan temukan makanan favorit Anda">{{ old('subtitle') }}</textarea>
+            <small style="color: #666;">Leave blank to show no subtitle on the banner.</small>
+        </div>
+
+        <div class="form-group">
+            <label for="link_url">Button Link</label>
+            <input type="url" id="link_url" name="link_url" class="form-control" value="{{ old('link_url') }}" placeholder="https://example.com/promo" maxlength="2048">
+            <small style="color: #666;">Optional. Opens in a new tab. Leave blank to scroll to the food court list.</small>
+        </div>
+
+        <div class="form-group">
+            <input type="hidden" name="show_button" value="0">
+            <label>
+                <input type="checkbox" name="show_button" value="1" {{ old('show_button', true) ? 'checked' : '' }}>
+                Show "Lihat Semua Food Court" button
+            </label>
         </div>
 
         <div class="form-group">

@@ -35,9 +35,9 @@
 
                 <div class="sa-banner-body">
                     <div>
-                        <h3 class="sa-banner-title">{{ $banner->title ?: 'Discover' }}</h3>
+                        <h3 class="sa-banner-title">{{ $banner->title ?: 'No title' }}</h3>
                         <p class="sa-banner-subtitle">
-                            {{ $banner->subtitle ?: 'Jelajahi food court terdekat dan temukan makanan favorit Anda.' }}
+                            {{ $banner->subtitle ?: 'No subtitle' }}
                         </p>
                     </div>
 

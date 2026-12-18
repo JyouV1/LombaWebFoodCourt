@@ -23,6 +23,8 @@ class UpdateBannerRequest extends FormRequest
             ...$this->imageUploadRules('image'),
             'title' => 'nullable|string|max:255',
             'subtitle' => 'nullable|string|max:500',
+            'link_url' => 'nullable|url:http,https|max:2048',
+            'show_button' => 'nullable|boolean',
             'sort_order' => 'nullable|integer|min:0',
         ];
     }
