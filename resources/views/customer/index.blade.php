@@ -170,8 +170,12 @@
     .discover-banner {
         position: relative;
         z-index: 1;
+        width: calc(100% - 32px);
+        max-width: 1232px;
+        margin: 0 auto;
         min-height: 620px;
         overflow: hidden;
+        border-radius: 0 0 var(--radius-xl) var(--radius-xl);
         box-shadow: var(--shadow-xl);
     }
 
